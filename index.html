@@ -220,6 +220,9 @@ border-radius:14px;background:var(--papel);font:inherit;color:var(--texto)}
 .fila-recientes::-webkit-scrollbar-thumb{background:var(--acento);border-radius:999px}
 @media(pointer:coarse){.fila-recientes{scrollbar-width:none}.fila-recientes::-webkit-scrollbar{display:none}
 .fila-recientes .card{flex-basis:86%}}
+
+.notas-chef{background:#fdf6e3;border:1px solid #ead9a8;border-radius:14px;padding:.9rem 1.1rem;margin:1.2rem 0}
+.notas-chef h3{margin:.1rem 0 .4rem}.notas-chef p{margin:0;line-height:1.55}
 </style>
 </head>
 <body>
@@ -782,7 +785,8 @@ function ver(id){
   <div class="ficha" style="--fondo-plato:url('${actual.img}')">
     <img class="principal" src="${actual.img}" alt="">
     <h2>${actual.t}${estrella(actual)}${distintivoFit(actual)}</h2>
-    <p class="meta">${actual.cat}${actual.ap?" · "+actual.ap:""} · Dificultad ${actual.dif}${actual.tiempo?" · "+actual.tiempo:actual.tiempoAprox?" · "+actual.tiempoAprox:""}${kcalRacion(actual)?" · ≈ "+kcalRacion(actual)+" kcal/ración · ≈ "+racionesEstimadas(actual)+" raciones":""}${actual.nota?" · "+actual.nota:""}</p>
+    <p class="meta">${actual.cat}${actual.ap?" · "+actual.ap:""} · Dificultad ${actual.dif}${actual.tiempo?" · "+actual.tiempo:actual.tiempoAprox?" · "+actual.tiempoAprox:""}${actual.nota && actual.nota.length<=60?" · "+actual.nota:""}</p>
+    ${kcalRacion(actual)?`<p class="meta">≈ ${kcalRacion(actual)} kcal por ración · ≈ ${racionesEstimadas(actual)} raciones</p>`:""}
     <p class="acciones-ficha"><button type="button" class="fav fav-ficha${esFav(actual.id)?" on":""}" data-fav="${actual.id}"
       onclick="alternarFav('${actual.id}')">${esFav(actual.id)?"♥ En favoritas":"♡ Añadir a favoritas"}</button>
       <button type="button" class="hecha hecha-ficha${esHecha(actual.id)?" on":""}" data-hecha="${actual.id}"
@@ -810,6 +814,7 @@ function ver(id){
       <div><h3>Ingredientes</h3><ul id="ing"></ul></div>
       <div><h3>Procedimiento</h3><ol>${actual.proc.map(p=>`<li onclick="this.classList.toggle('hecho')">${conTemporizadores(p)}</li>`).join("")}</ol></div>
     </div>
+    ${actual.nota && (actual.nota.length>60 || /\b(si |truco|consejo|puedes|mejor|añade|chorro|espes)/i.test(actual.nota))?`<div class="notas-chef"><h3>💡 Notas y trucos</h3><p>${actual.nota}</p></div>`:""}
     <div class="fuente">Fuente: ${actual.fuente||""}
     ${actual.enlace?` · <a href="${actual.enlace}" target="_blank" rel="noopener">${actual.origen==="instagram"?"Ver vídeo":"Receta original"}</a>`:""}</div>
     <div class="valoracion"><h3>Tu valoración</h3>
