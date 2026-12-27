@@ -119,7 +119,9 @@ body.menu-abierto .menu-lateral{transform:none}
 .menu-lateral h2 b{font-weight:800;color:var(--acento)}
 .menu-lateral .menu-sub{color:var(--suave);font-size:.88rem;margin:0 0 .8rem}
 .buscador-menu{margin:0 0 1rem}
-.idioma-menu{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:0 0 1rem;color:var(--suave);font-size:.9rem}
+.banderas-idioma{position:fixed;top:calc(1rem + 56px);left:1rem;z-index:60;display:flex;flex-direction:column;gap:.35rem}
+.banderas-idioma button{width:48px;height:36px;border:1px solid var(--linea);border-radius:12px;background:var(--papel);cursor:pointer;font-size:1.15rem;line-height:1;box-shadow:0 4px 18px rgba(70,59,49,.10)}
+.banderas-idioma button:hover{border-color:var(--acento)}
 .buscador-menu input{width:100%;padding:.75rem 1rem;border:1px solid var(--linea);border-radius:999px;
 background:var(--papel);font-size:.98rem;color:var(--texto)}
 .menu-lateral details{border:0;border-top:1px solid var(--linea);border-radius:0;margin:0;padding:.15rem 0;background:transparent}
@@ -177,6 +179,12 @@ html{overflow-y:scroll;scrollbar-width:auto;scrollbar-color:var(--acento) #efe6d
 <button class="boton-menu" id="botonMenu" type="button" aria-label="Abrir menú" aria-controls="menuLateral" aria-expanded="false">
   <span></span><span></span><span></span>
 </button>
+<div class="banderas-idioma" aria-label="Idioma">
+  <button type="button" title="Español" aria-label="Español" onclick="cambiarIdioma('es')">🇪🇸</button>
+  <button type="button" title="Français" aria-label="Français" onclick="cambiarIdioma('fr')">🇫🇷</button>
+  <button type="button" title="English" aria-label="English" onclick="cambiarIdioma('en')">🇬🇧</button>
+  <div id="google_translate_element" hidden></div>
+</div>
 <div class="velo" id="veloMenu"></div>
 <div class="barra-desplazamiento" id="barraDesplazamiento" role="scrollbar" tabindex="0"
   aria-label="Barra de desplazamiento" aria-orientation="vertical"
@@ -188,12 +196,7 @@ html{overflow-y:scroll;scrollbar-width:auto;scrollbar-color:var(--acento) #efe6d
   <p class="menu-sub">Encuentra tus recetas por origen, libro, categoría o colección.</p>
   <div class="buscador-menu"><input id="qMenu" type="search" placeholder="Busca por nombre, ingrediente o autor…"
     oninput="buscarDesdeMenu(this.value)"></div>
-  <div class="idioma-menu"><span>Idioma</span>
-    <button class="chip" type="button" onclick="cambiarIdioma('es')">Español</button>
-    <button class="chip" type="button" onclick="cambiarIdioma('fr')">Français</button>
-    <button class="chip" type="button" onclick="cambiarIdioma('en')">English</button>
-    <div id="google_translate_element" hidden></div></div>
-  <div id="menuContenido"></div>
+    <div id="menuContenido"></div>
 </nav>
 <header>
   <h1>L'atelier de <b>Celia</b></h1>
