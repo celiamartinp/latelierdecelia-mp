@@ -212,6 +212,14 @@ padding:.1rem .6rem;cursor:pointer;font:inherit;font-weight:700}
 .notas-receta{margin-top:1.4rem;border-top:1px solid var(--linea);padding-top:1rem}
 .notas-receta textarea{width:100%;min-height:80px;padding:.8rem;border:1px solid var(--linea);
 border-radius:14px;background:var(--papel);font:inherit;color:var(--texto)}
+
+.fila-recientes{display:flex;gap:.8rem;overflow-x:auto;padding:.4rem .1rem 1rem;scroll-snap-type:x mandatory}
+.fila-recientes .card{flex:0 0 340px;scroll-snap-align:start}
+.fila-recientes::-webkit-scrollbar{height:10px}
+.fila-recientes::-webkit-scrollbar-track{background:#efe6d8;border-radius:999px}
+.fila-recientes::-webkit-scrollbar-thumb{background:var(--acento);border-radius:999px}
+@media(pointer:coarse){.fila-recientes{scrollbar-width:none}.fila-recientes::-webkit-scrollbar{display:none}
+.fila-recientes .card{flex-basis:86%}}
 </style>
 </head>
 <body>
@@ -379,7 +387,7 @@ function verRecientes(){
   $("resultados").innerHTML=`<a class="volver" onclick="volver()">← Volver</a>
   <h2>Recientes</h2>
   <div class="grupo-recientes"><h3>Vistas recientemente</h3>
-  ${v.length?`<div class="grid">${v.slice(0,8).map(card).join("")}</div>`:`<p class="vacio">Todavía no has abierto ninguna receta en este navegador.</p>`}</div>
+  ${v.length?`<div class="fila-recientes">${v.slice(0,8).map(card).join("")}</div>`:`<p class="vacio">Todavía no has abierto ninguna receta en este navegador.</p>`}</div>
   <div class="grupo-recientes"><h3>Añadidas recientemente</h3>
   <div class="grid">${n.slice(0,8).map(card).join("")}</div></div>`;
   window.scrollTo(0,0);
@@ -441,8 +449,8 @@ function inicio(){
   const v=listaVistas(), n=listaNuevas(), f=listaFavoritas();
   let h = `<details open><summary><b>Recientes</b> <span class="n">vistas y añadidas nuevas</span></summary>
     <div class="grupo-recientes"><h3>Vistas recientemente</h3>
-    ${v.length?`<div class="grid">${v.slice(0,8).map(card).join("")}</div>`:`<p class="vacio">Todavía no has abierto ninguna receta en este navegador.</p>`}
-    <h3>Añadidas recientemente</h3><div class="grid">${n.slice(0,8).map(card).join("")}</div></div></details>`;
+    ${v.length?`<div class="fila-recientes">${v.slice(0,8).map(card).join("")}</div>`:`<p class="vacio">Todavía no has abierto ninguna receta en este navegador.</p>`}
+    <h3>Añadidas recientemente</h3><div class="fila-recientes">${n.slice(0,8).map(card).join("")}</div></div></details>`;
   h += ORIGENES.map(([k,n],i)=>k==="libros" ? seccionLibros() :
     seccion(n.replace(/Mis recetas/,"<b>Mis recetas</b>"), R.filter(r=>r.origen===k), false)).join("");
   h += `<details><summary>♥ <b>Favoritas</b> <span class="n">${f.length} recetas</span></summary>
