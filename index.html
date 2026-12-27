@@ -171,9 +171,9 @@ details{padding:.3rem .8rem}
 .card .c,.libro .c{flex:1;min-width:0;padding:2.5rem .8rem .75rem .9rem;display:flex;flex-direction:column;justify-content:center}
 .card h3,.libro h3{font-size:1.02rem;line-height:1.3;margin:0 0 .3rem}
 .meta{font-size:.85rem;line-height:1.4}
-.fav{width:32px;height:32px;top:.45rem;right:.45rem;font-size:.9rem}
-.hecha{width:32px;height:32px;top:.45rem;right:2.55rem;font-size:.9rem}
-.porhacer{width:32px;height:32px;top:.45rem;right:4.65rem;font-size:.85rem}
+.card .fav{width:32px;height:32px;top:.45rem;right:.45rem;font-size:.9rem}
+.card .hecha{width:32px;height:32px;top:.45rem;right:2.55rem;font-size:.9rem}
+.card .porhacer{width:32px;height:32px;top:.45rem;right:4.65rem;font-size:.85rem}
 .ficha{padding:1rem}
 .ficha h2{font-size:1.55rem}
 .convertidor .fila{flex-wrap:wrap}
@@ -335,8 +335,8 @@ details>summary,#resultados h2,#inicio h2{padding-left:3.2rem}
 display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card .meta,.libro .meta{font-size:.78rem;line-height:1.35;
 display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.fav,.hecha,.porhacer{width:28px;height:28px;top:.4rem;font-size:.8rem}
-.fav{right:.4rem}.hecha{right:2.25rem}.porhacer{right:4.1rem}
+.card .fav,.card .hecha,.card .porhacer{width:28px;height:28px;top:.4rem;font-size:.8rem}
+.card .fav{right:.4rem}.card .hecha{right:2.25rem}.card .porhacer{right:4.1rem}
 .fila-recientes{gap:.6rem;padding:.3rem .1rem .8rem;scrollbar-width:none}
 .fila-recientes::-webkit-scrollbar{display:none}
 .fila-recientes .card{flex:0 0 85%}
@@ -404,6 +404,55 @@ header h1{font-size:1.65rem}
 .card{min-height:92px}
 .filtros select{flex-basis:100%}
 #qcTiempo,#qcAntojo{width:100%}
+}
+
+/* Móvil: ficha sin solapes (título, acciones, temporizador, convertidor) */
+@media(max-width:720px){
+.ficha h2{padding-left:3.1rem}
+.acciones-ficha{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;align-items:stretch}
+.acciones-ficha .fav-ficha,.acciones-ficha .hecha-ficha,.acciones-ficha .porhacer-ficha{
+position:static;width:auto;height:auto;min-height:44px;border-radius:999px;
+padding:.55rem .7rem;font-size:.92rem;line-height:1.25;white-space:normal;text-align:center}
+.acciones-ficha .compartir-ficha{min-height:44px;white-space:normal}
+#botonCompartir{grid-column:1/-1}
+.temporizador-propio{grid-column:1/-1;display:flex;align-items:center;gap:.5rem;flex-wrap:nowrap}
+.temporizador-propio label{display:inline-flex;align-items:center;gap:.35rem}
+.temporizador-propio input{width:4.2rem!important}
+.temporizador-propio .temporizador{flex:1;min-height:42px;white-space:nowrap}
+.aviso-compartir,#avisoTemporizador{grid-column:1/-1}
+.convertidor .fila-convertidor{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.convertidor .fila-convertidor label{display:inline-flex;align-items:center;gap:.4rem;flex:1 1 100%}
+.convertidor .fila-convertidor input{width:5rem}
+.convertidor .fila label{flex:1 1 100%}
+.convertidor select{width:100%}
+}
+
+/* Móvil: sin solapes ni desbordes en ninguna vista */
+@media(max-width:720px){
+img{max-width:100%}
+button,input,select,textarea{max-width:100%}
+input,select,textarea{min-width:0}
+.buscador{width:100%}
+.buscador input{flex:1 1 auto}
+.menu-item,.menu-subitem{flex-wrap:wrap;gap:.3rem .8rem}
+.menu-con-icono{min-width:0;overflow-wrap:anywhere}
+.cat-card{min-width:0}.cat-card>span{min-width:0;overflow-wrap:anywhere}
+.libro .c{min-width:0}
+#resultados .card h3{margin-right:6.2rem}
+.filtros{justify-content:flex-start}
+.panel-filtros .filtros{justify-content:center}
+.chip{white-space:normal;overflow-wrap:anywhere}
+.paginacion{flex-wrap:wrap;justify-content:center}
+.convertidor .fila label{overflow-wrap:anywhere}
+.fila-plato{gap:.5rem}
+.fila-plato .chip,.fila-plato button{white-space:normal}
+#panelTemporizador{max-width:calc(100vw - 1rem);box-sizing:border-box}
+#panelTemporizador label{display:inline-flex;align-items:center;gap:.3rem;flex-wrap:wrap}
+.lista-compra-grid{grid-template-columns:1fr}
+.item-compra{overflow-wrap:anywhere}
+.fuente,.meta{overflow-wrap:anywhere}
+summary{overflow-wrap:anywhere}
+.valoracion .estrellas{display:flex;flex-wrap:wrap}
 }
 </style>
 </head>
@@ -1148,15 +1197,15 @@ function ver(id){
       <button type="button" class="compartir-ficha" onclick="alternarModoCocina(this)">👩‍🍳 Modo cocina</button>
       <button type="button" class="compartir-ficha" id="botonCompartir" onclick="compartirReceta()">Compartir receta</button>
       <span class="temporizador-propio"><label>⏱ <input id="minutosPropios" type="number" min="1" max="600" placeholder="min"
-        style="width:4.5rem;padding:.45rem"> minutos</label>
+        style="width:4.5rem;padding:.45rem"></label>
       <button type="button" class="temporizador" onclick="temporizadorPropio(this)">Poner temporizador</button></span>
       <span class="aviso-compartir" id="avisoCompartir" role="status"></span> <span class="meta" id="avisoTemporizador" role="status"></span></p>
-    <div class="convertidor"><b>Convertidor de cantidades</b> <span id="factorTxt">× 1</span> <span class="meta">(<span id="kcalConvertidor"></span>)</span><br>
-      <button class="chip" onclick="factor=0.5;pintarIngredientes()">Mitad</button>
+    <div class="convertidor"><b>Convertidor de cantidades</b> <span id="factorTxt">× 1</span> <span class="meta">(<span id="kcalConvertidor"></span>)</span>
+      <div class="fila fila-convertidor"><button class="chip" onclick="factor=0.5;pintarIngredientes()">Mitad</button>
       <button class="chip" onclick="factor=1;pintarIngredientes()">Original</button>
       <button class="chip" onclick="factor=2;pintarIngredientes()">Doble</button>
       <label>Quiero <input id="fx" type="number" step="1" min="1" value="${racionesEstimadas(actual)}" style="width:5rem"> raciones</label>
-      <button class="accion" onclick="factor=(parseFloat(document.getElementById('fx').value)||${racionesEstimadas(actual)})/${racionesEstimadas(actual)};pintarIngredientes()">Aplicar</button>
+      <button class="accion" onclick="factor=(parseFloat(document.getElementById('fx').value)||${racionesEstimadas(actual)})/${racionesEstimadas(actual)};pintarIngredientes()">Aplicar</button></div>
       ${modificables.length?`<div class="fila"><label>Tengo <input id="tengo" type="number" step="any" min="0" style="width:6rem">
       <span id="unidadBase"></span> de</label>
       <select id="ingBase" onchange="actualizarUnidad()">${modificables.map((o,x)=>`<option value="${x}">${o.etiqueta}</option>`).join("")}</select>
