@@ -163,9 +163,10 @@ html{overflow-y:scroll;scrollbar-width:auto;scrollbar-color:var(--acento) #efe6d
   <div class="filtros" id="filtros"></div>
   <div class="filtros">
     <select id="orden">
-      <option value="libro">Orden: como en el libro</option>
+      <option value="libro">Orden: por categoría (entrantes → postres)</option>
       <option value="nombre">Nombre A–Z</option>
-      <option value="categoria">Categoría</option>
+      <option value="nombre-desc">Nombre Z–A</option>
+      <option value="categoria">Categoría y nombre A–Z</option>
       <option value="dificultad">Dificultad</option>
       <option value="tiempo">Tiempo (cuando consta)</option>
       <option value="estrella">Estrella</option>
@@ -263,7 +264,10 @@ $("filtros").innerHTML = FILTROS.map(([k,n])=>`<button class="chip" data-f="${k}
 document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{
   filtrosOn.has(b.dataset.f)?filtrosOn.delete(b.dataset.f):filtrosOn.add(b.dataset.f);
   b.classList.toggle("on"); buscar();});
-$("q").oninput = buscar; $("orden").onchange = buscar; $("dificultad").onchange = buscar;
+$("q").oninput = buscar; $("dificultad").onchange = buscar;
+let vistaActual=null;
+$("orden").onchange = ()=>{ if(!$("resultados").hidden && vistaActual) mostrar(vistaActual.ids,vistaActual.titulo,true); else buscar(); };
+function cambiarOrden(v){ $("orden").value=v; if(vistaActual) mostrar(vistaActual.ids,vistaActual.titulo,true); }
 
 function estrella(r){return r.estrella?` <span class="estrella-${r.estrella}">★</span>`:""}
 function distintivoFit(r){return r.fit?` <span class="fit">FIT</span>`:""}
@@ -311,21 +315,29 @@ function ordenar(lista){
   const o=$("orden").value, dif={"fácil":0,"media":1,"difícil":2};
   const l=[...lista];
   if(o==="nombre")l.sort((a,b)=>a.t.localeCompare(b.t,"es"));
+  else if(o==="nombre-desc")l.sort((a,b)=>b.t.localeCompare(a.t,"es"));
   else if(o==="categoria")l.sort((a,b)=>CATS.indexOf(a.cat)-CATS.indexOf(b.cat)||a.t.localeCompare(b.t,"es"));
+  else if(o==="libro")l.sort((a,b)=>CATS.indexOf(a.cat)-CATS.indexOf(b.cat));
   else if(o==="dificultad")l.sort((a,b)=>dif[a.dif]-dif[b.dif]);
   else if(o==="tiempo")l.sort((a,b)=>(a.min??9999)-(b.min??9999));
   else if(o==="estrella")l.sort((a,b)=>({amarilla:0,azul:1}[a.estrella]??2)-({amarilla:0,azul:1}[b.estrella]??2));
   else if(o==="autor")l.sort((a,b)=>(a.fuente||"").localeCompare(b.fuente||"","es"));
   return l;
 }
-function mostrar(ids,titulo){
+function mostrar(ids,titulo,mantenerScroll){
+  vistaActual={ids:[...ids],titulo};
   const lista=ordenar(R.filter(r=>ids.includes(r.id)));
+  const y=window.scrollY;
   $("resultados").dataset.vista="";
   $("inicio").hidden=true;$("ficha").hidden=true;$("resultados").hidden=false;
+  const o=$("orden").value;
+  const opc=[["libro","Por categoría (entrantes → postres)"],["nombre","Nombre A–Z"],["nombre-desc","Nombre Z–A"],["categoria","Categoría y nombre A–Z"],["dificultad","Dificultad"],["tiempo","Tiempo (cuando consta)"],["estrella","Estrella"],["autor","Autor"]]
+    .map(([v,n])=>`<option value="${v}"${v===o?" selected":""}>${n}</option>`).join("");
   $("resultados").innerHTML=`<a class="volver" onclick="volver()">← Volver</a>
   <h2>${titulo} <span class="meta">${lista.length} recetas</span></h2>
+  <div class="filtros"><label>Ordenar por <select onchange="cambiarOrden(this.value)">${opc}</select></label></div>
   <div class="grid">${lista.map(card).join("")}</div>`;
-  window.scrollTo(0,0);
+  window.scrollTo(0,mantenerScroll?y:0);
 }
 function filtrarCat(c,ids){ mostrar((ids?R.filter(r=>ids.includes(r.id)&&r.cat===c):R.filter(r=>r.cat===c)).map(r=>r.id),c); }
 function coleccion(k,n){ mostrar(R.filter(r=>r.col.includes(k)).map(r=>r.id),n); }
