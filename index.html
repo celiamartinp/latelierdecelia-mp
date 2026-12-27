@@ -195,6 +195,10 @@ html{overflow-y:scroll;scrollbar-width:auto;scrollbar-color:var(--acento) #efe6d
 ::-webkit-scrollbar-thumb:hover{background:#86546a}
 .barra-desplazamiento{display:none}
 .barra-desplazamiento[hidden]{display:none!important}
+.velo-busqueda{position:fixed;inset:0;background:rgba(70,59,49,.30);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
+body.buscador-enfocado .velo-busqueda{opacity:1}
+body.buscador-enfocado header .buscador{position:relative;z-index:41}
+body.buscador-enfocado header .buscador input{border-color:var(--acento);box-shadow:0 8px 28px rgba(80,55,25,.25)}
 @media (pointer:coarse),(max-width:720px){
   /* En móvil el navegador esconde su barra: se usa una propia, fija y arrastrable. */
   html{scrollbar-width:none}
@@ -514,6 +518,7 @@ main{padding-left:4.6rem}
   <span></span><span></span><span></span>
 </button>
 <div class="velo" id="veloMenu"></div>
+<div class="velo-busqueda" aria-hidden="true"></div>
 <div class="barra-desplazamiento" id="barraDesplazamiento" role="scrollbar" tabindex="0"
   aria-label="Barra de desplazamiento" aria-orientation="vertical"
   aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -543,6 +548,7 @@ main{padding-left:4.6rem}
   <button type="button" class="microfono" title="Buscar por voz" aria-label="Buscar por voz" onclick="buscarPorVoz('q')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg></button><button type="button" class="boton-filtros" title="Filtros" aria-label="Filtros" aria-expanded="false" aria-controls="controlesFiltros" onclick="alternarFiltros()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button></div>
   <div id="controlesFiltros">
   <p style="text-align:center;margin:.8rem 0 0"><button type="button" class="chip" onclick="verQueCocino()">🎲 ¿Qué cocino hoy?</button></p>
+  <div id="filtrosBusqueda" hidden>
   <div class="filtros" id="filtros"></div>
   <div class="filtros">
     <select id="orden">
@@ -576,6 +582,7 @@ main{padding-left:4.6rem}
         <option value="3">★★★ o más</option><option value="1">Con nota</option></select>
       <button type="button" class="chip" onclick="limpiarFiltros()">Limpiar filtros</button>
     </div>
+  </div>
   </div>
   </div>
 </header>
@@ -644,6 +651,7 @@ let filtrosDesplegados=false, mantenerFiltros=false;
 function actualizarFiltros(){
   const enPrincipal=!$("inicio").hidden;
   const controles=$("controlesFiltros"); if(controles) controles.hidden=!enPrincipal&&!filtrosDesplegados;
+  const filtros=$("filtrosBusqueda"); if(filtros) filtros.hidden=!filtrosDesplegados;
   const panel=$("panelFiltros"); if(panel) panel.hidden=!filtrosDesplegados;
   document.querySelectorAll(".boton-filtros").forEach(b=>{
     b.classList.toggle("on",filtrosDesplegados);
@@ -651,8 +659,12 @@ function actualizarFiltros(){
   document.querySelectorAll(".controles-resultados").forEach(e=>e.hidden=!filtrosDesplegados);
 }
 function desplegarFiltros(){ filtrosDesplegados=true; actualizarFiltros(); }
-function plegarFiltros(){ filtrosDesplegados=false; actualizarFiltros(); }
+function plegarFiltros(){ filtrosDesplegados=false; actualizarFiltros(); queueMicrotask(actualizarFiltros); }
 function alternarFiltros(){ filtrosDesplegados=!filtrosDesplegados; actualizarFiltros(); }
+function actualizarVeloBusqueda(){
+  const q=$("q");
+  document.body.classList.toggle("buscador-enfocado",!!q&&document.activeElement===q&&!q.value.trim());
+}
 function alternarFiltrosDesdeMenu(){ cerrarMenu(); desplegarFiltros(); window.scrollTo(0,0); }
 const FAV_DEFECTO = ["youtube_cheesecake_turron_jijona_avozmechef","tiktok_lasana_tikka_masala","propia_pollo_mariposa","libro_arroz_16_arroz_meloso_con_alitas_de_pollo_adobada","18005675993320799"];
 const NUEVAS = ["youtube_canelones_rabo_toro_avozmechef","youtube_boeuf_bourguignon_diegodoal","youtube_cheesecake_turron_jijona_avozmechef","tiktok_chili_con_carne_diegodoal","tiktok_lasana_tikka_masala","propia_salsa_blanca_kebab","propia_salsa_blanca_kebab_ligera","propia_alino_cerdo_noodles_v2","propia_marinada_lomo_cerdo_noodles","propia_noodles_cacahuete_cerdo","propia_kebab_pollo_fit","propia_pollo_finas_hierbas_fit","hugo_macarons_chocolat","librofr_nougat","librofr_flan","web_madeleines_nina","web_madeleines_perret"];
@@ -747,9 +759,12 @@ document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{
   filtrosOn.has(b.dataset.f)?filtrosOn.delete(b.dataset.f):filtrosOn.add(b.dataset.f);
   b.classList.toggle("on"); buscar();});
 $("q").oninput = buscar; $("dificultad").onchange = buscar;
-$("q").addEventListener("focus",desplegarFiltros);
-$("q").addEventListener("click",desplegarFiltros);
-$("qMenu").addEventListener("focus",desplegarFiltros);
+$("q").addEventListener("focus",actualizarVeloBusqueda);
+$("q").addEventListener("click",actualizarVeloBusqueda);
+$("q").addEventListener("blur",()=>document.body.classList.remove("buscador-enfocado"));
+$("q").addEventListener("keydown",e=>{
+  if(e.key==="Escape"||e.key==="Enter"){ document.body.classList.remove("buscador-enfocado"); if(e.key==="Escape") $("q").blur(); }
+});
 actualizarFiltros();
 $("fCategoria").innerHTML='<option value="">Categoría: todas</option>'+CATS.map(c=>`<option>${c}</option>`).join("");
 ["fCategoria","fOrigen","fTiempo","fKcal","fNota"].forEach(id=>$(id).onchange=buscar);
@@ -905,7 +920,9 @@ function volver(){ notaMinima=0; $("resultados").hidden=true;$("ficha").hidden=t
 function buscar(){
   const q=norm($("q").value.trim());
   const hayFiltros=["fCategoria","fOrigen","fTiempo","fKcal","fNota"].some(id=>$(id).value);
-  if(!q && !filtrosOn.size && !$("dificultad").value && !hayFiltros){volver();return;}
+  if(!q && !filtrosOn.size && !$("dificultad").value && !hayFiltros){volver();actualizarVeloBusqueda();return;}
+  document.body.classList.remove("buscador-enfocado");
+  filtrosDesplegados=true;
   let terminos=q?[q]:[];
   if(q) for(const [k,v] of Object.entries(SINONIMOS))
     if(norm(k)===q||q.includes(norm(k))) terminos.push(...v.filter(Boolean).map(norm));
