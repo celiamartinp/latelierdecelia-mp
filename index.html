@@ -266,6 +266,15 @@ padding:.3rem .7rem;cursor:pointer;font:inherit;color:var(--texto)}
 
 .icono-menu{width:20px;height:20px;flex:0 0 20px;vertical-align:-4px}
 .menu-con-icono{display:inline-flex;align-items:center;gap:.55rem}
+
+.pag-nav{display:inline-flex;align-items:center;gap:.3rem;flex-wrap:wrap}
+.pag-num,.pag-flecha{border:1px solid var(--linea);background:var(--papel);color:var(--texto);
+border-radius:999px;min-width:2.2rem;height:2.2rem;padding:0 .55rem;cursor:pointer;font:inherit}
+.pag-flecha{font-size:1.25rem;line-height:1}
+.pag-num:hover,.pag-flecha:hover:not(:disabled){border-color:var(--acento);color:var(--acento)}
+.pag-num.actual{background:var(--acento);border-color:var(--acento);color:#fff;font-weight:700}
+.pag-flecha:disabled{opacity:.35;cursor:default}
+.pag-puntos{padding:0 .15rem}
 </style>
 </head>
 <body>
@@ -613,10 +622,23 @@ function cambiarPorPagina(v){ porPagina=+v; guardarLS("recetasCeliaPorPagina",po
 function irPagina(n){ if(vistaActual){ mantenerFiltros=true; mostrar(vistaActual.ids,vistaActual.titulo,false,n); } }
 function controlesPagina(pagina,paginas){
   const sel=[12,24,48,96,0].map(v=>`<option value="${v}"${v===porPagina?" selected":""}>${v?v+" por página":"Todas"}</option>`).join("");
+  if(paginas<=1) return `<div class="filtros paginacion"><label>Ver <select onchange="cambiarPorPagina(this.value)">${sel}</select></label></div>`;
+  const nums=new Set([1,paginas,pagina-1,pagina,pagina+1].filter(n=>n>=1&&n<=paginas));
+  if(pagina<=3){nums.add(2);nums.add(3);}
+  if(pagina>=paginas-2){nums.add(paginas-1);nums.add(paginas-2);}
+  const orden=[...nums].sort((a,b)=>a-b);
+  let botones="",anterior=0;
+  for(const n of orden){
+    if(anterior&&n-anterior>1) botones+=`<span class="meta pag-puntos">…</span>`;
+    botones+=`<button type="button" class="pag-num${n===pagina?" actual":""}" ${n===pagina?'aria-current="page"':""} onclick="irPagina(${n})">${n}</button>`;
+    anterior=n;
+  }
   return `<div class="filtros paginacion"><label>Ver <select onchange="cambiarPorPagina(this.value)">${sel}</select></label>
-  ${paginas>1?`<button class="chip" ${pagina<=1?"disabled":""} onclick="irPagina(${pagina-1})">← Anterior</button>
-  <span class="meta">Página ${pagina} de ${paginas}</span>
-  <button class="chip" ${pagina>=paginas?"disabled":""} onclick="irPagina(${pagina+1})">Siguiente →</button>`:""}</div>`;
+  <nav class="pag-nav" aria-label="Páginas">
+  <button type="button" class="pag-flecha" aria-label="Página anterior" ${pagina<=1?"disabled":""} onclick="irPagina(${pagina-1})">‹</button>
+  ${botones}
+  <button type="button" class="pag-flecha" aria-label="Página siguiente" ${pagina>=paginas?"disabled":""} onclick="irPagina(${pagina+1})">›</button>
+  </nav></div>`;
 }
 function mostrar(ids,titulo,mantenerScroll,pagina){
   if(!mantenerFiltros) filtrosDesplegados=false;
