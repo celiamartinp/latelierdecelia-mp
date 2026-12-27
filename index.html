@@ -781,7 +781,7 @@ width:27px;height:27px;top:auto;bottom:.45rem;font-size:.78rem}
   <button class="menu-item menu-contacto" type="button" onclick="verContacto()"><span>Contacto</span><span class="n">permisos y uso de recetas</span></button>
 </nav>
 <header>
-  <h1 onclick="volver()" style="cursor:pointer" title="Ir a la página principal">L’atelier de <b>Celia</b></h1>
+  <h1 onclick="volver(false,true)" style="cursor:pointer" title="Ir a la página principal">L’atelier de <b>Celia</b></h1>
   <p class="titulo-sub">Recetas</p>
   <p class="sub" id="total"></p>
   <p class="leyenda"><span class="estrella-amarilla">★</span> mi favorita · <span class="estrella-azul">★</span> hay varias versiones</p>
@@ -878,11 +878,39 @@ flan:["pudín","pudin"],tarta:["pastel","cake","pie"],bizcocho:["cake","queque"]
 ensalada:[""],croqueta:[""],tortilla:[""],pizza:[""],hamburguesa:["burger"],salsa:["aderezo"],
 mayonesa:["mayo"],helado:["nieve"],pancakes:["tortitas","hotcakes"],tortitas:["pancakes"],
 crepes:["crepas","crêpes"],gofres:["waffles"],donuts:["dónuts","rosquillas"],croissant:["cruasán"],
-magdalenas:["muffins","cupcakes"],cupcakes:["magdalenas"],cheesecake:["tarta de queso"],
+magdalenas:["madeleines","muffins","cupcakes"],magdalena:["madeleines","muffins","cupcakes"],
+madeleines:[],madeleine:[],madalenas:["magdalenas","madeleines"],madalena:["magdalenas","madeleines"],
+cupcakes:["magdalenas"],cheesecake:["tarta de queso"],
 "tarta de queso":["cheesecake"],salmón:[""],atún:[""],bacalao:[""],cordero:[""],panceta:["bacon","tocino"],
 bacon:["panceta","tocino"],jamón:[""],queso:[""],arroz:[""],pasta:[""],pan:[""],manzana:[""],pera:[""],
-plátano:["banana","banano"],mango:[""],coco:[""],almendra:[""],avellana:[""],nuez:["nueces","pecana"]};
-const norm = s => (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+plátano:["banana","banano"],mango:[""],coco:[""],almendra:[""],avellana:[""],nuez:["nueces","pecana"],
+/* Sinónimos en el otro sentido, francés/inglés básico y errores típicos */
+cruasan:["croissant"],croasan:["croissant"],waffles:["gofres"],waffle:["gofres"],gofre:["gofres"],
+frijoles:["judías"],alubias:["judías"],zucchini:["calabacín"],palta:["aguacate"],frutilla:["fresa"],
+banana:["plátano"],banano:["plátano"],"cream cheese":["queso crema"],langostinos:["gambas"],
+camarones:["gambas"],champiñones:["setas"],hongos:["setas"],papa:["patata"],lima:["limón"],
+cacao:["chocolate"],manteca:["mantequilla"],royal:["levadura"],fécula:["maicena"],tocino:["panceta","bacon"],
+pecana:["nuez"],"dulce de leche":["caramelo"],"té verde":["matcha"],espuma:["mousse"],pudín:["flan"],
+queque:["bizcocho"],burger:["hamburguesa"],mayo:["mayonesa"],hotcakes:["pancakes","tortitas"],
+crepas:["crepes"],rosquillas:["donuts"],galleta:["cookie"],galletas:["cookies"],puerco:["cerdo"],
+res:["ternera"],vacuno:["ternera"],aderezo:["salsa"],chantilli:["chantilly"],browni:["brownie"],
+cupcake:["cupcakes","magdalenas"],muffin:["muffins","magdalenas"],pancake:["pancakes","tortitas"],
+crepe:["crepes"],donut:["donuts"],
+poulet:["pollo"],oeuf:["huevo"],oeufs:["huevos"],farine:["harina"],beurre:["mantequilla"],
+sucre:["azúcar"],chocolat:["chocolate"],tarte:["tarta"],fromage:["queso"],lait:["leche"],
+crème:["nata","crema"],fraise:["fresa"],citron:["limón"],pomme:["manzana"],poire:["pera"],
+boeuf:["ternera"],porc:["cerdo"],saumon:["salmón"],thon:["atún"],ail:["ajo"],oignon:["cebolla"],
+beef:["ternera"],pork:["cerdo"],shrimp:["gambas"],garlic:["ajo"],onion:["cebolla"],tomato:["tomate"],
+strawberry:["fresa"],vanilla:["vainilla"],cinnamon:["canela"],coffee:["café"],sugar:["azúcar"],
+egg:["huevo"],eggs:["huevos"],milk:["leche"],chicken:["pollo"],cheese:["queso"],lemon:["limón"],
+butter:["mantequilla"],flour:["harina"],cream:["nata"],apple:["manzana"],pear:["pera"],
+avocado:["aguacate"],potato:["patata"],carrot:["zanahoria"],mushroom:["setas","champiñones"],
+tuna:["atún"],rice:["arroz"],bread:["pan"],honey:["miel"],almond:["almendra"],hazelnut:["avellana"],
+walnut:["nuez"],peanut:["cacahuete"]};
+const norm = s => (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+  .replace(/œ/g,"oe").replace(/æ/g,"ae").replace(/ß/g,"ss");
+/* Las claves con acento (limón, judías…) deben casar con la búsqueda ya normalizada sin acentos */
+Object.keys(SINONIMOS).forEach(k=>{const nk=norm(k);if(nk!==k){SINONIMOS[nk]=[...new Set([...(SINONIMOS[nk]||[]),...SINONIMOS[k]])];delete SINONIMOS[k];}});
 const $ = id => document.getElementById(id);
 let filtrosOn = new Set();
 let filtrosDesplegados=false, mantenerFiltros=false, animarFiltrosAlActualizar=false;
@@ -1120,12 +1148,14 @@ function listaVistas(){return vistas.map(id=>R.find(r=>r.id===id)).filter(Boolea
 function listaNuevas(){return NUEVAS.map(id=>R.find(r=>r.id===id)).filter(Boolean)}
 function verFavoritas(){ mostrar(listaFavoritas().map(r=>r.id),"♥ Favoritas"); $("resultados").dataset.vista="favoritas"; }
 function verRecientes(){
+  const anteriorHist=navegandoHistorial?null:capturarVistaActual();
   apagarModoCocina();
   plegarFiltros();
   cerrarMenu();
   const v=listaVistas(), n=listaNuevas();
   $("inicio").hidden=true;$("ficha").hidden=true;$("resultados").hidden=false;
   $("resultados").dataset.vista="recientes";
+  registrarHistorial({tipo:"recientes"},anteriorHist);
   $("resultados").innerHTML=`<a class="volver" role="button" tabindex="0" onclick="volver()">← Volver</a>
   <h2>Recientes</h2>
   <div class="grupo-recientes"><h3>Vistas recientemente</h3>
@@ -1318,6 +1348,7 @@ function controlesPagina(pagina,paginas){
   </nav></div>`;
 }
 function mostrar(ids,titulo,mantenerScroll,pagina){
+  const anteriorHist=navegandoHistorial?null:capturarVistaActual();
   apagarModoCocina();
   if(!mantenerFiltros) filtrosDesplegados=false;
   mantenerFiltros=false;
@@ -1339,6 +1370,8 @@ function mostrar(ids,titulo,mantenerScroll,pagina){
   ${paginas>1?controlesPagina(pagina,paginas):""}`;
   actualizarFiltros();
   window.scrollTo(0,mantenerScroll?y:0);
+  registrarHistorial({tipo:"resultados",ids:[...ids],titulo,pagina,
+    vista:{"♥ Favoritas":"favoritas","✅ Ya cocinadas":"realizadas","📋 Quiero hacerla":"porhacer"}[titulo]||""},anteriorHist);
 }
 function filtrarCat(c,ids){ mostrar((ids?R.filter(r=>ids.includes(r.id)&&r.cat===c):R.filter(r=>r.cat===c)).map(r=>r.id),c); }
 function coleccion(k,n){ mostrar(R.filter(r=>(r.col||[]).includes(k)).map(r=>r.id),n); }
@@ -1364,10 +1397,32 @@ function capturarVistaActual(){
   }
   return {tipo:"inicio",scroll:window.scrollY};
 }
-function volverDesdeFicha(){
-  const destino=volverFichaA; volverFichaA=null;
+/* Historial del navegador: el gesto/botón atrás vuelve a la vista anterior
+   dentro de la página y solo sale de la web desde la principal. */
+let nivelHistorial=0, navegandoHistorial=false, estadoHistorialActual={tipo:"inicio"};
+function claveHistorial(e){
+  if(!e) return "";
+  if(e.tipo==="ficha") return "ficha:"+e.id;
+  if(e.tipo==="resultados") return "resultados:"+(/^Resultados/.test(e.titulo||"")?"busqueda":e.titulo);
+  return e.tipo;
+}
+function registrarHistorial(estado,anterior){
+  if(navegandoHistorial||!estado) return;
+  try{
+    if(claveHistorial(estado)===claveHistorial(estadoHistorialActual)){
+      history.replaceState({...estado,latelier:1,nivel:nivelHistorial},"");
+    }else{
+      if(anterior&&claveHistorial(anterior)===claveHistorial(estadoHistorialActual))
+        history.replaceState({...anterior,latelier:1,nivel:nivelHistorial},"");
+      nivelHistorial++;
+      history.pushState({...estado,latelier:1,nivel:nivelHistorial},"");
+    }
+    estadoHistorialActual=estado;
+  }catch(e){}
+}
+function restaurarDestino(destino){
   apagarModoCocina();
-  if(!destino||destino.tipo==="inicio"){ volver(); if(destino) window.scrollTo(0,destino.scroll||0); return; }
+  if(!destino||destino.tipo==="inicio"){ volver(false,true); if(destino) window.scrollTo(0,destino.scroll||0); return; }
   if(destino.tipo==="ficha"){ ver(destino.id,true); return; }
   if(destino.tipo==="resultados"){
     mantenerFiltros=true; filtrosDesplegados=!!($("q").value.trim()||filtrosOn.size);
@@ -1385,7 +1440,15 @@ function volverDesdeFicha(){
     if(destino.contacto){$("contactoNombre").value=destino.contacto.n;$("contactoCorreo").value=destino.contacto.c;$("contactoMensaje").value=destino.contacto.m;} }
   window.scrollTo(0,destino.scroll||0);
 }
-function volver(mantenerBloqueFiltros){
+function volverDesdeFicha(){
+  if(nivelHistorial>0&&!navegandoHistorial){ history.back(); return; }
+  const destino=volverFichaA; volverFichaA=null;
+  restaurarDestino(destino);
+}
+function volver(mantenerBloqueFiltros,directo){
+  if(!directo&&mantenerBloqueFiltros!==true&&nivelHistorial>0&&!navegandoHistorial){
+    history.back(); return;
+  }
   apagarModoCocina();
   volverFichaA=null;
   if(mantenerBloqueFiltros!==true) limpiarEstadoBusqueda();
@@ -1395,7 +1458,28 @@ function volver(mantenerBloqueFiltros){
   inicio(); construirMenu();
   if(mantenerBloqueFiltros===true){ filtrosDesplegados=true; actualizarFiltros(false); }
   else plegarFiltros();
+  if(directo&&!navegandoHistorial){
+    try{ history.replaceState({tipo:"inicio",latelier:1,nivel:nivelHistorial},""); }catch(e){}
+    estadoHistorialActual={tipo:"inicio"};
+  }
 }
+try{ history.replaceState({tipo:"inicio",latelier:1,nivel:0},""); }catch(e){}
+window.addEventListener("popstate",e=>{
+  const estado=e.state;
+  navegandoHistorial=true;
+  try{
+    cerrarMenu();
+    if(estado&&estado.latelier){
+      nivelHistorial=estado.nivel||0;
+      estadoHistorialActual=estado;
+      restaurarDestino(estado);
+    }else{
+      nivelHistorial=0;
+      estadoHistorialActual={tipo:"inicio"};
+      restaurarDestino({tipo:"inicio"});
+    }
+  }finally{ navegandoHistorial=false; }
+});
 function contieneTermino(texto,termino){
   if(!termino) return false;
   const esc=termino.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
@@ -1420,7 +1504,7 @@ function buscar(mantenerBloqueFiltros){
       actualizarFiltros(false); actualizarVeloBusqueda(); return;
     }
     if(document.body.classList.contains("menu-abierto")){ actualizarVeloBusqueda(); return; }
-    volver(mantenerBloqueFiltros===true); actualizarVeloBusqueda(); return;
+    volver(mantenerBloqueFiltros===true,mantenerBloqueFiltros!==true); actualizarVeloBusqueda(); return;
   }
   document.body.classList.remove("buscador-enfocado");
   animarFiltrosAlActualizar=!filtrosDesplegados;
@@ -1806,11 +1890,13 @@ function pintarIngredientes(){
 
 
 function verQueCocino(){
+  const anteriorHist=navegandoHistorial?null:capturarVistaActual();
   apagarModoCocina();
   plegarFiltros();
   cerrarMenu();
   $("inicio").hidden=true;$("ficha").hidden=true;$("resultados").hidden=false;
   $("resultados").dataset.vista="quecocino";
+  registrarHistorial({tipo:"quecocino"},anteriorHist);
   $("resultados").innerHTML=`<a class="volver" role="button" tabindex="0" onclick="volver()">← Volver</a>
   <div class="ficha"><h2>🎲 ¿Qué cocino <b>hoy</b>?</h2>
   <p class="meta">Dime lo que tengas: tiempo, algún ingrediente que quieras gastar y qué te apetece. Te propongo recetas que encajen.</p>
@@ -2048,7 +2134,7 @@ function guardarNota(id,valor){
 }
 function ver(id,desdeVolver){
   const destino=R.find(r=>r.id===id); if(!destino) return;
-  if(!desdeVolver) volverFichaA=capturarVistaActual();
+  if(!desdeVolver){ volverFichaA=capturarVistaActual(); registrarHistorial({tipo:"ficha",id},volverFichaA); }
   apagarModoCocina();
   actual=destino; factor=1; origenFactor="";
   plegarFiltros();
@@ -2326,11 +2412,13 @@ function sugerirPlatoBuscador(input,k){
   caja.hidden=false;
 }
 function verMenu(){
+  const anteriorHist=navegandoHistorial?null:capturarVistaActual();
   apagarModoCocina();
   plegarFiltros();
   cerrarMenu();
   $("inicio").hidden=true;$("ficha").hidden=true;$("resultados").hidden=false;
   $("resultados").dataset.vista="menu";
+  registrarHistorial({tipo:"menu"},anteriorHist);
   const comensales=menuElegido.comensales||4;
   $("resultados").innerHTML=`<a class="volver" role="button" tabindex="0" onclick="volver()">← Volver</a>
   <h2>Menús <b>especiales</b></h2>
@@ -2902,11 +2990,13 @@ function quitarSemanal(d,comida,id){
   const chips=$("chips-"+d+"-"+comida); if(chips) chips.innerHTML=chipsSemanal(d,comida);
 }
 function verSemanal(){
+  const anteriorHist=navegandoHistorial?null:capturarVistaActual();
   apagarModoCocina();
   plegarFiltros();
   cerrarMenu();
   $("inicio").hidden=true;$("ficha").hidden=true;$("resultados").hidden=false;
   $("resultados").dataset.vista="semanal";
+  registrarHistorial({tipo:"semanal"},anteriorHist);
   const personas=semanal.personas||2;
   $("resultados").innerHTML=`<a class="volver" role="button" tabindex="0" onclick="volver()">← Volver</a>
   <h2>Menú <b>semanal</b></h2>
@@ -3234,11 +3324,13 @@ async function guardarListaEspecialImagen(){
 }
 
 function verContacto(){
+  const anteriorHist=navegandoHistorial?null:capturarVistaActual();
   apagarModoCocina();
   plegarFiltros();
   cerrarMenu();
   $("inicio").hidden=true;$("ficha").hidden=true;$("resultados").hidden=false;
   $("resultados").dataset.vista="contacto";
+  registrarHistorial({tipo:"contacto"},anteriorHist);
   $("resultados").innerHTML=`<a class="volver" role="button" tabindex="0" onclick="volver()">← Volver</a>
   <h2><b>Contacto</b></h2>
   <div class="ficha">
@@ -3351,7 +3443,7 @@ function cambiarIdioma(idioma){
   sc.src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
   document.head.appendChild(sc);
 }
-function irInicio(){ cerrarMenu(); volver(); window.scrollTo(0,0); }
+function irInicio(){ cerrarMenu(); volver(false,true); window.scrollTo(0,0); }
 function irOrigen(k,titulo){
   cerrarMenu();
   mostrar(R.filter(r=>r.origen===k).map(r=>r.id),titulo);
