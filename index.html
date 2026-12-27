@@ -28,6 +28,12 @@ summary{cursor:pointer;font-size:1.25rem;font-weight:300;padding:.6rem 0}
 summary b{font-weight:800}
 summary .n{color:var(--suave);font-size:.9rem}
 .cats{display:flex;flex-wrap:wrap;gap:.45rem;padding:.4rem 0 1rem}
+.libros{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem;padding:.6rem 0 1.1rem}
+.libro{border:1px solid var(--linea);border-radius:16px;overflow:hidden;cursor:pointer;background:var(--fondo)}
+.libro img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#f3ecdf}
+.libro .c{padding:.8rem 1rem 1rem}
+.libro h3{margin:.1rem 0 .25rem;font-size:1.08rem;font-weight:700}
+.libro.club{outline:2px solid var(--acento);outline-offset:-2px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1rem;margin:1.2rem 0}
 .card{background:var(--papel);border:1px solid var(--linea);border-radius:16px;overflow:hidden;cursor:pointer}
 .card img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#f3ecdf}
@@ -84,7 +90,13 @@ footer{text-align:center;color:var(--suave);padding:2rem;font-size:.9rem}
 const R = window.RECETAS;
 const CATS = ["Entrantes y ensaladas","Platos salados","Pasta, arroz y masas saladas","Desayunos y meriendas","Bollería y panadería","Bebidas","Postres","Tartas de queso","Salsas y básicos","Especiales"];
 const ORIGENES = [["propias","Mis recetas","propias"],["libros","De libros","libros"],["instagram","De Instagram","instagram"],["gourmet","Gourmet y blogs","gourmet"]];
-const COLECCIONES = [["clubfou","Club Fou de Pâtisserie y gourmet"],["grandes","Grandes pasteleros"],["hugo","Hugo Desserts"],["arroces","Arroces del libro"],["brooki","Bake with Brooki"],["blogs","Blogs y newsletter"]];
+const COLECCIONES = [["clubfou","Club Fou de Pâtisserie"],["grandes","Grandes pasteleros"],["hugo","Hugo Desserts"],["arroces","Arroces del libro"],["brooki","Bake with Brooki"],["blogs","Blogs y newsletter"]];
+const LIBROS = [
+ {titulo:"Bake with Brooki",autor:"Brooke Bellamy",lista:()=>R.filter(r=>r.col.includes("brooki"))},
+ {titulo:"El arte de un buen arroz",autor:"Héctor Medina",lista:()=>R.filter(r=>r.col.includes("arroces"))},
+ {titulo:"Hugo Desserts",autor:"Libro de Hugo Desserts",lista:()=>R.filter(r=>r.origen==="libros"&&r.col.includes("hugo"))},
+ {titulo:"Club Fou de Pâtisserie",autor:"Categoría propia · fichas gourmet",club:true,lista:()=>R.filter(r=>r.col.includes("clubfou"))}
+];
 const SINONIMOS = {chantilly:["nata","nata montada"],nata:["chantilly"],maicena:["almidón de maíz","fécula"],
 "azúcar glas":["azúcar glass","azúcar impalpable","azúcar lustre"],mantequilla:["manteca"],
 nata:["chantilly","crema"],fresa:["frutilla"],aguacate:["palta"],patata:["papa"],judías:["frijoles","alubias"],
@@ -126,8 +138,22 @@ function seccion(titulo, lista, abierta){
   <div class="cats">${cats.map(c=>`<button class="chip" onclick="filtrarCat('${c}',${JSON.stringify(lista.map(r=>r.id)).replace(/"/g,"&quot;")})">${c} (${lista.filter(r=>r.cat===c).length})</button>`).join("")}
   <button class="chip" onclick="mostrar(${JSON.stringify(lista.map(r=>r.id)).replace(/"/g,"&quot;")},'${titulo.replace(/<[^>]+>/g,"")}')">Ver todas</button></div></details>`;
 }
+function seccionLibros(){
+  const totalLibros = R.filter(r=>r.origen==="libros").length;
+  const tarjetas = LIBROS.map(libro=>{
+    const lista = libro.lista();
+    const portada = lista.length ? lista[0].img : "";
+    return `<article class="libro${libro.club?" club":""}" onclick="mostrar(${JSON.stringify(lista.map(r=>r.id)).replace(/"/g,"&quot;")},'${libro.titulo}')">
+      ${portada?`<img loading="lazy" src="${portada}" alt="">`:""}
+      <div class="c"><h3>${libro.titulo}</h3>
+      <div class="meta">${libro.autor}<br>${lista.length} recetas</div></div></article>`;
+  }).join("");
+  return `<details><summary>De <b>libros</b> <span class="n">${totalLibros} recetas · y Club Fou de Pâtisserie aparte</span></summary>
+  <div class="libros">${tarjetas}</div></details>`;
+}
 function inicio(){
-  let h = ORIGENES.map(([k,n],i)=>seccion(n.replace(/Mis recetas/,"<b>Mis recetas</b>"), R.filter(r=>r.origen===k), i===0)).join("");
+  let h = ORIGENES.map(([k,n],i)=>k==="libros" ? seccionLibros() :
+    seccion(n.replace(/Mis recetas/,"<b>Mis recetas</b>"), R.filter(r=>r.origen===k), i===0)).join("");
   h += `<details><summary>Por <b>categoría</b></summary><div class="cats">${
     CATS.filter(c=>R.some(r=>r.cat===c)).map(c=>`<button class="chip" onclick="filtrarCat('${c}')">${c} (${R.filter(r=>r.cat===c).length})</button>`).join("")}</div></details>`;
   h += `<details><summary>Colecciones <b>especiales</b></summary><div class="cats">${
