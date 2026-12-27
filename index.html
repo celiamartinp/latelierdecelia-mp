@@ -454,6 +454,47 @@ input,select,textarea{min-width:0}
 summary{overflow-wrap:anywhere}
 .valoracion .estrellas{display:flex;flex-wrap:wrap}
 }
+
+/* PC: sin solapes ni desbordes en ninguna vista */
+@media(min-width:721px){
+img{max-width:100%}
+button,input,select,textarea{max-width:100%}
+input,select,textarea{min-width:0}
+.buscador input,.buscador-menu input,#buscadorMenu{flex:1 1 auto;min-width:0}
+.microfono,.boton-filtros{flex:0 0 48px}
+.menu-item>span:first-child,.menu-subitem>span:first-child{min-width:0;overflow-wrap:anywhere}
+.menu-item .n,.menu-subitem .n{flex:0 0 auto}
+.cat-card{min-width:0}.cat-card>span{min-width:0;overflow-wrap:anywhere}
+.card .c,.libro .c{min-width:0}
+.card h3,.card .meta,.libro h3{overflow-wrap:anywhere}
+summary,#resultados h2,.ficha h2,.fuente,.meta{overflow-wrap:anywhere}
+.chip{white-space:normal;overflow-wrap:anywhere}
+.acciones-ficha button{white-space:normal;text-align:center}
+.temporizador-propio{display:inline-flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.temporizador-propio label{display:inline-flex;align-items:center;gap:.35rem}
+.convertidor .fila label{overflow-wrap:anywhere}
+.fila-plato{gap:.5rem}
+.fila-plato>label{flex:1 1 260px;min-width:0}
+.chip-receta{max-width:100%;overflow-wrap:anywhere}
+.tabla-semanal{min-width:0}
+.celda-semanal{min-width:0}
+.celda-semanal input{min-width:0}
+.sugerencias-semanal{max-height:46vh;overflow-y:auto}
+.item-compra{overflow-wrap:anywhere}
+.lista-compra-grid>*{min-width:0}
+#panelTemporizador{box-sizing:border-box}
+#panelTemporizador label{display:inline-flex;align-items:center;gap:.3rem;flex-wrap:wrap}
+.valoracion .estrellas{display:flex;flex-wrap:wrap}
+}
+@media(min-width:721px) and (max-width:1280px){
+/* La hamburguesa fija no tapa buscador ni títulos al bajar */
+header{padding-left:4.6rem;padding-right:4.6rem}
+main{padding-left:4.6rem}
+}
+@media(min-width:721px) and (max-width:900px){
+.modo-cocina .columnas{font-size:1.15rem;line-height:1.6}
+.ficha{padding:1.2rem}
+}
 </style>
 </head>
 <body>
@@ -2006,7 +2047,7 @@ function verSemanal(){
       <button class="chip" type="button" onclick="guardarMenuSemanalImagen()">Guardar menú como imagen</button>
       <button class="chip" type="button" onclick="guardarListaSemanalImagen()">Guardar lista de la compra como imagen</button>
       <span class="meta" id="avisoImagenSemana"></span></div>
-      <div style="overflow-x:auto;margin-top:1rem"><table class="tabla-semanal">
+      <div style="overflow:visible;margin-top:1rem"><table class="tabla-semanal">
         <thead><tr><th>Día</th>${COMIDAS_SEMANA.map(([,n])=>`<th>${n}</th>`).join("")}<th>kcal aprox. por persona y día</th></tr></thead>
         <tbody>${DIAS.map(d=>`<tr><td><b>${d}</b></td>
           ${COMIDAS_SEMANA.map(([k,n])=>`<td data-comida="${n}">${celdaSemanal(d,k)}</td>`).join("")}
