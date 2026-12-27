@@ -113,7 +113,10 @@ transform:translateX(-105%);transition:transform .28s ease;padding:5.2rem 1.1rem
 body.menu-abierto .menu-lateral{transform:none}
 .menu-lateral h2{font-weight:300;font-size:1.45rem;margin:0 0 .2rem}
 .menu-lateral h2 b{font-weight:800;color:var(--acento)}
-.menu-lateral .menu-sub{color:var(--suave);font-size:.88rem;margin:0 0 1.1rem}
+.menu-lateral .menu-sub{color:var(--suave);font-size:.88rem;margin:0 0 .8rem}
+.buscador-menu{margin:0 0 1rem}
+.buscador-menu input{width:100%;padding:.75rem 1rem;border:1px solid var(--linea);border-radius:999px;
+background:var(--papel);font-size:.98rem;color:var(--texto)}
 .menu-lateral details{border:0;border-top:1px solid var(--linea);border-radius:0;margin:0;padding:.15rem 0;background:transparent}
 .menu-lateral summary{font-size:1.02rem;font-weight:700;padding:.65rem .2rem}
 .menu-item{display:flex;justify-content:space-between;align-items:center;gap:1rem;width:100%;text-align:left;
@@ -178,6 +181,8 @@ html{overflow-y:scroll;scrollbar-width:auto;scrollbar-color:var(--acento) #efe6d
 <nav class="menu-lateral" id="menuLateral" aria-label="Navegación de recetas" aria-hidden="true">
   <h2>RECETAS DE <b>CELIA</b></h2>
   <p class="menu-sub">Encuentra tus recetas por origen, libro, categoría o colección.</p>
+  <div class="buscador-menu"><input id="qMenu" type="search" placeholder="Busca por nombre, ingrediente o autor…"
+    oninput="buscarDesdeMenu(this.value)"></div>
   <div id="menuContenido"></div>
 </nav>
 <header>
@@ -210,7 +215,7 @@ html{overflow-y:scroll;scrollbar-width:auto;scrollbar-color:var(--acento) #efe6d
 <script src="datos.js"></script>
 <script>
 const R = window.RECETAS;
-const CATS = ["Entrantes y ensaladas","Platos salados","Pasta, arroz y masas saladas","Desayunos y meriendas","Bollería y panadería","Bebidas","Postres","Tartas de queso","Salsas y básicos","Especiales"];
+const CATS = ["Entrantes y ensaladas","Platos salados","Guisos y carnes","Pasta, arroz y masas saladas","Desayunos y meriendas","Bollería y panadería","Bebidas","Postres","Tartas de queso","Marinadas y aliños","Salsas y básicos","Especiales"];
 const ORIGENES = [["propias","Mis recetas","propias"],["libros","De libros","libros"],["instagram","De Instagram","instagram"],["gourmet","Gourmet y blogs","gourmet"]];
 const COLECCIONES = [["clubfou","Club Fou de Pâtisserie"],["grandes","Grandes pasteleros"],["hugo","Hugo Desserts"],["arroces","Arroces del libro"],["brooki","Bake with Brooki"],["blogs","Blogs y newsletter"]];
 const LIBROS = [
@@ -729,6 +734,7 @@ function alternarMenu(){
   $("botonMenu").setAttribute("aria-label",abierto?"Cerrar menú":"Abrir menú");
   $("menuLateral").setAttribute("aria-hidden",String(!abierto));
 }
+function buscarDesdeMenu(v){ $("q").value=v; buscar(); }
 function irInicio(){ cerrarMenu(); volver(); window.scrollTo(0,0); }
 function irOrigen(k,titulo){
   cerrarMenu();
