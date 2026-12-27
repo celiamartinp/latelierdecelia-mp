@@ -205,8 +205,9 @@ html{overflow-y:scroll;scrollbar-width:auto;scrollbar-color:var(--acento) #efe6d
 <nav class="menu-lateral" id="menuLateral" aria-label="Navegación de recetas" aria-hidden="true">
 <h2>L'atelier de <b>Celia</b></h2>
   <p class="menu-sub">Encuentra tus recetas por origen, libro, categoría o colección.</p>
-  <div class="buscador-menu"><input id="qMenu" type="search" placeholder="Busca por nombre, ingrediente o autor…"
-    oninput="buscarDesdeMenu(this.value)"></div>
+  <div class="buscador-menu" style="display:flex;gap:.5rem"><input id="qMenu" type="search" placeholder="Busca por nombre, ingrediente o autor…"
+    oninput="buscarDesdeMenu(this.value)" style="flex:1">
+    <button type="button" class="microfono" title="Buscar por voz" aria-label="Buscar por voz" onclick="buscarPorVoz('qMenu')">🎤</button></div>
     <div id="menuContenido"></div>
   <div class="idioma-menu-final"><span>Idioma</span>
     <button type="button" title="Español" aria-label="Español" onclick="cambiarIdioma('es')"><img src="https://flagcdn.com/w40/es.png" alt="Español" width="24" height="18"></button>
@@ -635,7 +636,7 @@ function ver(id){
   <div class="ficha">
     <img class="principal" src="${actual.img}" alt="">
     <h2>${actual.t}${estrella(actual)}${distintivoFit(actual)}</h2>
-    <p class="meta">${actual.cat}${actual.ap?" · "+actual.ap:""} · Dificultad ${actual.dif}${actual.tiempo?" · "+actual.tiempo:actual.tiempoAprox?" · "+actual.tiempoAprox:""}${kcalRacion(actual)?" · ≈ "+kcalRacion(actual)+" kcal/ración":""}${actual.nota?" · "+actual.nota:""}</p>
+    <p class="meta">${actual.cat}${actual.ap?" · "+actual.ap:""} · Dificultad ${actual.dif}${actual.tiempo?" · "+actual.tiempo:actual.tiempoAprox?" · "+actual.tiempoAprox:""}${kcalRacion(actual)?" · ≈ "+kcalRacion(actual)+" kcal/ración · ≈ "+racionesEstimadas(actual)+" raciones":""}${actual.nota?" · "+actual.nota:""}</p>
     <p class="acciones-ficha"><button type="button" class="fav fav-ficha${esFav(actual.id)?" on":""}" data-fav="${actual.id}"
       onclick="alternarFav('${actual.id}')">${esFav(actual.id)?"♥ En favoritas":"♡ Añadir a favoritas"}</button>
       <button type="button" class="hecha hecha-ficha${esHecha(actual.id)?" on":""}" data-hecha="${actual.id}"
@@ -644,12 +645,12 @@ function ver(id){
       onclick="alternarPorHacer('${actual.id}')">${esPorHacer(actual.id)?"🔖 En por hacer":"🔖 Por hacer"}</button>
       <button type="button" class="compartir-ficha" id="botonCompartir" onclick="compartirReceta()">Compartir receta</button>
       <span class="aviso-compartir" id="avisoCompartir" role="status"></span></p>
-    <div class="convertidor"><b>Convertidor de cantidades</b> <span id="factorTxt">× 1</span><br>
+    <div class="convertidor"><b>Convertidor de cantidades</b> <span id="factorTxt">× 1</span> <span class="meta">(receta estimada para ≈ ${racionesEstimadas(actual)} raciones${kcalRacion(actual)?" · ≈ "+kcalRacion(actual)+" kcal/ración":""})</span><br>
       <button class="chip" onclick="factor=0.5;pintarIngredientes()">Mitad</button>
       <button class="chip" onclick="factor=1;pintarIngredientes()">Original</button>
       <button class="chip" onclick="factor=2;pintarIngredientes()">Doble</button>
-      <label>Porciones × <input id="fx" type="number" step="0.25" min="0.1" style="width:5rem"></label>
-      <button class="accion" onclick="factor=parseFloat(document.getElementById('fx').value)||1;pintarIngredientes()">Aplicar</button>
+      <label>Quiero <input id="fx" type="number" step="1" min="1" value="${racionesEstimadas(actual)}" style="width:5rem"> raciones</label>
+      <button class="accion" onclick="factor=(parseFloat(document.getElementById('fx').value)||${racionesEstimadas(actual)})/${racionesEstimadas(actual)};pintarIngredientes()">Aplicar</button>
       ${modificables.length?`<div class="fila"><label>Tengo <input id="tengo" type="number" step="any" min="0" style="width:6rem">
       <span id="unidadBase"></span> de</label>
       <select id="ingBase" onchange="actualizarUnidad()">${modificables.map((o,x)=>`<option value="${x}">${o.etiqueta}</option>`).join("")}</select>
@@ -846,7 +847,8 @@ function verMenu(){
       <div class="fila"><label>Nombre del menú <input id="nombreMenu" type="text" placeholder="Ej.: Cumpleaños, Nochevieja…" style="width:16rem"></label>
       <label>Para cuántas personas <input id="menuComensales" type="number" min="1" max="50" value="${comensales}" style="width:5rem"></label></div>
       <div class="fila" style="margin-top:.8rem"><label style="flex:1">Buscar receta<br>
-        <input id="buscadorMenu" type="search" placeholder="Busca por nombre, ingrediente o autor…" oninput="buscarParaMenu(this.value)" style="width:100%;padding:.65rem .9rem"></label></div>
+        <span style="display:flex;gap:.5rem"><input id="buscadorMenu" type="search" placeholder="Busca por nombre, ingrediente o autor…" oninput="buscarParaMenu(this.value)" style="flex:1;padding:.65rem .9rem">
+        <button type="button" class="microfono" title="Buscar por voz" aria-label="Buscar por voz" onclick="buscarPorVoz('buscadorMenu')">🎤</button></span></label></div>
       <div id="resultadosMenu"></div>
       ${PLATOS_MENU.map(([k,n,cats])=>`
       <div id="platos-${k}" style="margin-top:.8rem">
@@ -861,8 +863,8 @@ function verMenu(){
       <h3>Menús guardados</h3>
       <div id="menusGuardados">${htmlMenusGuardados()}</div>
     </div>
-    <p class="meta">Las cantidades se ajustan según las raciones que pongas, tomando como base una receta para 4.
-    Si una receta ya dice para cuántos es, tenlo en cuenta al poner las raciones. Las calorías son una estimación aproximada desde los ingredientes, por ración tomando la receta para 4.</p>
+    <p class="meta">Las cantidades se ajustan según las raciones que pongas, tomando como base las raciones estimadas de cada receta.
+    Si una receta ya dice para cuántos es, tenlo en cuenta al poner las raciones. Las calorías son una estimación aproximada desde los ingredientes, por ración según las raciones estimadas de cada receta.</p>
   </div>`;
   window.scrollTo(0,0);
 }
@@ -991,12 +993,25 @@ function kcalIngrediente(linea){
   return gramos*par[1]/100;
 }
 function kcalReceta(r){ return Math.round(r.ing.reduce((a,l)=>a+kcalIngrediente(l),0)); }
-function kcalRacion(r){ const k=kcalReceta(r); return k?Math.round(k/4):0; }
+/* Raciones estimadas: si la receta dice para cuántos es se usa eso; si no,
+   se estima por las calorías totales y el tipo de plato. */
+function racionesEstimadas(r){
+  const texto=norm(r.t+" "+(r.nota||""));
+  const m=texto.match(/(\d+)\s*(personas|raciones|comensales|porciones|unidades|uds)/);
+  if(m) return Math.min(24,Math.max(1,parseInt(m[1])));
+  const k=kcalReceta(r); if(!k) return 4;
+  const objetivo={"Entrantes y ensaladas":250,"Platos salados":600,"Guisos y carnes":750,
+    "Pasta, arroz y masas saladas":800,"Desayunos y meriendas":350,"Bollería y panadería":300,
+    "Bebidas":150,"Postres":320,"Tartas de queso":350,"Marinadas y aliños":200,
+    "Salsas y básicos":120,"Especiales":400}[r.cat]||450;
+  return Math.min(24,Math.max(1,Math.round(k/objetivo)));
+}
+function kcalRacion(r){ const k=kcalReceta(r); return k?Math.round(k/racionesEstimadas(r)):0; }
 
 function htmlListaCompra(elegidas,personas,titulo){
   const total=new Map(), sinCantidad=[];
   for(const {r,rac} of elegidas){
-    const factor=(rac||personas)/4;
+    const factor=(rac||personas)/racionesEstimadas(r);
     for(const linea of r.ing){
       const ing=parseIngrediente(linea);
       if(!ing){ if(!sinCantidad.includes(linea)) sinCantidad.push(linea); continue; }
@@ -1026,7 +1041,7 @@ function crearListaCompra(){
   if(!elegidas.length){caja.innerHTML=`<p class="vacio">Elige al menos una receta o pulsa «Sugerir menú completo».</p>`;return;}
   const total=new Map(), sinCantidad=[];
   for(const {r,rac} of elegidas){
-    const factor=rac/4;
+    const factor=rac/racionesEstimadas(r);
     for(const linea of r.ing){
       const ing=parseIngrediente(linea);
       if(!ing){ if(!sinCantidad.includes(linea)) sinCantidad.push(linea); continue; }
@@ -1088,7 +1103,7 @@ function verSemanal(){
       </table></div>
       <div id="resultadoSemana"></div>
     </div>
-    <p class="meta">Calorías aproximadas por persona y comida, estimadas desde los ingredientes tomando cada receta para 4 raciones.
+    <p class="meta">Calorías aproximadas por persona y comida, estimadas desde los ingredientes según las raciones estimadas de cada receta.
     Se guarda en tu navegador al calcular.</p>
   </div>`;
   window.scrollTo(0,0);
@@ -1187,12 +1202,14 @@ function buscarPorVoz(idInput){
   const input=$(idInput);
   if(!Rec){ input.placeholder="Tu navegador no permite buscar por voz; escribe la búsqueda"; input.focus(); return; }
   const rec=new Rec(); rec.lang="es-ES"; rec.interimResults=false; rec.maxAlternatives=1;
-  const boton=document.querySelector(".microfono");
+  const boton=input.parentElement?input.parentElement.querySelector(".microfono"):null;
   if(boton) boton.classList.add("escuchando");
   input.placeholder="Escuchando… di qué buscas";
   rec.onresult=e=>{
     input.value=e.results[0][0].transcript;
-    if(idInput==="q") buscar(); else if(idInput==="buscadorMenu") buscarParaMenu(input.value);
+    if(idInput==="q") buscar();
+    else if(idInput==="qMenu") buscarDesdeMenu(input.value);
+    else if(idInput==="buscadorMenu") buscarParaMenu(input.value);
   };
   rec.onend=()=>{ if(boton) boton.classList.remove("escuchando"); };
   rec.onerror=()=>{ if(boton) boton.classList.remove("escuchando"); input.placeholder="No te he oído; inténtalo otra vez o escribe la búsqueda"; };
