@@ -223,6 +223,8 @@ border-radius:14px;background:var(--papel);font:inherit;color:var(--texto)}
 
 .notas-chef{background:#fdf6e3;border:1px solid #ead9a8;border-radius:14px;padding:.9rem 1.1rem;margin:1.2rem 0}
 .notas-chef h3{margin:.1rem 0 .4rem}.notas-chef p{margin:0;line-height:1.55}
+
+.microfono{display:inline-flex;align-items:center;justify-content:center;color:var(--texto)}
 </style>
 </head>
 <body>
@@ -240,7 +242,7 @@ border-radius:14px;background:var(--papel);font:inherit;color:var(--texto)}
   <p class="menu-sub">Encuentra tus recetas por origen, libro, categoría o colección.</p>
   <div class="buscador-menu" style="display:flex;gap:.5rem"><input id="qMenu" type="search" placeholder="Busca por nombre, ingrediente o autor…"
     oninput="buscarDesdeMenu(this.value)" style="flex:1">
-    <button type="button" class="microfono" title="Buscar por voz" aria-label="Buscar por voz" onclick="buscarPorVoz('qMenu')">🎤</button></div>
+    <button type="button" class="microfono" title="Buscar por voz" aria-label="Buscar por voz" onclick="buscarPorVoz('qMenu')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg></button></div>
     <div id="menuContenido"></div>
   <div class="idioma-menu-final"><span>Idioma</span>
     <button type="button" title="Español" aria-label="Español" onclick="cambiarIdioma('es')"><img src="https://flagcdn.com/w40/es.png" alt="Español" width="24" height="18"></button>
@@ -256,7 +258,7 @@ border-radius:14px;background:var(--papel);font:inherit;color:var(--texto)}
   <p class="sub" id="total"></p>
   <p class="leyenda"><span class="estrella-amarilla">★</span> mi favorita · <span class="estrella-azul">★</span> hay varias versiones</p>
   <div class="buscador"><input id="q" type="search" placeholder="Busca por nombre, ingrediente o autor… (prueba «chantilly»)">
-  <button type="button" class="microfono" title="Buscar por voz" aria-label="Buscar por voz" onclick="buscarPorVoz('q')">🎤</button></div>
+  <button type="button" class="microfono" title="Buscar por voz" aria-label="Buscar por voz" onclick="buscarPorVoz('q')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg></button></div>
   <p style="text-align:center;margin:.8rem 0 0"><button type="button" class="chip" onclick="verQueCocino()">🎲 ¿Qué cocino hoy?</button></p>
   <div class="filtros" id="filtros"></div>
   <div class="filtros">
@@ -699,12 +701,12 @@ function verQueCocino(){
       <input id="qcIngrediente" type="search" placeholder="pollo, limón, chocolate…"
         style="padding:.55rem .8rem;min-width:14rem"></label>
       <button type="button" class="microfono" title="Decirlo por voz" aria-label="Decirlo por voz"
-        onclick="buscarPorVoz('qcIngrediente')">🎤</button></div>
+        onclick="buscarPorVoz('qcIngrediente')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg></button></div>
     <div class="fila"><label>Hoy no me apetece
       <input id="qcNo" type="search" placeholder="pescado, queso, picante…"
         style="padding:.55rem .8rem;min-width:14rem"></label>
       <button type="button" class="microfono" title="Decirlo por voz" aria-label="Decirlo por voz"
-        onclick="buscarPorVoz('qcNo')">🎤</button></div>
+        onclick="buscarPorVoz('qcNo')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg></button></div>
     <div class="fila"><label>Me apetece
       <select id="qcAntojo" style="padding:.55rem">
         <option value="">Lo que salga</option><option value="dulce">Algo dulce</option>
@@ -1036,7 +1038,7 @@ function verMenu(){
       <label>Para cuántas personas <input id="menuComensales" type="number" min="1" max="50" value="${comensales}" style="width:5rem"></label></div>
       <div class="fila" style="margin-top:.8rem"><label style="flex:1">Buscar receta<br>
         <span style="display:flex;gap:.5rem"><input id="buscadorMenu" type="search" placeholder="Busca por nombre, ingrediente o autor…" oninput="buscarParaMenu(this.value)" style="flex:1;padding:.65rem .9rem">
-        <button type="button" class="microfono" title="Buscar por voz" aria-label="Buscar por voz" onclick="buscarPorVoz('buscadorMenu')">🎤</button></span></label></div>
+        <button type="button" class="microfono" title="Buscar por voz" aria-label="Buscar por voz" onclick="buscarPorVoz('buscadorMenu')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg></button></span></label></div>
       <div id="resultadosMenu"></div>
       ${PLATOS_MENU.map(([k,n,cats])=>`
       <div id="platos-${k}" style="margin-top:.8rem">
