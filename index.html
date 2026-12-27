@@ -56,9 +56,48 @@ button.accion{background:var(--acento);color:#fff;border:0;border-radius:999px;p
 a{color:var(--acento)} .volver{margin:1rem 0;display:inline-block;cursor:pointer}
 .fuente{border-top:1px solid var(--linea);margin-top:1.6rem;padding-top:1rem;color:var(--suave);font-size:.92rem}
 footer{text-align:center;color:var(--suave);padding:2rem;font-size:.9rem}
+/* Menú hamburguesa lateral */
+.boton-menu{position:fixed;top:1rem;left:1rem;z-index:60;width:48px;height:48px;border:1px solid var(--linea);
+border-radius:14px;background:var(--papel);cursor:pointer;display:flex;flex-direction:column;align-items:center;
+justify-content:center;gap:5px;box-shadow:0 4px 18px rgba(70,59,49,.10)}
+.boton-menu span{display:block;width:22px;height:2px;background:var(--texto);border-radius:2px;transition:.25s}
+.boton-menu:hover{border-color:var(--acento)}
+body.menu-abierto .boton-menu span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+body.menu-abierto .boton-menu span:nth-child(2){opacity:0}
+body.menu-abierto .boton-menu span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.velo{position:fixed;inset:0;background:rgba(70,59,49,.38);opacity:0;pointer-events:none;transition:.25s;z-index:50}
+body.menu-abierto .velo{opacity:1;pointer-events:auto}
+body.menu-abierto{overflow:hidden}
+.menu-lateral{position:fixed;top:0;left:0;z-index:55;width:min(340px,88vw);height:100dvh;overflow-y:auto;
+background:var(--papel);border-right:1px solid var(--linea);box-shadow:12px 0 36px rgba(70,59,49,.14);
+transform:translateX(-105%);transition:transform .28s ease;padding:5.2rem 1.1rem 2rem}
+body.menu-abierto .menu-lateral{transform:none}
+.menu-lateral h2{font-weight:300;font-size:1.45rem;margin:0 0 .2rem}
+.menu-lateral h2 b{font-weight:800;color:var(--acento)}
+.menu-lateral .menu-sub{color:var(--suave);font-size:.88rem;margin:0 0 1.1rem}
+.menu-lateral details{border:0;border-top:1px solid var(--linea);border-radius:0;margin:0;padding:.15rem 0;background:transparent}
+.menu-lateral summary{font-size:1.02rem;font-weight:700;padding:.65rem .2rem}
+.menu-item{display:flex;justify-content:space-between;align-items:center;gap:1rem;width:100%;text-align:left;
+border:0;border-top:1px solid var(--linea);background:transparent;color:var(--texto);cursor:pointer;
+padding:.72rem .2rem;font:inherit;font-weight:700}
+.menu-item:hover,.menu-subitem:hover{color:var(--acento)}
+.menu-item .n,.menu-subitem .n{color:var(--suave);font-size:.82rem;font-weight:400;white-space:nowrap}
+.menu-subitem{display:flex;justify-content:space-between;align-items:center;gap:1rem;width:100%;text-align:left;
+border:0;background:transparent;color:var(--texto);cursor:pointer;padding:.48rem .2rem .48rem 1rem;font:inherit}
+.menu-club{color:var(--acento)}
+@media(max-width:720px){header{padding-top:4.6rem}.boton-menu{top:.8rem;left:.8rem}}
 </style>
 </head>
 <body>
+<button class="boton-menu" id="botonMenu" type="button" aria-label="Abrir menú" aria-controls="menuLateral" aria-expanded="false">
+  <span></span><span></span><span></span>
+</button>
+<div class="velo" id="veloMenu"></div>
+<nav class="menu-lateral" id="menuLateral" aria-label="Navegación de recetas" aria-hidden="true">
+  <h2>RECETAS DE <b>CELIA</b></h2>
+  <p class="menu-sub">Encuentra tus recetas por origen, libro, categoría o colección.</p>
+  <div id="menuContenido"></div>
+</nav>
 <header>
   <h1>RECETAS DE <b>CELIA</b></h1>
   <p class="sub" id="total"></p>
@@ -248,6 +287,59 @@ function desdeGramos(){
   const tengo=parseFloat($("tengo").value);
   if(base&&tengo){factor=tengo/base;pintarIngredientes();}
 }
+function cerrarMenu(){
+  document.body.classList.remove("menu-abierto");
+  $("botonMenu").setAttribute("aria-expanded","false");
+  $("botonMenu").setAttribute("aria-label","Abrir menú");
+  $("menuLateral").setAttribute("aria-hidden","true");
+}
+function alternarMenu(){
+  const abierto=document.body.classList.toggle("menu-abierto");
+  $("botonMenu").setAttribute("aria-expanded",String(abierto));
+  $("botonMenu").setAttribute("aria-label",abierto?"Cerrar menú":"Abrir menú");
+  $("menuLateral").setAttribute("aria-hidden",String(!abierto));
+}
+function irInicio(){ cerrarMenu(); volver(); window.scrollTo(0,0); }
+function irOrigen(k,titulo){
+  cerrarMenu();
+  mostrar(R.filter(r=>r.origen===k).map(r=>r.id),titulo);
+}
+function irLibro(i){
+  cerrarMenu();
+  const libro=LIBROS[i];
+  mostrar(libro.lista().map(r=>r.id),libro.titulo);
+}
+function irColeccionMenu(k,n){ cerrarMenu(); coleccion(k,n); }
+function irCategoriaMenu(c){ cerrarMenu(); filtrarCat(c); }
+function construirMenu(){
+  const cuentaOrigen=k=>R.filter(r=>r.origen===k).length;
+  const libros=LIBROS.map((libro,i)=>
+    `<button class="menu-subitem${libro.club?" menu-club":""}" type="button" onclick="irLibro(${i})">
+      <span>${libro.titulo}</span><span class="n">${libro.lista().length}</span></button>`).join("");
+  const categorias=CATS.filter(c=>R.some(r=>r.cat===c)).map(c=>
+    `<button class="menu-subitem" type="button" onclick="irCategoriaMenu('${c}')">
+      <span>${c}</span><span class="n">${R.filter(r=>r.cat===c).length}</span></button>`).join("");
+  const colecciones=COLECCIONES.map(([k,n])=>
+    `<button class="menu-subitem${k==="clubfou"?" menu-club":""}" type="button" onclick="irColeccionMenu('${k}','${n}')">
+      <span>${n}</span><span class="n">${R.filter(r=>r.col.includes(k)).length}</span></button>`).join("");
+  $("menuContenido").innerHTML=`
+    <button class="menu-item" type="button" onclick="irInicio()"><span>Inicio</span><span class="n">${R.length}</span></button>
+    <button class="menu-item" type="button" onclick="irOrigen('propias','Mis recetas')">
+      <span>Mis recetas</span><span class="n">${cuentaOrigen("propias")}</span></button>
+    <details open><summary>Libros</summary>${libros}</details>
+    <button class="menu-item menu-club" type="button" onclick="irColeccionMenu('clubfou','Club Fou de Pâtisserie')">
+      <span>Club Fou de Pâtisserie</span><span class="n">${R.filter(r=>r.col.includes("clubfou")).length}</span></button>
+    <button class="menu-item" type="button" onclick="irOrigen('instagram','De Instagram')">
+      <span>Instagram</span><span class="n">${cuentaOrigen("instagram")}</span></button>
+    <button class="menu-item" type="button" onclick="irOrigen('gourmet','Gourmet y blogs')">
+      <span>Gourmet y blogs</span><span class="n">${cuentaOrigen("gourmet")}</span></button>
+    <details><summary>Categorías</summary>${categorias}</details>
+    <details><summary>Colecciones</summary>${colecciones}</details>`;
+}
+$("botonMenu").onclick=alternarMenu;
+$("veloMenu").onclick=cerrarMenu;
+document.addEventListener("keydown",e=>{if(e.key==="Escape")cerrarMenu();});
+construirMenu();
 inicio();
 </script>
 </body>
