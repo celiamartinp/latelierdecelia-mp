@@ -251,6 +251,17 @@ box-shadow:0 8px 28px rgba(80,55,25,.25);font-size:.92rem}
 #panelTemporizador button{border:1px solid var(--linea);background:var(--fondo);border-radius:999px;
 padding:.3rem .7rem;cursor:pointer;font:inherit;color:var(--texto)}
 #panelTemporizador b{font-size:1.15rem}
+
+.lista-compra-cuadro{border:1px solid var(--linea);border-radius:16px;background:var(--papel);padding:1rem 1.1rem;margin:.6rem 0}
+.lista-compra-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.4rem 1.6rem}
+.grupo-compra h4{margin:.7rem 0 .3rem;color:var(--acento);font-size:1rem}
+.grupo-compra ul{list-style:none;padding:0;margin:0}
+.item-compra{cursor:pointer;padding:.28rem 0;border-bottom:1px dotted var(--linea)}
+.caja-compra{display:inline-block;width:1.25em;font-size:1.05em}
+.item-compra.hecho{opacity:.45;text-decoration:line-through}
+
+.icono-menu{width:20px;height:20px;flex:0 0 20px;vertical-align:-4px}
+.menu-con-icono{display:inline-flex;align-items:center;gap:.55rem}
 </style>
 </head>
 <body>
@@ -1348,24 +1359,278 @@ function racionesEstimadas(r){
 }
 function kcalRacion(r){ const k=kcalReceta(r); return k?Math.round(k/racionesEstimadas(r)):0; }
 
-function htmlListaCompra(elegidas,personas,titulo){
-  const total=new Map(), sinCantidad=[];
+/* Lista de la compra: gramos/ml o piezas, agrupada tipo supermercado.
+   Sin onzas/libras/tazas/cucharadas: todo convertido (≈ si es conversión). */
+const GRUPOS_COMPRA=["Frescos","Carnes y pescados","Lácteos y huevos","Despensa","Congelados","Otros"];
+const PESO_PIEZA=[["limon",100],["lima",70],["naranja",180],["mandarina",90],["manzana",180],
+["pera",170],["platano",120],["aguacate",200],["cebolla",150],["patata",180],["zanahoria",100],
+["tomate",150],["pimiento",160],["calabacin",200],["berenjena",300],["pepino",300],["puerro",150],
+["huevo",55],["yema",18],["clara",33],["ajo",5],["melocoton",150],["ciruela",60],["kiwi",90],
+["mango",300],["pina",900],["calabaza",800],["coliflor",800],["brocoli",400],["alcachofa",150],
+["champiñon",30],["champinon",30],["seta",40],["remolacha",150],["apio",60],["hinojo",250]];
+const CONTABLES=["limon","lima","naranja","mandarina","manzana","pera","platano","aguacate","cebolla",
+"patata","zanahoria","tomate","pimiento","calabacin","berenjena","pepino","puerro","huevo","yema",
+"clara","melocoton","ciruela","kiwi","mango","pina","calabaza","coliflor","brocoli","alcachofa",
+"champiñon","champinon","remolacha","hinojo","lechuga","escarola","rabano","nabo","chirivia","batata","boniato"];
+function contieneCompra(n,c){return new RegExp("\\b"+c+"(?:e?s)?\\b").test(n);}
+function esLiquidoCompra(n){return /\b(aceite|leche|agua|vino|zumo|jugo|caldo|vinagre|nata|cerveza|soja|jarabe|sirope|licor|ron|brandy|vermut|salsa|kefir|yogur liquido)\b/.test(n);}
+function densidadTaza(n){
+  const t=[["harina",120],["azucar",200],["arroz",185],["cacao",100],["avena",90],["pan rallado",110],
+  ["queso rallado",100],["queso",110],["almendra",110],["nuez",110],["avellana",120],["cacahuete",145],
+  ["maicena",120],["fecula",120],["almidon",120],["coco rallado",85],["pasas",145],["lenteja",190],
+  ["garbanzo",200],["quinoa",170],["cuscus",175],["semola",165],["mantequilla",227],["nata",240],["leche",240]];
+  const par=t.find(([k])=>n.includes(k)); return par?par[1]:200;
+}
+function gramosCucharada(n){
+  const t=[["harina",8],["azucar",12],["cacao",6],["maicena",8],["sal",18],["miel",21],["mantequilla",14],
+  ["queso rallado",5],["pan rallado",7],["levadura",9],["canela",8],["aceite",14],["nata",15],["leche",15]];
+  const par=t.find(([k])=>n.includes(k)); return par?par[1]:15;
+}
+/* Nombre de compra normalizado: estados/preparaciones no cambian la compra.
+   Conserva el tipo cuando importa (salada/sin sal, de fuerza, glas...). */
+function nombreCompra(nombre){
+  let n=" "+String(nombre).toLowerCase().replace(/\([^)]*\)/g," ").replace(/,.*$/,"")+" ";
+  n=n.replace(/\b(pomada|a temperatura ambiente|fundid[oa]s?|bland[oa]s?|derretid[oa]s?|batid[oa]s?|montad[oa]s?|picad[oa]s?|trocead[oa]s?|rallad[oa]s?|exprimid[oa]s?|pelad[oa]s?|lavad[oa]s?|cortad[oa]s?|fr[ií][oa]s?|tibi[oa]s?|calientes?|empapad[oa]s? en leche|empapad[oa]s?|en trozos|en dados|en rodajas|en juliana|en laminas|fresc[oa]s?|madur[oa]s?|grandes?|pequen[oa]s?|median[oa]s?|enter[oa]s?|crudo|cruda|cocid[oa]s?|hervid[oa]s?|asado|asada|para pintar|para decorar|para servir|al gusto|opcional|aprox\.?|aproximadamente)\b/g," ");
+  n=n.replace(/\s+/g," ").trim().replace(/^de\s+/,"").replace(/\s+de$/,"");
+  // zumo de limón/lima/naranja se compra como la fruta en número
+  const zumo=n.match(/^(?:zumo|jugo|ralladura y zumo|zumo y ralladura) de (lim[oó]n|lima|naranja|mandarina)(?:e?s)?$/);
+  if(zumo) return {nombre:zumo[1],frutaZumo:true};
+  if(/^ralladura de (lim[oó]n|lima|naranja)/.test(n)) return {nombre:n.replace(/^ralladura de /,"").replace(/e?s$/,""),frutaZumo:true};
+  // claras/yemas se compran como huevos (salvo que vayan en gramos de clara/yema pasteurizada)
+  if(/^(claras?|yemas?)( de huevo)?$/.test(n)) return {nombre:"huevo",huevoParte:n.startsWith("yema")?"yema":"clara"};
+  if(n==="huevos"||n==="huevo") return {nombre:"huevo"};
+  if(n==="ajo"||n==="ajos") return {nombre:"ajo"};
+  n=n.replace(/^cebolla (blanca|morada|roja|dulce)$/,"cebolla")
+     .replace(/^harina (común|comun|normal|de trigo)$/,"harina")
+     .replace(/^azúcar blanco$/,"azúcar").replace(/^azucar blanco$/,"azúcar")
+     .replace(/^tomates$/,"tomate").replace(/^yogures$/,"yogur").replace(/^huevos$/,"huevo");
+  return {nombre:n};
+}
+function claveCompra(nombre){
+  return norm(nombre).replace(/\b(de|del|la|el|los|las|un|una)\b/g," ").replace(/\s+/g," ").trim()
+    .split(" ").map(w=>w.length>3?w.replace(/es$/,"").replace(/s$/,""):w).join(" ");
+}
+function grupoCompra(nombre){
+  const n=norm(nombre);
+  if(/congelad|helado/.test(n)) return "Congelados";
+  if(/\b(pollo|pavo|ternera|cerdo|cordero|carne|bacon|jamon|chorizo|salmon|atun fresco|gamba|langostino|pescado|marisco|merluza|bacalao|lubina|dorada|rape|sepia|calamar|pulpo|mejillon|almeja|costilla|muslo|contramuslo|pechuga|lomo|solomillo|panceta|morcilla|sobrasada|salchicha|hamburguesa|conejo|pato|foie|anchoa fresca|sardina|caballa|rodaballo|lenguado|trucha|vieira|bogavante|carabinero|cigala|centollo|nécora|necora|ostra|berberecho|navaja|chipiron|puntilla|secreto|presa|pluma|lagarto|carrillera|rabo|manita|oreja|careta|papada|guanciale|cecina|lacon|fuet|salchichon|mortadela|fiambre)\b/.test(n)
+     &&!/lata|conserva/.test(n)) return "Carnes y pescados";
+  if(/\b(leche|queso|yogur|nata|mantequilla|huevo|mascarpone|mozzarella|parmesano|kefir|requeson|burrata|ricotta|gruyere|emmental|cheddar|manchego|pecorino|gorgonzola|roquefort|camembert|brie|feta|halloumi|provolone|cuajada|crema de queso|queso crema|nata montada|chantilly)\b/.test(n)
+     &&!/coco|almendra|avena|soja|cacahuete/.test(n)) return "Lácteos y huevos";
+  if(/\b(ajo|cebolla|cebolleta|chalota)\b/.test(n)&&!/en polvo/.test(n)) return "Frescos";
+  if(CONTABLES.some(c=>contieneCompra(n,c))&&!/en polvo|triturad|concentrad|frito|seco|deshidratad|conserva|lata|extracto|esencia/.test(n)) return "Frescos";
+  if(/\b(espinaca|lechuga|rucula|canonigo|acelga|kale|hierba|perejil|cilantro|albahaca|menta|romero fresco|tomillo fresco|cebollino|eneldo|estragon|salvia|laurel fresco|jengibre fresco|fruta|fresa|frambuesa|arandano|mora|cereza|uva|melon|sandia|higo|granada|maracuya|fruta de la pasion|coco fresco|champiñon|champinon|seta|boletus|shiitake|portobello|judia verde|guisante fresco|haba fresca|esparrago|alcachofa|col|repollo|lombarda|endivia|apio|hinojo|rabanito|rabano|nabo|chirivia|batata|boniato|yuca|maiz fresco|mazorca)\b/.test(n)) return "Frescos";
+  if(/\b(harina|azucar|arroz|pasta|aceite|vinagre|sal|pimienta|canela|chocolate|cacao|almendra|nuez|avellana|pistacho|cacahuete|miel|levadura|lata|conserva|tomate triturado|tomate concentrado|tomate frito|caldo|salsa|soja|cafe|te |galletas|pan|bizcocho|maicena|fecula|almidon|gelatina|vainilla|especia|comino|pimenton|curry|curcuma|oregano|tomillo|romero|laurel|nuez moscada|clavo|cardamomo|anis|azafran|mostaza|ketchup|mayonesa|mermelada|confitura|sirope|jarabe|vino|cerveza|licor|ron|brandy|pedro ximenez|jerez|oporto|cava|champan|pepinillo|setas deshidratadas|extracto|esencia|bicarbonato|stevia|ras el hanout|frutos secos|pasas|datil|higo seco|orejones|ciruela pasa|coco rallado|leche de coco|leche condensada|leche evaporada|nata vegetal|bebida de|harina de|semola|cuscus|quinoa|avena|muesli|cereales|legumbre|lenteja|garbanzo|alubia|judia blanca|judia pinta|frijol|soja texturizada|tofu|seitán|seitan|pan rallado|panko|tortilla de trigo|masa|hojaldre|filo|obleas|papel de arroz|fideos|noodles|espagueti|macarron|penne|fusilli|lasana|placas)\b/.test(n)) return "Despensa";
+  return "Otros";
+}
+function cantidadTipicaCompra(nombre){
+  const n=norm(nombre);
+  const t=[["pan",100,"g"],["seta",30,"g"],["harina",250,"g"],["azucar",100,"g"],["aceite",30,"ml"],["leche",200,"ml"],["nata",200,"ml"],
+  ["queso",100,"g"],["mantequilla",50,"g"],["chocolate",100,"g"],["arroz",200,"g"],["pasta",200,"g"],
+  ["pan rallado",50,"g"],["miel",30,"g"],["vino",150,"ml"],["caldo",500,"ml"],["agua",250,"ml"],
+  ["yogur",125,"g"],["huevo",2,"pieza"],["limon",1,"pieza"],["cebolla",1,"pieza"],["ajo",2,"dientes"],
+  ["tomate",2,"pieza"],["patata",2,"pieza"],["zanahoria",2,"pieza"],["pimiento",1,"pieza"],
+  ["aguacate",1,"pieza"],["platano",2,"pieza"],["manzana",2,"pieza"],["naranja",2,"pieza"]];
+  const par=t.find(([k])=>contieneCompra(n,k));
+  if(par) return {cantidad:par[1],unidad:par[2]};
+  if(CONTABLES.some(c=>contieneCompra(n,c))) return {cantidad:1,unidad:"pieza"};
+  if(esLiquidoCompra(n)) return {cantidad:100,unidad:"ml"};
+  return {cantidad:100,unidad:"g"};
+}
+const FRACCIONES_COMPRA={"¼":.25,"½":.5,"¾":.75,"⅓":1/3,"⅔":2/3,"⅛":.125,"⅜":.375,"⅝":.625,"⅞":.875,"⅕":.2,"⅖":.4,"⅗":.6,"⅘":.8};
+function numeroCompra(txt){
+  txt=String(txt).trim().toLowerCase();
+  const palabras={un:1,una:1,uno:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,media:.5,medio:.5,"un cuarto":.25,"tres cuartos":.75};
+  if(palabras[txt]!=null) return palabras[txt];
+  let total=0, resto=txt;
+  for(const [f,v] of Object.entries(FRACCIONES_COMPRA)) if(resto.includes(f)){total+=v;resto=resto.replace(f," ");}
+  const m=resto.match(/\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?/);
+  if(m){ const p=m[0].split("/"); total+=p.length>1?parseFloat(p[0])/parseFloat(p[1]):parseFloat(p[0].replace(",",".")); }
+  return total||null;
+}
+function parseCompra(lineaOriginal){
+  let linea=String(lineaOriginal||"").trim();
+  if(!linea||linea.endsWith(":")) return null;
+  linea=linea.replace(/^para (la|el|los|las) [^:]{1,40}:\s*/i,"");
+  linea=linea.replace(/^[^:]{1,40}:\s*(?=(?:\d|[¼½¾⅓⅔]|una?\s|media\s))/,"");
+  const rall=linea.match(/^ralladura de (\d+)\s+(limones|lim[oó]n|naranjas|limas)$/i);
+  if(rall) linea=rall[1]+" "+rall[2];
+  linea=linea.replace(/^(un\s+)?(chorrito|chorro|puñado|pizca)\s+(pequeñ[oa]|grande)\s+de\s+/i,"$2 de ");
+  // Si trae la conversión entre paréntesis en g/ml, esa manda: «¾ taza (180 ml)»
+  const parentesis=linea.match(/\((?:≈\s*)?(\d+(?:[.,]\d+)?)\s*(g|ml|kg|l)\b[^)]*\)/i);
+  let sinParen=linea.replace(/\([^)]*\)/g," ").replace(/\s+/g," ").trim();
+  const invertida=sinParen.match(/^(.+?):\s*(\d+(?:[.,]\d+)?)\s*(g|kg|ml|l|cucharadas?|cucharaditas?|tazas?|onzas?|oz)?$/i);
+  if(invertida) sinParen=invertida[2]+" "+(invertida[3]||"")+" de "+invertida[1];
+  if(/^agua(\s|$)/i.test(sinParen)||/^el agua\b/i.test(sinParen)) return null;
+  const re=/^(?:≈\s*)?(un cuarto|tres cuartos|media|medio|una|uno|un|dos|tres|cuatro|cinco|seis|\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?(?:\s*[¼½¾⅓⅔⅛⅜⅝⅞⅕⅖⅗⅘])?|[¼½¾⅓⅔⅛⅜⅝⅞⅕⅖⅗⅘])\s*(?:de\s+)?(kg|mg|g|gramos?|ml|cl|dl|l|litros?|oz|onzas?|libras?|lb|tazas?|vasos?|cucharadas?(?:\s+soperas?)?|cucharaditas?|cdas?\.?|cdtas?\.?|huevos?|dientes?|unidades?|uds?\.?|latas?|sobres?|hojas?|ramitas?|ramas?|piezas?|rebanadas?|lonchas?|filetes?|cabezas?|manojos?|paquetes?|botes?|pizcas?|puñados?|chorros?|chorritos?|vainas?|tallos?|láminas?|laminas?)?\s+(?:de\s+)?(.+)$/i;
+  const m=sinParen.match(re);
+  if(!m){
+    // «un poco de…», «un chorro de…», nombre a secas
+    const poco=sinParen.match(/^(?:un poco|un chorrito|un chorro|un puñado|una pizca|algo|al gusto)?\s*(?:de\s+)?(.+)$/i);
+    const crudo=(poco?poco[1]:sinParen).trim();
+    if(!crudo) return null;
+    const nc=nombreCompra(crudo);
+    if(/^(sal|pimienta|especias?|pimenton|canela|comino|oregano|tomillo|romero|laurel|nuez moscada|curry|curcuma|clavo|cardamomo|anis|azafran|guindilla|cayena|ajo en polvo|cebolla en polvo)$/.test(norm(nc.nombre)))
+      return {nombre:nc.nombre,alGusto:true};
+    const tip=cantidadTipicaCompra(nc.nombre);
+    return {nombre:nc.nombre,cantidad:tip.cantidad,unidad:tip.unidad,aprox:true,sinExacta:true};
+  }
+  let cantidad;
+  if(/\d\s*[-–]\s*\d/.test(m[1])){const p=m[1].split(/[-–]/).map(x=>numeroCompra(x));cantidad=(p[0]+p[1])/2;}
+  else cantidad=numeroCompra(m[1]);
+  if(cantidad==null) return null;
+  let unidad=norm(m[2]||"").replace(/\.$/,"");
+  const nc=nombreCompra(m[3]);
+  let nombre=nc.nombre, aprox=/≈/.test(lineaOriginal);
+  if(parentesis&&!["g","kg","ml","l"].includes(unidad)){
+    // cantidad ya convertida en la receta; no escalar dos veces el paréntesis
+    let c=parseFloat(parentesis[1].replace(",","."));
+    let u=parentesis[2].toLowerCase();
+    if(u==="kg"){c*=1000;u="g";} if(u==="l"){c*=1000;u="ml";}
+    return convertirCompra(nombre,c,u,aprox,nc);
+  }
+  return convertirCompra(nombre,cantidad,unidad,aprox,nc);
+}
+function convertirCompra(nombre,cantidad,unidad,aprox,nc){
+  const n=norm(nombre);
+  const contable=CONTABLES.some(c=>contieneCompra(n,c))&&!/en polvo|triturad|concentrad|frito|conserva|lata|zumo|jugo|extracto|esencia/.test(n);
+  const pesoPar=PESO_PIEZA.find(([k])=>contieneCompra(n,k));
+  const unidadesContables={diente:"dientes",dientes:"dientes",hoja:"hojas",hojas:"hojas",lata:"latas",latas:"latas",sobre:"sobres",sobres:"sobres",unidad:"unidades",unidades:"unidades",uds:"unidades",ud:"unidades",pieza:"piezas",piezas:"piezas",rebanada:"rebanadas",rebanadas:"rebanadas",loncha:"lonchas",lonchas:"lonchas",filete:"filetes",filetes:"filetes",cabeza:"cabezas",cabezas:"cabezas",manojo:"manojos",manojos:"manojos",paquete:"paquetes",paquetes:"paquetes",bote:"botes",botes:"botes",ramita:"ramitas",ramitas:"ramitas",rama:"ramas",ramas:"ramas",vaina:"vainas",vainas:"vainas",tallo:"tallos",tallos:"tallos",lamina:"láminas",laminas:"láminas","lámina":"láminas","láminas":"láminas"};
+  if(nc&&nc.frutaZumo){
+    // zumo en ml/g -> fruta en número (1 limón ≈ 40 ml de zumo)
+    let ml=cantidad;
+    if(unidad==="l")ml*=1000; else if(unidad==="cl")ml*=10; else if(unidad==="taza")ml*=240;
+    else if(unidad.startsWith("cucharada")||unidad==="cda")ml*=15;
+    else if(unidad.startsWith("cucharadita")||unidad==="cdta")ml*=5;
+    else if(!["ml","g",""].includes(unidad)) ml=cantidad*40;
+    if(unidad==="") return {nombre,cantidad,unidad:"pieza",aprox};
+    return {nombre,cantidad:Math.max(.5,ml/40),unidad:"pieza",aprox:true};
+  }
+  if(nc&&nc.huevoParte){
+    if(unidad==="g"||unidad==="kg"){const g=unidad==="kg"?cantidad*1000:cantidad;
+      return {nombre:"huevo",cantidad:g/(nc.huevoParte==="yema"?18:33),unidad:"pieza",aprox:true};}
+    return {nombre:"huevo",cantidad,unidad:"pieza",aprox};
+  }
+  if(unidad==="huevo"||unidad==="huevos") return {nombre:"huevo",cantidad,unidad:"pieza",aprox};
+  if(n==="huevo"&&(unidad==="g"||unidad==="kg")) return {nombre:"huevo",cantidad:(unidad==="kg"?cantidad*1000:cantidad)/55,unidad:"pieza",aprox:true};
+  if(n==="huevo"&&!unidad) return {nombre:"huevo",cantidad,unidad:"pieza",aprox};
+  if(unidadesContables[unidad]) return {nombre,cantidad,unidad:unidadesContables[unidad],aprox};
+  if(unidad==="pizca"||unidad==="pizcas") return {nombre,cantidad:cantidad*1,unidad:"g",aprox:true};
+  if(unidad==="puñado"||unidad==="puñados"||unidad==="punado"||unidad==="punados") return {nombre,cantidad:cantidad*30,unidad:"g",aprox:true};
+  if(unidad==="chorro"||unidad==="chorros"||unidad==="chorrito"||unidad==="chorritos")
+    return {nombre,cantidad:cantidad*15,unidad:esLiquidoCompra(n)?"ml":"g",aprox:true};
+  if(unidad==="oz"||unidad.startsWith("onza")) return {nombre,cantidad:cantidad*28.35,unidad:esLiquidoCompra(n)?"ml":"g",aprox:true};
+  if(unidad==="libra"||unidad==="libras"||unidad==="lb") return {nombre,cantidad:cantidad*454,unidad:"g",aprox:true};
+  if(unidad==="taza"||unidad==="tazas"){
+    if(esLiquidoCompra(n)) return {nombre,cantidad:cantidad*240,unidad:"ml",aprox:true};
+    return {nombre,cantidad:cantidad*densidadTaza(n),unidad:"g",aprox:true};
+  }
+  if(unidad==="vaso"||unidad==="vasos"){
+    if(esLiquidoCompra(n)) return {nombre,cantidad:cantidad*200,unidad:"ml",aprox:true};
+    return {nombre,cantidad:cantidad*densidadTaza(n)*.85,unidad:"g",aprox:true};
+  }
+  if(unidad.startsWith("cucharada")||unidad==="cda"||unidad==="cdas"){
+    if(esLiquidoCompra(n)) return {nombre,cantidad:cantidad*15,unidad:"ml",aprox:true};
+    return {nombre,cantidad:cantidad*gramosCucharada(n),unidad:"g",aprox:true};
+  }
+  if(unidad.startsWith("cucharadita")||unidad==="cdta"||unidad==="cdtas"){
+    if(esLiquidoCompra(n)) return {nombre,cantidad:cantidad*5,unidad:"ml",aprox:true};
+    return {nombre,cantidad:cantidad*gramosCucharada(n)/3,unidad:"g",aprox:true};
+  }
+  if(unidad==="kg") cantidad*=1000,unidad="g";
+  if(unidad==="mg") cantidad/=1000,unidad="g";
+  if(unidad==="gramo"||unidad==="gramos") unidad="g";
+  if(unidad==="l"||unidad==="litro"||unidad==="litros") cantidad*=1000,unidad="ml";
+  if(unidad==="cl") cantidad*=10,unidad="ml";
+  if(unidad==="dl") cantidad*=100,unidad="ml";
+  if(unidad==="g"&&contable&&pesoPar)
+    return {nombre,cantidad:cantidad/pesoPar[1],unidad:"pieza",aprox:true};
+  if(unidad==="g"||unidad==="ml") return {nombre,cantidad,unidad,aprox};
+  if(!unidad){
+    if(/extracto|esencia|anis|anís|laurel|vainilla|especia|en polvo/.test(n)) return {nombre,cantidad:cantidad*5,unidad:"g",aprox:true};
+    if(contable&&!/extracto|esencia/.test(n)) return {nombre,cantidad,unidad:"pieza",aprox};
+    if(esLiquidoCompra(n)) return {nombre,cantidad:cantidad*100,unidad:"ml",aprox:true};
+    return {nombre,cantidad:cantidad*100,unidad:"g",aprox:true};
+  }
+  return {nombre,cantidad,unidad:"pieza",aprox:true};
+}
+function pluralCompra(nombre,cantidad){
+  if(cantidad<=1) return nombre;
+  if(nombre==="limón") return "limones";
+  if(nombre==="melocotón") return "melocotones";
+  if(/s$/.test(nombre)) return nombre;
+  if(/z$/.test(nombre)) return nombre.replace(/z$/,"ces");
+  if(/[aeiouáéíóú]$/.test(nombre)) return nombre+"s";
+  return nombre+"es";
+}
+function itemsListaCompra(elegidas,personas){
+  const total=new Map();
+  const anadir=(ing,factor)=>{
+    if(!ing||!ing.nombre) return;
+    if(ing.alGusto){
+      const clave=claveCompra(ing.nombre)+"|gusto";
+      if(!total.has(clave)) total.set(clave,{nombre:ing.nombre,unidad:"gusto",cantidad:0,aprox:false});
+      return;
+    }
+    const clave=claveCompra(ing.nombre)+"|"+ing.unidad;
+    const prev=total.get(clave)||{nombre:ing.nombre,unidad:ing.unidad,cantidad:0,aprox:false};
+    prev.cantidad+=ing.cantidad*factor;
+    prev.aprox=prev.aprox||!!ing.aprox||!!ing.sinExacta;
+    total.set(clave,prev);
+  };
   for(const {r,rac} of elegidas){
     const factor=(rac||personas)/racionesEstimadas(r);
     for(const linea of r.ing){
-      const ing=parseIngrediente(linea);
-      if(!ing){ if(!sinCantidad.includes(linea)) sinCantidad.push(linea); continue; }
-      let cant=ing.cantidad*factor, unidad=ing.unidad;
-      if(unidad==="kg"){cant*=1000;unidad="g";} if(unidad==="l"){cant*=1000;unidad="ml";}
-      const clave=norm(ing.nombre)+"|"+unidad;
-      const prev=total.get(clave)||{nombre:ing.nombre,unidad,cantidad:0};
-      prev.cantidad+=cant; total.set(clave,prev);
+      // línea con varias cosas tras cabecera: «Para la boloñesa: 1 cebolla, 1 zanahoria…»
+      const cab=String(linea).match(/^para (?:la|el|los|las) [^:]{1,40}:\s*(.+)$/i);
+      if(cab&&cab[1].includes(",")){
+        for(const parte of cab[1].split(/,\s*(?=(?:\d|una?\s|media\s|un\s))/i)) anadir(parseCompra(parte),factor);
+        continue;
+      }
+      anadir(parseCompra(linea),factor);
     }
   }
   const fmtC=c=>c>=100?String(Math.round(c)):String(Math.round(c*10)/10).replace(".",",");
-  const items=[...total.values()].sort((a,b)=>a.nombre.localeCompare(b.nombre,"es"));
-  return `<h3>${titulo}</h3><ul>${items.map(i=>`<li onclick="this.classList.toggle('hecho')">${fmtC(i.cantidad)}${i.unidad?" "+i.unidad:""} de ${i.nombre}</li>`).join("")}
-    ${sinCantidad.map(x=>`<li onclick="this.classList.toggle('hecho')">${x} <span class="meta">(sin cantidad en la receta)</span></li>`).join("")}</ul>`;
+  const items=[...total.values()].map(i=>{
+    let texto;
+    if(i.unidad==="gusto") texto=i.nombre.replace(/^./,c=>c.toUpperCase())+" al gusto";
+    else if(i.unidad==="pieza"){
+      const n=Math.max(1,Math.ceil(i.cantidad-1e-9));
+      texto=(i.aprox?"≈ ":"")+n+" "+pluralCompra(i.nombre,n);
+    }else if(["dientes","hojas","latas","sobres","unidades","piezas","rebanadas","lonchas","filetes","cabezas","manojos","paquetes","botes","ramitas","ramas","vainas","tallos","láminas"].includes(i.unidad)){
+      const n=Math.max(1,Math.ceil(i.cantidad-1e-9));
+      const unidad=n===1?i.unidad.replace(/es$/,"").replace(/s$/,""):i.unidad;
+      texto=(i.aprox?"≈ ":"")+n+" "+unidad+" de "+i.nombre;
+    }else texto=(i.aprox?"≈ ":"")+fmtC(i.cantidad)+" "+i.unidad+" de "+i.nombre;
+    return {grupo:grupoCompra(i.nombre),nombre:i.nombre,texto};
+  });
+  items.sort((a,b)=>GRUPOS_COMPRA.indexOf(a.grupo)-GRUPOS_COMPRA.indexOf(b.grupo)||a.nombre.localeCompare(b.nombre,"es"));
+  return items;
+}
+function seccionesListaCompra(elegidas,personas){
+  const items=itemsListaCompra(elegidas,personas);
+  return GRUPOS_COMPRA.map(g=>({titulo:g,lineas:items.filter(i=>i.grupo===g).map(i=>"☐  "+i.texto)}))
+    .filter(s=>s.lineas.length);
+}
+const NOTA_APROX_COMPRA="≈ = aproximado: alguna receta no da la cantidad exacta";
+function textoListaCompra(elegidas,personas){
+  const secs=seccionesListaCompra(elegidas,personas);
+  return secs.map(s=>s.titulo.toUpperCase()+"\n"+s.lineas.join("\n")).join("\n\n")
+    +(secs.length?"\n\n"+NOTA_APROX_COMPRA:"");
+}
+function htmlListaCompra(elegidas,personas,titulo){
+  const secs=seccionesListaCompra(elegidas,personas);
+  if(!secs.length) return `<h3>${titulo}</h3><p class="vacio">Sin ingredientes.</p>`;
+  return `<h3>${titulo}</h3>
+  <div class="lista-compra-cuadro"><div class="lista-compra-grid">
+  ${secs.map(s=>`<div class="grupo-compra"><h4>${s.titulo}</h4><ul>
+    ${s.lineas.map(l=>`<li class="item-compra" onclick="this.classList.toggle('hecho');this.querySelector('.caja-compra').textContent=this.classList.contains('hecho')?'✓':'☐'"><span class="caja-compra">☐</span> ${l.replace(/^☐\s+/,"")}</li>`).join("")}
+    </ul></div>`).join("")}
+  </div><p class="meta">${NOTA_APROX_COMPRA}</p></div>`;
+}
+function lineasListaCompra(elegidas,personas){
+  return seccionesListaCompra(elegidas,personas)
+    .flatMap(s=>[s.titulo.toUpperCase(),...s.lineas,""]).concat([NOTA_APROX_COMPRA]);
 }
 function crearListaCompra(){
   const comensales=Math.max(1,parseInt($("menuComensales").value)||4);
@@ -1379,37 +1644,19 @@ function crearListaCompra(){
   guardarLS("recetasCeliaMenu",menuElegido);
   const caja=$("listaCompra");
   if(!elegidas.length){caja.innerHTML=`<p class="vacio">Elige al menos una receta o pulsa «Sugerir menú completo».</p>`;return;}
-  const total=new Map(), sinCantidad=[];
-  for(const {r,rac} of elegidas){
-    const factor=rac/racionesEstimadas(r);
-    for(const linea of r.ing){
-      const ing=parseIngrediente(linea);
-      if(!ing){ if(!sinCantidad.includes(linea)) sinCantidad.push(linea); continue; }
-      let cant=ing.cantidad*factor, unidad=ing.unidad;
-      if(unidad==="kg"){cant*=1000;unidad="g";} if(unidad==="l"){cant*=1000;unidad="ml";}
-      const clave=norm(ing.nombre)+"|"+unidad;
-      const prev=total.get(clave)||{nombre:ing.nombre,unidad,cantidad:0};
-      prev.cantidad+=cant; total.set(clave,prev);
-    }
-  }
-  const fmtC=c=>c>=100?String(Math.round(c)):String(Math.round(c*10)/10).replace(".",",");
-  const items=[...total.values()].sort((a,b)=>a.nombre.localeCompare(b.nombre,"es"));
   const kcalTotalPersona=elegidas.reduce((a,{r})=>a+kcalRacion(r),0);
   caja.innerHTML=`<h3>Tu menú para ${comensales}</h3>
     <ul>${elegidas.map(({plato,r,rac})=>`<li><b>${plato}:</b> <a onclick="ver('${r.id}')" style="cursor:pointer">${r.t}</a> (${rac} raciones${kcalRacion(r)?" · ≈ "+kcalRacion(r)+" kcal/ración":""})</li>`).join("")}</ul>
-    <p><b>Calorías totales aprox.: ≈ ${kcalTotalPersona} kcal por persona</b> · ≈ ${kcalTotalPersona*comensales} kcal todo el menú para ${comensales}.</p>
-    <h3>Lista de la compra</h3>
-    <ul>${items.map(i=>`<li onclick="this.classList.toggle('hecho')">${fmtC(i.cantidad)}${i.unidad?" "+i.unidad:""} de ${i.nombre}</li>`).join("")}
-    ${sinCantidad.map(x=>`<li onclick="this.classList.toggle('hecho')">${x} <span class="meta">(sin cantidad en la receta)</span></li>`).join("")}</ul>
-    <p><button class="accion" type="button" onclick="copiarListaCompra()">Copiar lista</button>
+    <p><b>Calorías totales aprox.: ≈ ${kcalTotalPersona} kcal por persona</b> · ≈ ${kcalTotalPersona*comensales} kcal todo el menú para ${comensales}.</p>`
+    +htmlListaCompra(elegidas,comensales,"Lista de la compra")
+    +`<p><button class="accion" type="button" onclick="copiarListaCompra()">Copiar lista</button>
     <button class="chip" type="button" onclick="guardarMenuEspecialImagen()">Guardar menú como imagen</button>
-    <button class="chip" type="button" onclick="guardarListaEspecialImagen()">Guardar lista de la compra como imagen</button>
+    <button class="chip" type="button" onclick="guardarListaEspecialImagen()">Guardar lista como imagen</button>
     <span class="meta" id="avisoLista"></span></p>`;
   caja.dataset.texto="Menú para "+comensales+" — L’atelier de Celia\n"+
     elegidas.map(({plato,r,rac})=>plato+": "+r.t+" ("+rac+" raciones)").join("\n")+
-    "\nCalorías aprox.: "+elegidas.reduce((a,{r})=>a+kcalRacion(r),0)+" kcal por persona"+
-    "\n\nLista de la compra:\n"+items.map(i=>"- "+fmtC(i.cantidad)+(i.unidad?" "+i.unidad:"")+" de "+i.nombre).join("\n")+
-    (sinCantidad.length?"\n"+sinCantidad.map(x=>"- "+x).join("\n"):"");
+    "\nCalorías aprox.: "+kcalTotalPersona+" kcal por persona"+
+    "\n\nLISTA DE LA COMPRA\n"+textoListaCompra(elegidas,comensales);
 }
 async function copiarListaCompra(){
   try{await navigator.clipboard.writeText($("listaCompra").dataset.texto);$("avisoLista").textContent=" Lista copiada ✓";}
@@ -1665,29 +1912,11 @@ function calcularSemana(){
     +htmlListaCompra(elegidas,personas,"Lista de la compra de la semana");
   caja.dataset.texto="Menú semanal para "+personas+" — L’atelier de Celia\n"+
     elegidas.map(({plato,r})=>plato+": "+r.t).join("\n")+
-    "\nCalorías aprox.: "+kcalSemana+" kcal por persona en la semana";
+    "\nCalorías aprox.: "+kcalSemana+" kcal por persona en la semana"+
+    "\n\nLISTA DE LA COMPRA\n"+textoListaCompra(elegidas,personas);
 }
 /* Imagen de texto (menús y listas) con la misma marca que compartir receta */
-function lineasListaCompra(elegidas,personas){
-  const total=new Map(), sinCantidad=[];
-  for(const {r,rac} of elegidas){
-    const factor=(rac||personas)/racionesEstimadas(r);
-    for(const linea of r.ing){
-      const ing=parseIngrediente(linea);
-      if(!ing){ if(!sinCantidad.includes(linea)) sinCantidad.push(linea); continue; }
-      let cant=ing.cantidad*factor, unidad=ing.unidad;
-      if(unidad==="kg"){cant*=1000;unidad="g";} if(unidad==="l"){cant*=1000;unidad="ml";}
-      const clave=norm(ing.nombre)+"|"+unidad;
-      const prev=total.get(clave)||{nombre:ing.nombre,unidad,cantidad:0};
-      prev.cantidad+=cant; total.set(clave,prev);
-    }
-  }
-  const fmtC=c=>c>=100?String(Math.round(c)):String(Math.round(c*10)/10).replace(".",",");
-  const items=[...total.values()].sort((a,b)=>a.nombre.localeCompare(b.nombre,"es"));
-  return items.map(i=>"☐  "+fmtC(i.cantidad)+(i.unidad?" "+i.unidad:"")+" de "+i.nombre)
-    .concat(sinCantidad.map(x=>"☐  "+x));
-}
-function crearImagenTexto(titulo,subtitulo,secciones){
+function crearImagenTexto(titulo,subtitulo,secciones,opciones){
   const ancho=1080, margen=72, anchoTexto=ancho-margen*2;
   const medida=document.createElement("canvas").getContext("2d");
   const fTitulo='700 54px "Avenir Next","Segoe UI",system-ui,sans-serif';
@@ -1696,11 +1925,17 @@ function crearImagenTexto(titulo,subtitulo,secciones){
   const fTexto='400 31px "Avenir Next","Segoe UI",system-ui,sans-serif';
   medida.font=fTitulo; const tituloL=envolverTexto(medida,titulo,anchoTexto);
   medida.font=fMeta; const subL=subtitulo?envolverTexto(medida,subtitulo,anchoTexto):[];
+  const columnas=opciones&&opciones.columnas&&secciones.length>1;
+  const anchoCol=columnas?(anchoTexto-48)/2:anchoTexto;
   medida.font=fTexto;
   const secs=secciones.map(sec=>({titulo:sec.titulo,
-    lineas:sec.lineas.flatMap(l=>envolverTexto(medida,l,anchoTexto))}));
+    lineas:sec.lineas.flatMap(l=>envolverTexto(medida,l,anchoCol))}));
+  const altoSec=sec=>54+sec.lineas.length*43+30;
+  let cols=[secs];
+  if(columnas){ cols=[[],[]]; const alturas=[0,0];
+    for(const sec of secs){ const c=alturas[0]<=alturas[1]?0:1; cols[c].push(sec); alturas[c]+=altoSec(sec); } }
   let alto=margen+46+tituloL.length*64+18+subL.length*40+28;
-  for(const sec of secs) alto+=54+sec.lineas.length*43+30;
+  alto+=Math.max(...cols.map(col=>col.reduce((a,sec)=>a+altoSec(sec),0)));
   alto+=20+3*40+margen;
   const canvas=document.createElement("canvas");
   canvas.width=ancho; canvas.height=Math.ceil(alto);
@@ -1715,12 +1950,18 @@ function crearImagenTexto(titulo,subtitulo,secciones){
   y+=18; ctx.fillStyle="#93836f"; ctx.font=fMeta;
   for(const l of subL){ctx.fillText(l,margen,y);y+=40;}
   y+=28;
-  for(const sec of secs){
-    ctx.fillStyle="#a06a7e"; ctx.font=fCab; ctx.fillText(sec.titulo,margen,y); y+=54;
-    ctx.fillStyle="#463b31"; ctx.font=fTexto;
-    for(const l of sec.lineas){ctx.fillText(l,margen,y);y+=43;}
-    y+=30;
-  }
+  const yInicio=y; let yMax=y;
+  cols.forEach((col,ci)=>{
+    let yy=yInicio; const x=margen+ci*(anchoCol+48);
+    for(const sec of col){
+      ctx.fillStyle="#a06a7e"; ctx.font=fCab; ctx.fillText(sec.titulo,x,yy); yy+=54;
+      ctx.fillStyle="#463b31"; ctx.font=fTexto;
+      for(const l of sec.lineas){ctx.fillText(l,x,yy);yy+=43;}
+      yy+=30;
+    }
+    yMax=Math.max(yMax,yy);
+  });
+  y=yMax;
   y+=20; ctx.fillStyle="#a06a7e"; ctx.font='700 28px "Avenir Next","Segoe UI",system-ui,sans-serif';
   ctx.fillText("© Celia Martín Pérez · Todos los derechos reservados",margen,y); y+=40;
   ctx.fillStyle="#93836f"; ctx.font=fMeta;
@@ -1781,7 +2022,7 @@ async function guardarListaSemanalImagen(){
   try{
     const blob=await crearImagenTexto("Lista de la compra",
       "Menú semanal · para "+personas+" personas",
-      [{titulo:"Lista de la compra de la semana",lineas:lineasListaCompra(elegidas,personas)}]);
+      seccionesListaCompra(elegidas,personas).concat([{titulo:"Nota",lineas:[NOTA_APROX_COMPRA]}]),{columnas:true});
     await guardarImagenTexto(blob,"lista-compra-semanal.png","Lista de la compra",aviso);
   }catch(e){ if(e&&e.name!=="AbortError"&&aviso) aviso.textContent=" No se pudo crear la imagen."; }
 }
@@ -1820,7 +2061,7 @@ async function guardarListaEspecialImagen(){
     const nombre=($("nombreMenu")||{}).value||"";
     const blob=await crearImagenTexto("Lista de la compra",
       (nombre.trim()?nombre.trim()+" · ":"")+"para "+comensales+" personas",
-      [{titulo:"Lista de la compra",lineas:lineasListaCompra(elegidas,comensales)}]);
+      seccionesListaCompra(elegidas,comensales).concat([{titulo:"Nota",lineas:[NOTA_APROX_COMPRA]}]),{columnas:true});
     await guardarImagenTexto(blob,"lista-compra-menu-especial.png","Lista de la compra",aviso);
   }catch(e){ if(e&&e.name!=="AbortError"&&aviso) aviso.textContent=" No se pudo crear la imagen."; }
 }
@@ -1941,11 +2182,11 @@ function construirMenu(){
       <span>${n}</span><span class="n">${R.filter(r=>(r.col||[]).includes(k)).length}</span></button>`).join("");
   $("menuContenido").innerHTML=`
     <button class="menu-item" type="button" onclick="irInicio()"><span>Inicio</span><span class="n">${R.length}</span></button>
-    <button class="menu-item" type="button" onclick="verMenu()"><span>🍽 Menús especiales</span></button>
-    <button class="menu-item" type="button" onclick="verSemanal()"><span>🗓 Menú semanal</span></button>
-    <button class="menu-item" type="button" onclick="cerrarMenu();verFavoritas()"><span>♥ Favoritas</span><span class="n">${listaFavoritas().length}</span></button>
-    <button class="menu-item" type="button" onclick="cerrarMenu();verRealizadas()"><span>✅ Ya cocinadas</span><span class="n">${listaRealizadas().length}</span></button>
-    <button class="menu-item" type="button" onclick="cerrarMenu();verPorHacer()"><span>📋 Quiero hacerla</span><span class="n">${listaPorHacer().length}</span></button>
+    <button class="menu-item" type="button" onclick="verMenu()"><span class="menu-con-icono"><svg class="icono-menu" viewBox="0 0 24 24" fill="none" stroke="#b07a5b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></svg> Menús especiales</span></button>
+    <button class="menu-item" type="button" onclick="verSemanal()"><span class="menu-con-icono"><svg class="icono-menu" viewBox="0 0 24 24" fill="none" stroke="#7d9b76" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg> Menú semanal</span></button>
+    <button class="menu-item" type="button" onclick="cerrarMenu();verFavoritas()"><span class="menu-con-icono"><svg class="icono-menu" viewBox="0 0 24 24" fill="none" stroke="#c48a9a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.6-9.3-9A5.2 5.2 0 0 1 12 6.4 5.2 5.2 0 0 1 21.3 11C19 15.4 12 20 12 20z"/></svg> Favoritas</span><span class="n">${listaFavoritas().length}</span></button>
+    <button class="menu-item" type="button" onclick="cerrarMenu();verRealizadas()"><span class="menu-con-icono"><svg class="icono-menu" viewBox="0 0 24 24" fill="none" stroke="#7fae7c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg> Ya cocinadas</span><span class="n">${listaRealizadas().length}</span></button>
+    <button class="menu-item" type="button" onclick="cerrarMenu();verPorHacer()"><span class="menu-con-icono"><svg class="icono-menu" viewBox="0 0 24 24" fill="none" stroke="#c2a15c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h11M9 12h11M9 19h11"/><circle cx="4.5" cy="5" r="1" fill="#c2a15c"/><circle cx="4.5" cy="12" r="1" fill="#c2a15c"/><circle cx="4.5" cy="19" r="1" fill="#c2a15c"/></svg> Quiero hacerla</span><span class="n">${listaPorHacer().length}</span></button>
     <button class="menu-item" type="button" onclick="verRecientes()"><span>Recientes</span><span class="n">${listaVistas().length+listaNuevas().length}</span></button>
     <button class="menu-item" type="button" onclick="irOrigen('propias','Mis recetas')">
       <span>Mis recetas</span><span class="n">${cuentaOrigen("propias")}</span></button>
