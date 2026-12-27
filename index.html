@@ -28,6 +28,13 @@ summary{cursor:pointer;font-size:1.25rem;font-weight:300;padding:.6rem 0}
 summary b{font-weight:800}
 summary .n{color:var(--suave);font-size:.9rem}
 .cats{display:flex;flex-wrap:wrap;gap:.45rem;padding:.4rem 0 1rem}
+.cats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.6rem;padding:.4rem 0 1rem}
+.cat-card{display:flex;align-items:center;gap:.7rem;text-align:left;background:var(--fondo);border:1px solid var(--linea);
+border-radius:14px;padding:.45rem .7rem .45rem .45rem;cursor:pointer;font:inherit;color:var(--texto)}
+.cat-card:hover{border-color:var(--acento)}
+.cat-card img{width:58px;height:58px;flex:0 0 58px;object-fit:cover;border-radius:10px;background:#f3ecdf}
+.cat-card .n-cat{font-weight:600;font-size:.95rem;line-height:1.2}
+.cat-card .n-num{color:var(--suave);font-size:.82rem}
 .libros{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem;padding:.6rem 0 1.1rem}
 .libro{border:1px solid var(--linea);border-radius:16px;overflow:hidden;cursor:pointer;background:var(--fondo)}
 .libro img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#f3ecdf;border-radius:16px 16px 0 0}
@@ -184,7 +191,7 @@ html{overflow-y:scroll;scrollbar-width:auto;scrollbar-color:var(--acento) #efe6d
   <section id="resultados" hidden></section>
   <section id="ficha" hidden></section>
 </main>
-<footer>© Celia · Todos los derechos reservados<br>Colección personal de recetas de Celia. No copiar ni redistribuir sin su permiso.<br>Estrella amarilla: su preferida · Estrella azul: hay varias versiones</footer>
+<footer>© Celia · Todos los derechos reservados<br>Colección personal de recetas de Celia. No copiar ni redistribuir sin permiso de Celia.<br>Estrella amarilla: mi favorita · Estrella azul: hay varias versiones</footer>
 <script src="datos.js"></script>
 <script>
 const R = window.RECETAS;
@@ -216,7 +223,7 @@ plátano:["banana","banano"],mango:[""],coco:[""],almendra:[""],avellana:[""],nu
 const norm = s => (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const $ = id => document.getElementById(id);
 let filtrosOn = new Set();
-const FAV_DEFECTO = ["gourmet_cake_chiara","youtube_cheesecake_turron_jijona_avozmechef","tiktok_lasana_tikka_masala","propia_pollo_mariposa","libro_arroz_16_arroz_meloso_con_alitas_de_pollo_adobada","18005675993320799"];
+const FAV_DEFECTO = ["youtube_cheesecake_turron_jijona_avozmechef","tiktok_lasana_tikka_masala","propia_pollo_mariposa","libro_arroz_16_arroz_meloso_con_alitas_de_pollo_adobada","18005675993320799"];
 const NUEVAS = ["youtube_canelones_rabo_toro_avozmechef","youtube_boeuf_bourguignon_diegodoal","youtube_cheesecake_turron_jijona_avozmechef","tiktok_chili_con_carne_diegodoal","tiktok_lasana_tikka_masala","propia_salsa_blanca_kebab","propia_salsa_blanca_kebab_ligera","propia_alino_cerdo_noodles_v2","propia_marinada_lomo_cerdo_noodles","propia_noodles_cacahuete_cerdo","propia_kebab_pollo_fit","propia_pollo_finas_hierbas_fit","hugo_macarons_chocolat","librofr_nougat","librofr_flan","web_madeleines_nina","web_madeleines_perret"];
 function leerLS(k,def){ try{const v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch(e){return def;} }
 function guardarLS(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch(e){} }
@@ -224,7 +231,7 @@ let favoritas = new Set(leerLS("recetasCeliaFavoritas",null) ?? FAV_DEFECTO);
 if(localStorage.getItem("recetasCeliaFavoritas")===null) guardarLS("recetasCeliaFavoritas",[...favoritas]);
 if(localStorage.getItem("recetasCeliaFavLasanaTikka")===null){favoritas.add("tiktok_lasana_tikka_masala");guardarLS("recetasCeliaFavoritas",[...favoritas]);try{localStorage.setItem("recetasCeliaFavLasanaTikka","1")}catch(e){}}
 if(localStorage.getItem("recetasCeliaFavCheesecakeTurron")===null){favoritas.add("youtube_cheesecake_turron_jijona_avozmechef");guardarLS("recetasCeliaFavoritas",[...favoritas]);try{localStorage.setItem("recetasCeliaFavCheesecakeTurron","1")}catch(e){}}
-if(localStorage.getItem("recetasCeliaFavCakeYuzu")===null){favoritas.add("gourmet_cake_chiara");guardarLS("recetasCeliaFavoritas",[...favoritas]);try{localStorage.setItem("recetasCeliaFavCakeYuzu","1")}catch(e){}}
+if(localStorage.getItem("recetasCeliaFavCakeYuzuQuitar")===null){favoritas.delete("gourmet_cake_chiara");guardarLS("recetasCeliaFavoritas",[...favoritas]);try{localStorage.setItem("recetasCeliaFavCakeYuzuQuitar","1")}catch(e){}}
 let vistas = leerLS("recetasCeliaVistas",[]);
 function esFav(id){return favoritas.has(id)}
 function botonFav(r,clase=""){return `<button type="button" class="fav ${clase}${esFav(r.id)?" on":""}" data-fav="${r.id}"
@@ -279,11 +286,25 @@ function card(r){return `<article class="card" onclick="ver('${r.id}')">${botonF
   <div class="c"><h3>${r.t}${estrella(r)}${distintivoFit(r)}</h3>
   <div class="meta">${r.cat}${r.ap?" · "+r.ap:""}<br>${r.fuente||""} · ${r.dif}${r.tiempo?" · "+r.tiempo:""}</div></div></article>`}
 
+function fotoCat(lista,c){
+  const deCat=lista.filter(r=>r.cat===c);
+  const elegida=deCat.find(r=>r.estrella==="amarilla")||deCat[0];
+  return elegida?elegida.img:"";
+}
+function tarjetaCat(c,lista,ids){
+  const n=lista.filter(r=>r.cat===c).length;
+  const onclick=ids?`filtrarCat('${c}',${JSON.stringify(ids).replace(/"/g,"&quot;")})`:`filtrarCat('${c}')`;
+  return `<button class="cat-card" onclick="${onclick}"><img loading="lazy" src="${fotoCat(lista,c)}" alt="">
+  <span><span class="n-cat">${c}</span><br><span class="n-num">${n} recetas</span></span></button>`;
+}
 function seccion(titulo, lista, abierta){
   const cats = CATS.filter(c=>lista.some(r=>r.cat===c));
+  const ids=lista.map(r=>r.id);
+  const fotoTodas=(lista.find(r=>r.estrella==="amarilla")||lista[0]||{}).img||"";
   return `<details ${abierta?"open":""}><summary>${titulo} <span class="n">${lista.length} recetas</span></summary>
-  <div class="cats">${cats.map(c=>`<button class="chip" onclick="filtrarCat('${c}',${JSON.stringify(lista.map(r=>r.id)).replace(/"/g,"&quot;")})">${c} (${lista.filter(r=>r.cat===c).length})</button>`).join("")}
-  <button class="chip" onclick="mostrar(${JSON.stringify(lista.map(r=>r.id)).replace(/"/g,"&quot;")},'${titulo.replace(/<[^>]+>/g,"")}')">Ver todas</button></div></details>`;
+  <div class="cats-grid">${cats.map(c=>tarjetaCat(c,lista,ids)).join("")}
+  <button class="cat-card" onclick="mostrar(${JSON.stringify(ids).replace(/"/g,"&quot;")},'${titulo.replace(/<[^>]+>/g,"")}')"><img loading="lazy" src="${fotoTodas}" alt="">
+  <span><span class="n-cat">Ver todas</span><br><span class="n-num">${lista.length} recetas</span></span></button></div></details>`;
 }
 function seccionLibros(){
   const totalLibros = R.filter(r=>r.origen==="libros").length;
@@ -308,8 +329,8 @@ function inicio(){
     <h3>Añadidas recientemente</h3><div class="grid">${n.map(card).join("")}</div></div></details>`;
   h += `<details><summary>♥ <b>Favoritas</b> <span class="n">${f.length} recetas</span></summary>
     ${f.length?`<div class="grid">${f.map(card).join("")}</div>`:`<p class="vacio">Toca el corazón de una receta para guardarla aquí.</p>`}</details>`;
-  h += `<details><summary>Por <b>categoría</b></summary><div class="cats">${
-    CATS.filter(c=>R.some(r=>r.cat===c)).map(c=>`<button class="chip" onclick="filtrarCat('${c}')">${c} (${R.filter(r=>r.cat===c).length})</button>`).join("")}</div></details>`;
+  h += `<details><summary>Por <b>categoría</b></summary><div class="cats-grid">${
+    CATS.filter(c=>R.some(r=>r.cat===c)).map(c=>tarjetaCat(c,R)).join("")}</div></details>`;
   h += `<details><summary>Colecciones <b>especiales</b></summary><div class="cats">${
     COLECCIONES.map(([k,n])=>`<button class="chip" onclick="coleccion('${k}','${n}')">${n} (${R.filter(r=>r.col.includes(k)).length})</button>`).join("")}</div></details>`;
   $("inicio").innerHTML = h;
