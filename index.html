@@ -416,7 +416,7 @@ function verRecientes(){
   <div class="fila-recientes">${n.slice(0,8).map(card).join("")}</div></div>`;
   window.scrollTo(0,0);
 }
-const FILTROS = [["fit","Fit"],["saludable","Saludable"],["rapida","Rápida ≤30 min"],["corta","Corta"],["sinhorno","Sin horno"],
+const FILTROS = [["fit","Fit · bajo en calorías"],["rapida","Rápida ≤30 min"],["corta","Corta"],["sinhorno","Sin horno"],
 ["singluten","Sin gluten"],["airfryer","Airfryer"],["thermomix","Thermomix / robot"],
 ["amarilla","★ Preferidas"],["azul","★ Versiones"]];
 $("total").textContent = R.length + " en la colección";
@@ -556,7 +556,8 @@ function buscar(){
     for(const f of filtrosOn){
       if(f==="amarilla"&&r.estrella!=="amarilla")return false;
       if(f==="azul"&&r.estrella!=="azul")return false;
-      if(!["amarilla","azul"].includes(f)&&!r[f])return false;
+      if(f==="fit"&&!(r.fit||(kcalRacion(r)&&kcalRacion(r)<=400)))return false;
+      if(!["amarilla","azul","fit"].includes(f)&&!r[f])return false;
     }
     if($("dificultad").value&&r.dif!==$("dificultad").value)return false;
     return true;
@@ -744,7 +745,7 @@ function proponerRecetas(azar){
     }
     if(antojo==="dulce") lista=lista.filter(r=>["Postres","Tartas de queso","Bollería y panadería"].includes(r.cat));
     if(antojo==="salado") lista=lista.filter(r=>["Entrantes y ensaladas","Platos salados","Guisos y carnes","Pasta, arroz y masas saladas"].includes(r.cat));
-    if(antojo==="ligero") lista=lista.filter(r=>r.fit||r.saludable);
+    if(antojo==="ligero") lista=lista.filter(r=>r.fit||(kcalRacion(r)&&kcalRacion(r)<=400));
     if(antojo==="contundente") lista=lista.filter(r=>kcalRacion(r)>=600);
     if(antojo==="horno") lista=lista.filter(r=>!r.sinhorno&&r.proc.join(" ").toLowerCase().includes("horno"));
     if(antojo==="sinhorno") lista=lista.filter(r=>r.sinhorno);
