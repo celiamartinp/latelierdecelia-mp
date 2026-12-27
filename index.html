@@ -721,6 +721,10 @@ async function alternarModoCocina(boton){
   const ficha=document.querySelector(".ficha");
   const activo=ficha.classList.toggle("modo-cocina");
   boton.textContent=activo?"Salir del modo cocina":"👩‍🍳 Modo cocina";
+  const aviso=document.getElementById("avisoTemporizador");
+  if(aviso) aviso.textContent=activo?"📱 En horizontal se lee mejor la receta; en vertical también funciona.":"";
+  try{ if(activo&&screen.orientation&&screen.orientation.lock) await screen.orientation.lock("landscape").catch(()=>{});
+       else if(!activo&&screen.orientation&&screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
   try{
     if(activo&&"wakeLock" in navigator) pantallaDespierta=await navigator.wakeLock.request("screen");
     else if(pantallaDespierta){await pantallaDespierta.release();pantallaDespierta=null;}
