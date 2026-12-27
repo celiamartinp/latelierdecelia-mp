@@ -1226,13 +1226,22 @@ function quitarFilaPlato(b){
   if(cont.querySelectorAll(".fila-plato").length>1) fila.remove();
   else{ fila.querySelector(".sel-plato").value=""; fila.querySelector(".chips-semanal").innerHTML=""; }
 }
-function sugerirEnFila(b,k){
+function idsMenuActual(){
+  return new Set([...document.querySelectorAll(".sel-plato")].map(x=>x.value).filter(Boolean));
+}
+function poolSugerenciaMenu(k){
   const cats=PLATOS_MENU.find(x=>x[0]===k)[2];
-  let lista=R.filter(r=>cats.includes(r.cat));
-  const favs=lista.filter(r=>r.estrella==="amarilla"||esFav(r.id));
-  if(favs.length&&Math.random()<0.5) lista=favs;
-  const elegida=lista[Math.floor(Math.random()*lista.length)];
-  if(elegida) ponerRecetaEnFila(b.closest(".fila-plato"),elegida.id);
+  if(k==="entrante") return poolPrimero();
+  if(k==="postre"&&Math.random()<0.5) return poolFrutaPostreLigero();
+  return R.filter(r=>cats.includes(r.cat)&&!esPanSuelto(r));
+}
+function sugerirEnFila(b,k){
+  const usados=idsMenuActual();
+  const fila=b.closest(".fila-plato");
+  const actual=fila.querySelector(".sel-plato").value;
+  if(actual) usados.delete(actual);
+  const elegida=elegirSugerencia(poolSugerenciaMenu(k),usados);
+  if(elegida) ponerRecetaEnFila(fila,elegida.id);
 }
 function guardarMenu(){
   const m=leerMenuActual();
@@ -1279,12 +1288,10 @@ function asignarAlMenu(k,id){
   sel.closest(".fila-plato").scrollIntoView({behavior:"smooth",block:"center"});
 }
 function sugerirPlato(k){
-  const cats=PLATOS_MENU.find(x=>x[0]===k)[2];
-  let lista=R.filter(r=>cats.includes(r.cat));
-  const favs=lista.filter(r=>r.estrella==="amarilla"||esFav(r.id));
-  if(favs.length&&Math.random()<0.5) lista=favs;
-  const elegida=lista[Math.floor(Math.random()*lista.length)];
-  if(elegida){const sel=document.querySelector(`#platos-${k} .sel-plato`); if(sel) ponerRecetaEnFila(sel.closest(".fila-plato"),elegida.id);}
+  const sel=document.querySelector(`#platos-${k} .sel-plato`); if(!sel) return;
+  const usados=idsMenuActual(); if(sel.value) usados.delete(sel.value);
+  const elegida=elegirSugerencia(poolSugerenciaMenu(k),usados);
+  if(elegida) ponerRecetaEnFila(sel.closest(".fila-plato"),elegida.id);
 }
 function sugerirMenuCompleto(){ PLATOS_MENU.forEach(([k])=>{ if(k!=="bebida"||Math.random()<0.5) sugerirPlato(k); }); }
 function parseIngrediente(linea){
@@ -1501,6 +1508,7 @@ function verSemanal(){
     Busca en cada casilla y toca la receta para añadirla; puedes poner más de una por comida.</p>
     <div class="convertidor">
       <div class="fila"><label>Para cuántas personas <input id="semPersonas" type="number" min="1" max="20" value="${personas}" style="width:5rem"></label>
+      <label>Calorías máximas al día por persona <input id="semKcalObjetivo" type="number" min="800" max="4000" step="50" placeholder="Ej.: 1800" value="${semanal.kcalObjetivo||""}" style="width:7rem"></label>
       <button class="chip" type="button" onclick="sugerirSemana()">Sugerir semana</button>
       <button class="accion" type="button" onclick="calcularSemana()">Calcular calorías y lista de la compra</button>
       <button class="chip" type="button" onclick="guardarMenuSemanalImagen()">Guardar menú como imagen</button>
@@ -1519,16 +1527,121 @@ function verSemanal(){
   </div>`;
   window.scrollTo(0,0);
 }
+
+/* Sugerencias con lógica: primero + segundo + fruta/postre ligero, sin repetir */
+function esPanSuelto(r){
+  return r.cat==="Bollería y panadería" || /baguette|barra de pan|pan de masa madre|pan casero|pan rústico|pan rustico|brioche|hogaza/i.test(r.t);
+}
+function proteinaDe(r){
+  const t=norm(r.t+" "+r.ing.join(" "));
+  for(const [k,ws] of [["pollo",["pollo","pavo"]],["ternera",["ternera","solomillo","rabo de toro","carrillera"]],
+    ["cerdo",["cerdo","panceta","secreto iberico","lomo","costilla"]],["pescado",["salmon","atun","bacalao","merluza","rape","lubina","dorada","sardina","anchoa"]],
+    ["marisco",["gamba","langostino","mejillon","pulpo","calamar","sepia","bogavante","carabinero"]],
+    ["huevo",["huevo","tortilla"]],["pasta",["pasta","espagueti","macarron","lasaña","lasana","noodle","fideo"]],
+    ["arroz",["arroz","paella","risotto"]]])
+    if(ws.some(w=>t.includes(norm(w)))) return k;
+  return "otra";
+}
+function elegirSugerencia(pool,usados,evitarProteina){
+  let lista=pool.filter(r=>!usados.has(r.id));
+  if(!lista.length) lista=pool;
+  if(!lista.length) return null;
+  const puntuada=lista.map(r=>{
+    let puntos=Math.random();
+    if(r.estrella==="amarilla"||esFav(r.id)) puntos+=0.35;
+    if(evitarProteina&&proteinaDe(r)===evitarProteina) puntos-=0.6;
+    return {r,puntos};
+  }).sort((a,b)=>b.puntos-a.puntos);
+  const elegida=puntuada[0].r; usados.add(elegida.id); return elegida;
+}
+function poolPrimero(){
+  return R.filter(r=>r.cat==="Entrantes y ensaladas"&&!esPanSuelto(r)
+    &&["Ensaladas","Sopas, cremas y purés","Entrantes para compartir"].includes(r.ap)
+    &&!/tosta|tostada|brioche|pan/i.test(r.t));
+}
+function poolFrutaPostreLigero(){
+  const fruta=/fruta|fresa|manzana|pera|melocoton|piña|pina|mango|platano|limon|naranja|frambuesa|arandano|yogur|sorbet|gelatina|compota|macedonia|chia/i;
+  let lista=R.filter(r=>!esPanSuelto(r)&&(
+    (r.cat==="Postres"&&(fruta.test(norm(r.t))||["Mousses y cremas","Flanes y pudines"].includes(r.ap)))
+    ||(r.cat==="Bebidas"&&!/chocolate/i.test(r.t))
+    ||(r.cat==="Desayunos y meriendas"&&/chia/i.test(norm(r.t)))));
+  const ligeras=lista.filter(r=>{const k=kcalRacion(r);return !k||k<=380;});
+  return ligeras.length>=10?ligeras:lista;
+}
 function sugerirSemana(){
-  const principales=R.filter(r=>["Platos salados","Guisos y carnes","Pasta, arroz y masas saladas","Entrantes y ensaladas"].includes(r.cat));
-  const ligeras=R.filter(r=>["Desayunos y meriendas","Bollería y panadería","Bebidas"].includes(r.cat));
-  for(const d of DIAS) for(const [comida] of COMIDAS_SEMANA){
-    const pool=(comida==="desayuno"||comida==="almuerzo"||comida==="merienda")?ligeras:principales;
-    const r=pool[Math.floor(Math.random()*pool.length)];
-    if(r) semanal.dias[d]=semanal.dias[d]||{}, semanal.dias[d][comida]=[r.id];
-    const chips=$("chips-"+d+"-"+comida); if(chips) chips.innerHTML=chipsSemanal(d,comida);
-  }
+  const campoObjetivo=$("semKcalObjetivo");
+  const objetivoIngresado=campoObjetivo?parseInt(campoObjetivo.value)||0:0;
+  semanal.kcalObjetivo=objetivoIngresado||null;
+  const objetivo=objetivoIngresado||2000;
+  const usados=new Set();
+  const primeros=poolPrimero();
+  const segundosComida=R.filter(r=>["Platos salados","Guisos y carnes","Pasta, arroz y masas saladas"].includes(r.cat)&&!esPanSuelto(r)&&!/sandwich|sándwich|bocadillo|panuozzo|hamburguesa/i.test(r.t));
+  let segundosCena=R.filter(r=>(r.cat==="Platos salados"||(r.cat==="Entrantes y ensaladas"&&["Entrantes para compartir","Croquetas y fritos"].includes(r.ap)))&&!esPanSuelto(r)&&!/tosta|tostada|sandwich|sándwich|bocadillo|panuozzo|hamburguesa/i.test(r.t));
+  const cenaLigera=segundosCena.filter(r=>{const k=kcalRacion(r);return !k||k<=600;});
+  if(cenaLigera.length>=14) segundosCena=cenaLigera;
+  const fruta=poolFrutaPostreLigero();
+  const desayunoSalado=R.filter(r=>((r.cat==="Desayunos y meriendas"&&/huevos|tortilla|tostada de|croque|aguacate|sardina|çılbır|cilbir/i.test(r.t))
+    ||(r.cat==="Entrantes y ensaladas"&&r.ap==="Tostas, tapas y bocados"&&/tosta|tostada|huevo|aguacate/i.test(r.t))
+    ||(r.cat==="Platos salados"&&/tortilla|huevos/i.test(r.t)))
+    &&!/baguette|cookie|galleta/i.test(r.t));
+  const desayunoDulce=R.filter(r=>r.cat==="Desayunos y meriendas"&&!esPanSuelto(r)
+    &&["Pancakes y tortitas","Bizcochos","Madeleines","Pancakes",null].includes(r.ap||null)
+    &&!/cookie|galleta|brownie|rosquilla|almendra garrap/i.test(r.t));
+  const bebidas=R.filter(r=>r.cat==="Bebidas"&&!esPanSuelto(r));
+  const ligeroTentempie=R.filter(r=>!esPanSuelto(r)&&r.cat!=="Salsas y básicos"&&(
+    /chia|tostada de sardinas/i.test(norm(r.t))
+    ||(r.cat==="Postres"&&/fruta|fresa|manzana|pera|limon|naranja|frambuesa|gelatina|espuma/i.test(norm(r.t)))));
+  const tentempieLigero=ligeroTentempie.filter(r=>{const k=kcalRacion(r);return !k||k<=320;});
+  const tentempie=tentempieLigero.length>=10?tentempieLigero:ligeroTentempie;
+  const alAzar=pool=>{
+    const libres=pool.filter(r=>!usados.has(r.id));
+    const lista=libres.length?libres:pool;
+    return lista.length?lista[Math.floor(Math.random()*lista.length)]:null;
+  };
+  let proteinaAnterior=null;
+  DIAS.forEach((d,indiceDia)=>{
+    let mejor=null;
+    for(let intento=0;intento<200;intento++){
+      const enIntento=new Set();
+      const coger=pool=>{
+        const libres=pool.filter(r=>!usados.has(r.id)&&!enIntento.has(r.id));
+        const lista=libres.length?libres:pool.filter(r=>!enIntento.has(r.id));
+        if(!lista.length) return null;
+        const r=lista[Math.floor(Math.random()*lista.length)]; enIntento.add(r.id); return r;
+      };
+      const dia={desayuno:[],almuerzo:[],comida:[],merienda:[],cena:[]};
+      const principalDesayuno=coger(indiceDia%2?desayunoDulce:desayunoSalado)||coger(desayunoDulce);
+      if(principalDesayuno) dia.desayuno.push(principalDesayuno);
+      if(Math.random()<0.6){ const bebida=coger(bebidas); if(bebida) dia.desayuno.push(bebida); }
+      for(const comida of ["almuerzo","merienda"])
+        if(Math.random()<0.7){ const r=coger(tentempie); if(r) dia[comida].push(r); }
+      for(const comida of ["comida","cena"]){
+        const primero=coger(primeros); if(primero) dia[comida].push(primero);
+        const segundo=coger(comida==="comida"?segundosComida:segundosCena); if(segundo) dia[comida].push(segundo);
+        const postre=coger(fruta); if(postre) dia[comida].push(postre);
+      }
+      const todas=Object.values(dia).flat();
+      const kcal=todas.reduce((suma,r)=>suma+kcalRacion(r),0);
+      let puntos=Math.abs(kcal-objetivo);
+      if(kcal>objetivo) puntos+=(kcal-objetivo)*1.5; // pasarse penaliza más que quedarse corto
+      const proteinas=dia.comida.concat(dia.cena).map(proteinaDe);
+      if(proteinaAnterior&&proteinas.includes(proteinaAnterior)) puntos+=120;
+      if(new Set(proteinas).size<proteinas.length) puntos+=60;
+      puntos-=todas.filter(r=>r.estrella==="amarilla"||esFav(r.id)).length*25;
+      if(!mejor||puntos<mejor.puntos) mejor={dia,kcal,puntos};
+      if(Math.abs(kcal-objetivo)<=40&&kcal<=objetivo) break;
+    }
+    semanal.dias[d]=semanal.dias[d]||{};
+    for(const [comida] of COMIDAS_SEMANA){
+      semanal.dias[d][comida]=mejor.dia[comida].map(r=>r.id);
+      mejor.dia[comida].forEach(r=>usados.add(r.id));
+      const chips=$("chips-"+d+"-"+comida); if(chips) chips.innerHTML=chipsSemanal(d,comida);
+    }
+    const segundoCena=mejor.dia.cena[1];
+    if(segundoCena) proteinaAnterior=proteinaDe(segundoCena);
+  });
   guardarSemanal();
+  calcularSemana();
 }
 function calcularSemana(){
   const personas=Math.max(1,parseInt($("semPersonas").value)||2);
