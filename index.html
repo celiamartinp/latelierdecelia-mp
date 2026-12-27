@@ -233,6 +233,16 @@ border-radius:14px;background:var(--papel);font:inherit;color:var(--texto)}
 
 .panel-filtros{max-width:900px;margin:.4rem auto;text-align:center}
 .panel-filtros summary{font-size:1rem;font-weight:600}
+
+.ing-seccion{list-style:none;font-weight:800;margin:.9rem 0 .2rem -1.2rem;color:var(--acento)}
+
+#panelTemporizador{position:fixed;left:50%;transform:translateX(-50%);bottom:1rem;z-index:60;
+background:var(--papel);border:1px solid var(--acento);border-radius:999px;padding:.55rem .9rem;
+display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;justify-content:center;max-width:96vw;
+box-shadow:0 8px 28px rgba(80,55,25,.25);font-size:.92rem}
+#panelTemporizador button{border:1px solid var(--linea);background:var(--fondo);border-radius:999px;
+padding:.3rem .7rem;cursor:pointer;font:inherit;color:var(--texto)}
+#panelTemporizador b{font-size:1.15rem}
 </style>
 </head>
 <body>
@@ -312,15 +322,26 @@ border-radius:14px;background:var(--papel);font:inherit;color:var(--texto)}
 <footer>© Celia Martín · Todos los derechos reservados<br>Colección personal de recetas de Celia. No copiar ni redistribuir sin permiso de Celia.</footer>
 <script src="datos.js"></script>
 <script>
+function minutosReceta(r){
+  if(r.min) return r.min;
+  const t=(r.tiempo||r.tiempoAprox||"").toLowerCase();
+  let total=0;
+  for(const m of t.matchAll(/(\d+(?:[.,]\d+)?)\s*(h|horas?|min|minutos?)\b/g)){
+    const v=parseFloat(m[1].replace(",",".")); total+=/^h/.test(m[2])?v*60:v;
+  }
+  return total||9999;
+}
 function tiemposReceta(r){
-  const texto=(r.proc||[]).join(" ").toLowerCase();
+  const pasos=(r.proc||[]).filter(p=>!/repos|ferment|nevera|frigor|enfri|congel|macer|remoj|hidrat/i.test(p));
+  const texto=pasos.join(" ").toLowerCase();
   let coccion=0;
   for(const m of texto.matchAll(/(\d+(?:[.,]\d+)?)\s*(horas?|h|minutos?|min)\b/g)){
     const v=parseFloat(m[1].replace(",",".")); coccion+=/h/.test(m[2])?v*60:v;
   }
-  const total=r.min||0;
+  const total=minutosReceta(r)===9999?0:minutosReceta(r);
   if(!coccion) return "";
-  const prep=total>coccion?Math.max(5,total-Math.round(coccion)):Math.max(10,(r.proc||[]).length*4);
+  const prepBruta=total>coccion?total-Math.round(coccion):0;
+  const prep=prepBruta>0&&prepBruta<=120?Math.max(5,prepBruta):Math.min(60,Math.max(10,(r.proc||[]).length*4));
   const fmt=n=>n>=60?Math.floor(n/60)+" h"+(n%60?" "+n%60+" min":""):n+" min";
   const donde=/horno/.test(texto)?"Horno":/airfryer|freidora/.test(texto)?"Airfryer":"Cocción";
   return "Preparación ≈ "+fmt(prep)+" · "+donde+" ≈ "+fmt(Math.round(coccion));
@@ -335,9 +356,9 @@ const LIBROS = [
  {titulo:"Hugo Desserts",autor:"Libro de Hugo Desserts",lista:()=>R.filter(r=>r.origen==="libros"&&(r.col||[]).includes("hugo"))},
  {titulo:"Club Fou de Pâtisserie",autor:"Categoría propia · fichas gourmet",club:true,lista:()=>R.filter(r=>(r.col||[]).includes("clubfou"))}
 ];
-const SINONIMOS = {chantilly:["nata","nata montada"],nata:["chantilly"],maicena:["almidón de maíz","fécula"],
+const SINONIMOS = {chantilly:["nata","nata montada"],nata:["chantilly","crema"],maicena:["almidón de maíz","fécula"],
 "azúcar glas":["azúcar glass","azúcar impalpable","azúcar lustre"],mantequilla:["manteca"],
-nata:["chantilly","crema"],fresa:["frutilla"],aguacate:["palta"],patata:["papa"],judías:["frijoles","alubias"],
+fresa:["frutilla"],aguacate:["palta"],patata:["papa"],judías:["frijoles","alubias"],
 "queso crema":["cream cheese"],levadura:["polvo de hornear","royal"],harina:[""],huevo:["huevos"],
 chocolate:["cacao"],limón:["lima"],calabacín:["zucchini"],berenjena:[""],setas:["champiñones","hongos"],
 gambas:["langostinos","camarones"],cerdo:["puerco"],ternera:["res","vacuno"],pollo:[""],pistacho:[""],
@@ -505,8 +526,8 @@ function inicio(){
   h += `<details><summary>♥ <b>Favoritas</b> <span class="n">${f.length} recetas</span></summary>
     ${f.length?`<div class="grid">${f.map(card).join("")}</div>`:`<p class="vacio">Toca el corazón de una receta para guardarla aquí.</p>`}</details>`;
   const hechas=listaRealizadas();
-  h += `<details><summary>🍳 <b>Ya cocinadas</b> <span class="n">${hechas.length} ya hechas</span></summary>
-    ${hechas.length?`<div class="grid">${hechas.map(card).join("")}</div>`:`<p class="vacio">Marca el ✓ de una receta cuando la hagas y aparecerá aquí.</p>`}</details>`;
+  h += `<details><summary>✅ <b>Ya cocinadas</b> <span class="n">${hechas.length} ya hechas</span></summary>
+    ${hechas.length?`<div class="grid">${hechas.map(card).join("")}</div>`:`<p class="vacio">Marca el ✅ de una receta cuando la hagas y aparecerá aquí.</p>`}</details>`;
   const pendientes=listaPorHacer();
   h += `<details><summary>📋 <b>Quiero hacerla</b> <span class="n">${pendientes.length} recetas</span></summary>
     ${pendientes.length?`<div class="grid">${pendientes.map(card).join("")}</div>`:`<p class="vacio">Marca el 📋 de una receta que quieras hacer y aparecerá aquí.</p>`}</details>`;
@@ -524,7 +545,7 @@ function ordenar(lista){
   else if(o==="categoria")l.sort((a,b)=>CATS.indexOf(a.cat)-CATS.indexOf(b.cat)||a.t.localeCompare(b.t,"es"));
   else if(o==="libro")l.sort((a,b)=>CATS.indexOf(a.cat)-CATS.indexOf(b.cat));
   else if(o==="dificultad")l.sort((a,b)=>dif[a.dif]-dif[b.dif]);
-  else if(o==="tiempo")l.sort((a,b)=>(a.min??9999)-(b.min??9999));
+  else if(o==="tiempo")l.sort((a,b)=>minutosReceta(a)-minutosReceta(b));
   else if(o==="estrella")l.sort((a,b)=>({amarilla:0,azul:1}[a.estrella]??2)-({amarilla:0,azul:1}[b.estrella]??2));
   else if(o==="valoracion")l.sort((a,b)=>(valoraciones[b.id]||0)-(valoraciones[a.id]||0)||a.t.localeCompare(b.t,"es"));
   else if(o==="autor")l.sort((a,b)=>(a.fuente||"").localeCompare(b.fuente||"","es"));
@@ -532,7 +553,7 @@ function ordenar(lista){
 }
 let notaMinima=0;
 function cambiarNotaMinima(v){notaMinima=+v;if(vistaActual)mostrar(vistaActual.ids,vistaActual.titulo,false,1);}
-let porPagina=+(leerLS("recetasCeliaPorPagina",24))||24;
+let porPagina=leerLS("recetasCeliaPorPagina",24); if(![12,24,48,96,0].includes(porPagina)) porPagina=24;
 function cambiarPorPagina(v){ porPagina=+v; guardarLS("recetasCeliaPorPagina",porPagina);
   if(vistaActual) mostrar(vistaActual.ids,vistaActual.titulo,false,1); }
 function irPagina(n){ if(vistaActual) mostrar(vistaActual.ids,vistaActual.titulo,false,n); }
@@ -568,7 +589,7 @@ function mostrar(ids,titulo,mantenerScroll,pagina){
 }
 function filtrarCat(c,ids){ mostrar((ids?R.filter(r=>ids.includes(r.id)&&r.cat===c):R.filter(r=>r.cat===c)).map(r=>r.id),c); }
 function coleccion(k,n){ mostrar(R.filter(r=>(r.col||[]).includes(k)).map(r=>r.id),n); }
-function volver(){ $("resultados").hidden=true;$("ficha").hidden=true;$("inicio").hidden=false; }
+function volver(){ notaMinima=0; $("resultados").hidden=true;$("ficha").hidden=true;$("inicio").hidden=false; }
 function buscar(){
   const q=norm($("q").value.trim());
   const hayFiltros=["fCategoria","fOrigen","fTiempo","fKcal","fNota"].some(id=>$(id).value);
@@ -583,17 +604,18 @@ function buscar(){
       if(f==="amarilla"&&r.estrella!=="amarilla")return false;
       if(f==="azul"&&r.estrella!=="azul")return false;
       if(f==="fit"&&!(r.fit||(kcalRacion(r)&&kcalRacion(r)<=400)))return false;
-      if(!["amarilla","azul","fit"].includes(f)&&!r[f])return false;
+      if(f==="rapida"&&minutosReceta(r)>30)return false;
+      if(!["amarilla","azul","fit","rapida"].includes(f)&&!r[f])return false;
     }
     if($("dificultad").value&&r.dif!==$("dificultad").value)return false;
     if($("fCategoria").value&&r.cat!==$("fCategoria").value)return false;
     if($("fOrigen").value&&r.origen!==$("fOrigen").value)return false;
-    if($("fTiempo").value&&(r.min||9999)>+$("fTiempo").value)return false;
+    if($("fTiempo").value&&minutosReceta(r)>+$("fTiempo").value)return false;
     if($("fKcal").value&&!(kcalRacion(r)&&kcalRacion(r)<=+$("fKcal").value))return false;
     if($("fNota").value&&(valoraciones[r.id]||0)<+$("fNota").value)return false;
     return true;
   });
-  mostrar(lista.map(r=>r.id), q?`Resultados para «${$("q").value.trim()}»`:"Resultados");
+  mostrar(lista.map(r=>r.id), q?`Resultados para «${$("q").value.trim().replace(/</g,"&lt;")}»`:"Resultados");
 }
 let actual=null, factor=1, modificablesActual=[];
 const FRACCIONES = {"¼":0.25,"½":0.5,"¾":0.75,"⅓":1/3,"⅔":2/3,"⅛":0.125,"⅜":0.375,"⅝":0.625,"⅞":0.875,"⅕":0.2,"⅖":0.4,"⅗":0.6,"⅘":0.8,"⅙":1/6,"⅚":5/6};
@@ -715,8 +737,23 @@ function modificablesDe(r){
   }
   return opciones;
 }
+function ingredientesOrdenados(r){
+  const proc=norm((r.proc||[]).join(" "));
+  const posDe=i=>{
+    const palabras=norm(i).replace(/[^a-zñ ]/g," ").split(/\s+/)
+      .filter(w=>w.length>3&&!["para","con","sin","una","unos","unas","gramos","cucharada","cucharadas","cucharadita","cucharaditas","taza","tazas","aprox","gusto","fresco","fresca","molido","molida","picado","picada","grande","pequeno","pequena"].includes(w));
+    let mejor=Infinity;
+    for(const w of palabras){const p=proc.indexOf(w.slice(0,Math.max(4,w.length-1)));if(p>=0&&p<mejor)mejor=p;}
+    return mejor;
+  };
+  return r.ing.map((i,x)=>({i,x,p:i.trim().endsWith(":")?null:posDe(i)}))
+    .map((o,x,arr)=>{if(o.p===null){const sig=arr.slice(x+1).find(y=>y.p!==null);o.p=sig?sig.p-0.5:Infinity;}return o;})
+    .sort((a,b)=>(a.p-b.p)||(a.x-b.x)).map(o=>o.i);
+}
 function pintarIngredientes(){
-  $("ing").innerHTML=actual.ing.map(i=>`<li onclick="this.classList.toggle('hecho')">${escalar(i,factor)}</li>`).join("");
+  $("ing").innerHTML=ingredientesOrdenados(actual).map(i=>i.trim().endsWith(":")
+    ?`<li class="ing-seccion">${i}</li>`
+    :`<li onclick="this.classList.toggle('hecho')">${escalar(i,factor)}</li>`).join("");
   $("factorTxt").textContent="× "+(Math.round(factor*100)/100).toString().replace(".",",");
   const kc=$("kcalConvertidor");
   if(kc&&actual){const rac=Math.max(1,Math.round(racionesEstimadas(actual)*factor));
@@ -772,7 +809,7 @@ function proponerRecetas(azar){
       const fuera=[noQuiero,...(SINONIMOS[noQuiero]||[]).map(norm).filter(Boolean)];
       lista=lista.filter(r=>!fuera.some(x=>norm(r.t+" "+r.cat+" "+r.ing.join(" ")).includes(x)));
     }
-    if(tiempo&&tiempo<9999) lista=lista.filter(r=>(r.min||999)<=tiempo);
+    if(tiempo&&tiempo<9999) lista=lista.filter(r=>minutosReceta(r)<=tiempo);
     if(ingrediente){
       const sinonimos=[ingrediente,...(SINONIMOS[ingrediente]||[]).map(norm).filter(Boolean)];
       lista=lista.filter(r=>sinonimos.some(x=>norm(r.t+" "+r.ing.join(" ")).includes(x)));
@@ -802,6 +839,7 @@ function queCocinoHoy(){
 let pantallaDespierta=null;
 async function alternarModoCocina(boton){
   const ficha=document.querySelector(".ficha");
+  if(!ficha) return;
   const activo=ficha.classList.toggle("modo-cocina");
   boton.textContent=activo?"Salir del modo cocina":"👩‍🍳 Modo cocina";
   const aviso=document.getElementById("avisoTemporizador");
@@ -814,29 +852,58 @@ async function alternarModoCocina(boton){
   }catch(e){}
 }
 function conTemporizadores(texto){
-  return texto.replace(/(\d+(?:[.,]\d+)?)\s*(minutos|min|horas|hora|h)\b/gi,(m,n,u)=>{
-    const minutos=/^h/i.test(u)?parseFloat(n.replace(",","."))*60:parseFloat(n.replace(",","."));
+  return texto.replace(/(\d+(?:[.,]\d+)?)\s*(?:horas?|h)\s+y\s+(\d+(?:[.,]\d+)?)\s*(?:minutos?|min)\b|(\d+(?:[.,]\d+)?)\s*(minutos|min|horas|hora|h)\b/gi,(m,h,mi,n,u)=>{
+    const minutos=h!==undefined?parseFloat(h.replace(",","."))*60+parseFloat(mi.replace(",","."))
+      :/^h/i.test(u)?parseFloat(n.replace(",","."))*60:parseFloat(n.replace(",","."));
     if(!minutos||minutos>600) return m;
     return `<button type="button" class="temporizador" title="Poner temporizador" onclick="event.stopPropagation();ponerTemporizador(this,${minutos})">⏱ ${m}</button>`;
   });
 }
+let temporizadorActivo=null;
+function pintarTemporizador(){
+  let panel=document.getElementById("panelTemporizador");
+  if(!temporizadorActivo){ if(panel) panel.remove(); return; }
+  if(!panel){ panel=document.createElement("div"); panel.id="panelTemporizador"; document.body.appendChild(panel); }
+  const t=temporizadorActivo, q=Math.max(0,t.quedan);
+  panel.innerHTML=`<b>⏱ ${Math.floor(q/60)}:${String(q%60).padStart(2,"0")}</b>
+    <button type="button" onclick="pausarTemporizador()">${t.pausado?"▶ Seguir":"⏸ Pausar"}</button>
+    <button type="button" onclick="ajustarTemporizador(-60)">−1 min</button>
+    <button type="button" onclick="ajustarTemporizador(60)">+1 min</button>
+    <button type="button" onclick="reiniciarTemporizador()">↺ Reiniciar</button>
+    <label><input id="cambiarMinutos" type="number" min="1" max="600" placeholder="min" style="width:4.2rem">
+    <button type="button" onclick="cambiarTemporizador()">Cambiar</button></label>
+    <button type="button" onclick="cancelarTemporizador()">✕ Desactivar</button>`;
+}
+function tickTemporizador(){
+  const t=temporizadorActivo; if(!t||t.pausado) return;
+  if(t.quedan<=0){ t.quedan=0; pintarTemporizador();
+    const panel=document.getElementById("panelTemporizador");
+    if(panel) panel.querySelector("b").textContent="⏰ ¡Tiempo!";
+    try{navigator.vibrate&&navigator.vibrate([300,150,300]);}catch(e){}
+    try{const ctx=new (window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator();
+      o.frequency.value=880;o.connect(ctx.destination);o.start();o.stop(ctx.currentTime+0.6);}catch(e){}
+    return; }
+  pintarTemporizador(); t.quedan--; t.timeout=setTimeout(tickTemporizador,1000);
+}
 function ponerTemporizador(boton,minutos){
-  if(boton.dataset.corriendo) return;
-  boton.dataset.corriendo="1"; boton.classList.add("corriendo");
+  if(temporizadorActivo&&temporizadorActivo.timeout) clearTimeout(temporizadorActivo.timeout);
+  temporizadorActivo={total:Math.round(minutos*60),quedan:Math.round(minutos*60),pausado:false,timeout:null};
   const aviso=document.getElementById("avisoTemporizador");
   if(aviso) aviso.textContent="🔊 Temporizador en marcha: ten el volumen encendido para oír el aviso.";
-  let quedan=Math.round(minutos*60); const original=boton.textContent;
-  const tick=()=>{
-    if(quedan<=0){ boton.textContent="⏰ ¡Tiempo!"; boton.classList.remove("corriendo");
-      try{navigator.vibrate&&navigator.vibrate([300,150,300]);}catch(e){}
-      try{const ctx=new (window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator();
-        o.frequency.value=880;o.connect(ctx.destination);o.start();o.stop(ctx.currentTime+0.6);}catch(e){}
-      return; }
-    boton.textContent="⏱ "+Math.floor(quedan/60)+":"+String(quedan%60).padStart(2,"0");
-    quedan--; setTimeout(tick,1000);
-  };
-  tick();
+  tickTemporizador();
 }
+function pausarTemporizador(){ const t=temporizadorActivo; if(!t)return;
+  t.pausado=!t.pausado; if(t.pausado&&t.timeout)clearTimeout(t.timeout);
+  pintarTemporizador(); if(!t.pausado) tickTemporizador(); }
+function ajustarTemporizador(seg){ const t=temporizadorActivo; if(!t)return;
+  t.quedan=Math.max(1,t.quedan+seg); t.total=Math.max(t.total,t.quedan); pintarTemporizador(); }
+function reiniciarTemporizador(){ const t=temporizadorActivo; if(!t)return;
+  if(t.timeout)clearTimeout(t.timeout); t.quedan=t.total; t.pausado=false; tickTemporizador(); }
+function cambiarTemporizador(){ const v=parseFloat(document.getElementById("cambiarMinutos").value);
+  if(!v||v<=0)return; ponerTemporizador(null,v); }
+function cancelarTemporizador(){ const t=temporizadorActivo;
+  if(t&&t.timeout)clearTimeout(t.timeout); temporizadorActivo=null; pintarTemporizador();
+  const aviso=document.getElementById("avisoTemporizador"); if(aviso)aviso.textContent=""; }
 function temporizadorPropio(boton){
   const minutos=parseFloat(document.getElementById("minutosPropios").value);
   if(!minutos||minutos<=0){ document.getElementById("minutosPropios").focus(); return; }
@@ -848,7 +915,7 @@ function guardarNota(id,valor){
   guardarLS("recetasCeliaNotas",notas);
 }
 function ver(id){
-  actual=R.find(r=>r.id===id); factor=1;
+  actual=R.find(r=>r.id===id); if(!actual) return; factor=1;
   registrarVista(id);
   modificablesActual=modificablesDe(actual); const modificables=modificablesActual;
   $("inicio").hidden=true;$("resultados").hidden=true;$("ficha").hidden=false;
@@ -884,7 +951,7 @@ function ver(id){
     </div>
     <div class="columnas">
       <div><h3>Ingredientes</h3><ul id="ing"></ul></div>
-      <div><h3>Procedimiento</h3><ol>${actual.proc.map(p=>`<li onclick="this.classList.toggle('hecho')">${conTemporizadores(p)}</li>`).join("")}</ol></div>
+      ${actual.proc.length?`<div><h3>Procedimiento</h3><ol>${actual.proc.map(p=>`<li onclick="this.classList.toggle('hecho')">${conTemporizadores(p)}</li>`).join("")}</ol></div>`:""}
     </div>
     ${actual.nota && (actual.nota.length>60 || /\b(si |truco|consejo|puedes|mejor|añade|chorro|espes)/i.test(actual.nota))?`<div class="notas-chef"><h3>💡 Notas y trucos</h3><p>${actual.nota}</p></div>`:""}
     <div class="fuente">Fuente: ${actual.fuente||""}
@@ -934,7 +1001,7 @@ async function crearImagenReceta(){
   medida.font=fuenteMeta;
   const metaLineas=envolverTexto(medida,meta,anchoTexto);
   medida.font=fuenteTexto;
-  const ingredientes=r.ing.map(i=>envolverTexto(medida,"•  "+escalar(i,factor),anchoTexto));
+  const ingredientes=ingredientesOrdenados(r).map(i=>envolverTexto(medida,"•  "+escalar(i,factor),anchoTexto));
   const pasos=r.proc.map((p,i)=>envolverTexto(medida,(i+1)+".  "+p,anchoTexto));
   const fuenteLineas=envolverTexto(medida,"Fuente: "+(r.fuente||"L’atelier de Celia")+(r.enlace?" · "+r.enlace:""),anchoTexto);
   const img=await cargarImagenReceta(r.img);
@@ -1308,8 +1375,15 @@ const DIAS=["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"
 const COMIDAS_SEMANA=[["desayuno","Desayuno"],["almuerzo","Almuerzo (opcional)"],["comida","Comida"],["merienda","Merienda (opcional)"],["cena","Cena"]];
 let semanal=leerLS("recetasCeliaSemanal",{personas:2,dias:{}});
 function opcionesSemanal(sel){
+  const r=R.find(x=>x.id===sel);
+  return `<option value="">—</option>`+(r?`<option value="${r.id}" selected>${r.t}</option>`:"");
+}
+function poblarSemanal(sel){
+  if(sel.dataset.poblado) return; sel.dataset.poblado="1";
+  const actual=sel.value;
   const lista=[...R].sort((a,b)=>a.t.localeCompare(b.t,"es"));
-  return `<option value="">—</option>`+lista.map(r=>`<option value="${r.id}"${r.id===sel?" selected":""}>${r.t}</option>`).join("");
+  sel.innerHTML=`<option value="">—</option>`+lista.map(r=>`<option value="${r.id}">${r.t}</option>`).join("");
+  sel.value=actual;
 }
 function verSemanal(){
   cerrarMenu();
@@ -1320,7 +1394,7 @@ function verSemanal(){
   <h2>Menú <b>semanal</b></h2>
   <div class="ficha" style="margin:0">
     <p>Para el día a día: desayuno, comida y cena de cada día, con almuerzo y merienda opcionales, con las calorías aproximadas por día y de la semana,
-    y la lista de la compra de toda la semana. El menús especiales queda aparte, para ocasiones.</p>
+    y la lista de la compra de toda la semana. Los menús especiales quedan aparte, para ocasiones.</p>
     <div class="convertidor">
       <div class="fila"><label>Para cuántas personas <input id="semPersonas" type="number" min="1" max="20" value="${personas}" style="width:5rem"></label>
       <button class="chip" type="button" onclick="sugerirSemana()">Sugerir semana</button>
@@ -1328,7 +1402,7 @@ function verSemanal(){
       <div style="overflow-x:auto;margin-top:1rem"><table class="tabla-semanal">
         <thead><tr><th>Día</th>${COMIDAS_SEMANA.map(([,n])=>`<th>${n}</th>`).join("")}<th>kcal aprox. por persona y día</th></tr></thead>
         <tbody>${DIAS.map(d=>{const dia=(semanal.dias||{})[d]||{};return `<tr><td><b>${d}</b></td>
-          ${COMIDAS_SEMANA.map(([k])=>`<td><select id="sem-${d}-${k}" style="width:100%;padding:.5rem">${opcionesSemanal(dia[k])}</select></td>`).join("")}
+          ${COMIDAS_SEMANA.map(([k])=>`<td><select id="sem-${d}-${k}" onfocus="poblarSemanal(this)" style="width:100%;padding:.5rem">${opcionesSemanal(dia[k])}</select></td>`).join("")}
           <td id="kcal-${d}">—</td></tr>`;}).join("")}</tbody>
       </table></div>
       <div id="resultadoSemana"></div>
@@ -1344,7 +1418,7 @@ function sugerirSemana(){
     const pool=(comida==="desayuno"||comida==="almuerzo"||comida==="merienda")
       ? R.filter(r=>["Desayunos y meriendas","Bollería y panadería","Bebidas"].includes(r.cat)) : principales;
     const r=pool[Math.floor(Math.random()*pool.length)];
-    const sel=$("sem-"+d+"-"+comida); if(sel&&r) sel.value=r.id;
+    const sel=$("sem-"+d+"-"+comida); if(sel&&r){ poblarSemanal(sel); sel.value=r.id; }
   }
 }
 function calcularSemana(){
