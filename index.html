@@ -84,6 +84,14 @@ border:1px solid var(--linea);background:rgba(255,253,248,.92);color:#8a7a63;fon
 .hecha-ficha{position:static;width:auto;height:auto;border-radius:999px;padding:.45rem 1rem;font-size:.95rem}
 .tabla-semanal{border-collapse:collapse;width:100%;min-width:760px;font-size:.92rem}
 .tabla-semanal th,.tabla-semanal td{border-bottom:1px solid var(--linea);padding:.5rem;text-align:left;vertical-align:top}
+.celda-semanal{position:relative;min-width:150px}
+.celda-semanal input{width:100%;padding:.45rem .6rem;border:1px solid var(--linea);border-radius:999px;background:var(--papel);color:var(--texto);font:inherit;font-size:.88rem}
+.chips-semanal{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:.35rem}
+.chip-receta{display:inline-flex;align-items:center;gap:.3rem;background:#f3ecdf;border:1px solid var(--linea);border-radius:999px;padding:.18rem .35rem .18rem .6rem;font-size:.82rem;line-height:1.25}
+.chip-receta button{border:0;background:none;cursor:pointer;color:var(--acento);font-size:.85rem;padding:0 .15rem;line-height:1}
+.sugerencias-semanal{position:absolute;z-index:30;left:0;right:0;top:100%;background:var(--papel);border:1px solid var(--linea);border-radius:12px;box-shadow:0 8px 24px rgba(80,55,25,.18);overflow:hidden}
+.sugerencias-semanal button{display:block;width:100%;text-align:left;border:0;background:none;padding:.5rem .7rem;cursor:pointer;font:inherit;font-size:.88rem;color:var(--texto)}
+.sugerencias-semanal button:hover{background:#f3ecdf}
 .valoracion{border-top:1px solid var(--linea);margin-top:1.6rem;padding-top:1rem}
 .valoracion .estrellas button{border:0;background:none;font-size:1.9rem;cursor:pointer;color:#d8c9ae;padding:.1rem;line-height:1}
 .valoracion .estrellas button.on{color:#e3a008}
@@ -1119,16 +1127,47 @@ function filasDe(m,k){
   return [{id:(m&&m[k])||"",rac:((m&&m.raciones)||{})[k]||(m&&m.comensales)||4}];
 }
 function filaPlato(k,n,cats,fila,comensales){
+  const r=R.find(x=>x.id===fila.id);
   return `<div class="fila fila-plato" data-plato="${k}" style="margin-top:.5rem"><label style="flex:1">${n}<br>
-    <select class="sel-plato" style="width:100%;padding:.6rem">${opcionesPlato(cats,fila.id)}</select></label>
+    <span class="celda-semanal" style="display:block">
+      <span class="chips-semanal">${r?`<span class="chip-receta">${r.t}</span>`:""}</span>
+      <input type="hidden" class="sel-plato" value="${fila.id||""}">
+      <input type="search" class="buscador-plato" placeholder="Buscar receta…" autocomplete="off"
+        oninput="sugerirPlatoBuscador(this,'${k}')"
+        onblur="setTimeout(()=>{const c=this.parentNode.querySelector('.sugerencias-semanal');if(c)c.remove();},180)">
+      <div class="sugerencias-semanal" hidden></div>
+    </span></label>
     <button class="chip" type="button" onclick="sugerirEnFila(this,'${k}')">Sugerir</button>
     <label>Raciones <input class="rac-plato" type="number" min="1" max="50" value="${fila.rac||comensales}" style="width:4.5rem"></label>
     <button class="chip" type="button" title="Quitar este plato" onclick="quitarFilaPlato(this)">✕</button></div>`;
 }
-function opcionesPlato(cats,sel){
-  const lista=R.filter(r=>cats.includes(r.cat)).sort((a,b)=>a.t.localeCompare(b.t,"es"));
-  return `<option value="">— Elige una receta —</option>`+lista.map(r=>
-    `<option value="${r.id}"${r.id===sel?" selected":""}>${r.t}${r.estrella==="amarilla"?" ★":""}</option>`).join("");
+function ponerRecetaEnFila(fila,id){
+  const r=R.find(x=>x.id===id); if(!fila||!r) return;
+  fila.querySelector(".sel-plato").value=id;
+  fila.querySelector(".chips-semanal").innerHTML=`<span class="chip-receta">${r.t}</span>`;
+  const input=fila.querySelector(".buscador-plato"); if(input) input.value="";
+  const caja=fila.querySelector(".sugerencias-semanal"); if(caja){caja.hidden=true;caja.innerHTML="";}
+}
+function sugerirPlatoBuscador(input,k){
+  const cats=PLATOS_MENU.find(x=>x[0]===k)[2];
+  const q=norm(input.value.trim());
+  const caja=input.parentNode.querySelector(".sugerencias-semanal");
+  if(q.length<2){ caja.hidden=true; caja.innerHTML=""; return; }
+  let terminos=[q];
+  for(const [kk,v] of Object.entries(SINONIMOS))
+    if(norm(kk)===q||q.includes(norm(kk))) terminos.push(...v.filter(Boolean).map(norm));
+  const lista=R.filter(r=>cats.includes(r.cat))
+    .map(r=>{
+      const titulo=norm(r.t), texto=norm(r.t+" "+(r.fuente||"")+" "+r.ing.join(" "));
+      return {r,puntos:terminos.some(t=>titulo.includes(t))?0:(terminos.some(t=>texto.includes(t))?1:2)};
+    })
+    .filter(x=>x.puntos<2)
+    .sort((a,b)=>a.puntos-b.puntos||a.r.t.localeCompare(b.r.t,"es"))
+    .slice(0,8);
+  if(!lista.length){ caja.hidden=true; caja.innerHTML=""; return; }
+  caja.innerHTML=lista.map(({r})=>
+    `<button type="button" onclick="ponerRecetaEnFila(this.closest('.fila-plato'),'${r.id}')">${r.t}${r.estrella==="amarilla"?" ★":""}</button>`).join("");
+  caja.hidden=false;
 }
 function verMenu(){
   cerrarMenu();
@@ -1185,7 +1224,7 @@ function anadirPlato(k){
 function quitarFilaPlato(b){
   const fila=b.closest(".fila-plato"), cont=fila.parentElement;
   if(cont.querySelectorAll(".fila-plato").length>1) fila.remove();
-  else fila.querySelector(".sel-plato").value="";
+  else{ fila.querySelector(".sel-plato").value=""; fila.querySelector(".chips-semanal").innerHTML=""; }
 }
 function sugerirEnFila(b,k){
   const cats=PLATOS_MENU.find(x=>x[0]===k)[2];
@@ -1193,7 +1232,7 @@ function sugerirEnFila(b,k){
   const favs=lista.filter(r=>r.estrella==="amarilla"||esFav(r.id));
   if(favs.length&&Math.random()<0.5) lista=favs;
   const elegida=lista[Math.floor(Math.random()*lista.length)];
-  if(elegida) b.closest(".fila-plato").querySelector(".sel-plato").value=elegida.id;
+  if(elegida) ponerRecetaEnFila(b.closest(".fila-plato"),elegida.id);
 }
 function guardarMenu(){
   const m=leerMenuActual();
@@ -1236,11 +1275,8 @@ function asignarAlMenu(k,id){
   let sels=[...document.querySelectorAll(`#platos-${k} .sel-plato`)];
   let sel=sels.find(x=>!x.value);
   if(!sel){ anadirPlato(k); sels=[...document.querySelectorAll(`#platos-${k} .sel-plato`)]; sel=sels[sels.length-1]; }
-  if(![...sel.options].some(o=>o.value===id)){
-    const r=R.find(x=>x.id===id); const o=document.createElement("option");
-    o.value=id; o.textContent=r?r.t:id; sel.appendChild(o);
-  }
-  sel.value=id; sel.scrollIntoView({behavior:"smooth",block:"center"});
+  ponerRecetaEnFila(sel.closest(".fila-plato"),id);
+  sel.closest(".fila-plato").scrollIntoView({behavior:"smooth",block:"center"});
 }
 function sugerirPlato(k){
   const cats=PLATOS_MENU.find(x=>x[0]===k)[2];
@@ -1248,7 +1284,7 @@ function sugerirPlato(k){
   const favs=lista.filter(r=>r.estrella==="amarilla"||esFav(r.id));
   if(favs.length&&Math.random()<0.5) lista=favs;
   const elegida=lista[Math.floor(Math.random()*lista.length)];
-  if(elegida){const sel=document.querySelector(`#platos-${k} .sel-plato`); if(sel) sel.value=elegida.id;}
+  if(elegida){const sel=document.querySelector(`#platos-${k} .sel-plato`); if(sel) ponerRecetaEnFila(sel.closest(".fila-plato"),elegida.id);}
 }
 function sugerirMenuCompleto(){ PLATOS_MENU.forEach(([k])=>{ if(k!=="bebida"||Math.random()<0.5) sugerirPlato(k); }); }
 function parseIngrediente(linea){
@@ -1359,6 +1395,8 @@ function crearListaCompra(){
     <ul>${items.map(i=>`<li onclick="this.classList.toggle('hecho')">${fmtC(i.cantidad)}${i.unidad?" "+i.unidad:""} de ${i.nombre}</li>`).join("")}
     ${sinCantidad.map(x=>`<li onclick="this.classList.toggle('hecho')">${x} <span class="meta">(sin cantidad en la receta)</span></li>`).join("")}</ul>
     <p><button class="accion" type="button" onclick="copiarListaCompra()">Copiar lista</button>
+    <button class="chip" type="button" onclick="guardarMenuEspecialImagen()">Guardar menú como imagen</button>
+    <button class="chip" type="button" onclick="guardarListaEspecialImagen()">Guardar lista de la compra como imagen</button>
     <span class="meta" id="avisoLista"></span></p>`;
   caja.dataset.texto="Menú para "+comensales+" — L’atelier de Celia\n"+
     elegidas.map(({plato,r,rac})=>plato+": "+r.t+" ("+rac+" raciones)").join("\n")+
@@ -1374,16 +1412,81 @@ async function copiarListaCompra(){
 const DIAS=["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
 const COMIDAS_SEMANA=[["desayuno","Desayuno"],["almuerzo","Almuerzo (opcional)"],["comida","Comida"],["merienda","Merienda (opcional)"],["cena","Cena"]];
 let semanal=leerLS("recetasCeliaSemanal",{personas:2,dias:{}});
-function opcionesSemanal(sel){
-  const r=R.find(x=>x.id===sel);
-  return `<option value="">—</option>`+(r?`<option value="${r.id}" selected>${r.t}</option>`:"");
+function migrarSemanal(){
+  if(!semanal||typeof semanal!=="object") semanal={personas:2,dias:{}};
+  if(!semanal.dias) semanal.dias={};
+  for(const d of Object.keys(semanal.dias)){
+    const dia=semanal.dias[d]||{};
+    for(const k of Object.keys(dia)){
+      const v=dia[k];
+      dia[k]=Array.isArray(v)?v.filter(Boolean):(v?[v]:[]);
+    }
+    semanal.dias[d]=dia;
+  }
 }
-function poblarSemanal(sel){
-  if(sel.dataset.poblado) return; sel.dataset.poblado="1";
-  const actual=sel.value;
-  const lista=[...R].sort((a,b)=>a.t.localeCompare(b.t,"es"));
-  sel.innerHTML=`<option value="">—</option>`+lista.map(r=>`<option value="${r.id}">${r.t}</option>`).join("");
-  sel.value=actual;
+migrarSemanal();
+function idsSemanal(d,comida){
+  if(!semanal.dias[d]) semanal.dias[d]={};
+  if(!Array.isArray(semanal.dias[d][comida])) semanal.dias[d][comida]=[];
+  return semanal.dias[d][comida];
+}
+function guardarSemanal(){ guardarLS("recetasCeliaSemanal",semanal); }
+function chipsSemanal(d,comida){
+  return idsSemanal(d,comida).map(id=>{
+    const r=R.find(x=>x.id===id); if(!r) return "";
+    return `<span class="chip-receta">${r.t}<button type="button" aria-label="Quitar ${r.t}" title="Quitar"
+      onclick="quitarSemanal('${d}','${comida}','${id}')">✕</button></span>`;
+  }).join("");
+}
+function celdaSemanal(d,comida){
+  return `<div class="celda-semanal">
+    <div class="chips-semanal" id="chips-${d}-${comida}">${chipsSemanal(d,comida)}</div>
+    <input type="search" placeholder="Buscar receta…" autocomplete="off"
+      aria-label="Buscar receta para ${d}, ${comida}"
+      oninput="sugerirSemanal(this,'${d}','${comida}')"
+      onblur="setTimeout(()=>{const c=this.parentNode.querySelector('.sugerencias-semanal');if(c)c.remove();},180)">
+    <div class="sugerencias-semanal" hidden></div>
+  </div>`;
+}
+function sugerirSemanal(input,d,comida){
+  const q=norm(input.value.trim());
+  const caja=input.parentNode.querySelector(".sugerencias-semanal");
+  if(q.length<2){ caja.hidden=true; caja.innerHTML=""; return; }
+  let terminos=[q];
+  for(const [k,v] of Object.entries(SINONIMOS))
+    if(norm(k)===q||q.includes(norm(k))) terminos.push(...v.filter(Boolean).map(norm));
+  const ya=idsSemanal(d,comida);
+  const lista=R.filter(r=>!ya.includes(r.id))
+    .map(r=>{
+      const titulo=norm(r.t), texto=norm(r.t+" "+(r.fuente||"")+" "+r.ing.join(" "));
+      const enTitulo=terminos.some(t=>titulo.includes(t));
+      return {r,puntos:enTitulo?0:(terminos.some(t=>texto.includes(t))?1:2)};
+    })
+    .filter(x=>x.puntos<2)
+    .sort((a,b)=>a.puntos-b.puntos||a.r.t.localeCompare(b.r.t,"es"))
+    .slice(0,8);
+  if(!lista.length){ caja.hidden=true; caja.innerHTML=""; return; }
+  caja.innerHTML=lista.map(({r})=>
+    `<button type="button" onclick="anadirSemanal('${d}','${comida}','${r.id}',this)">${r.t}</button>`).join("");
+  caja.hidden=false;
+}
+function anadirSemanal(d,comida,id,boton){
+  const ids=idsSemanal(d,comida);
+  if(!ids.includes(id)) ids.push(id);
+  guardarSemanal();
+  const chips=$("chips-"+d+"-"+comida); if(chips) chips.innerHTML=chipsSemanal(d,comida);
+  if(boton){
+    const celda=boton.closest(".celda-semanal");
+    const input=celda?celda.querySelector("input"):null;
+    const caja=celda?celda.querySelector(".sugerencias-semanal"):null;
+    if(input){ input.value=""; input.focus(); }
+    if(caja){ caja.hidden=true; caja.innerHTML=""; }
+  }
+}
+function quitarSemanal(d,comida,id){
+  semanal.dias[d][comida]=idsSemanal(d,comida).filter(x=>x!==id);
+  guardarSemanal();
+  const chips=$("chips-"+d+"-"+comida); if(chips) chips.innerHTML=chipsSemanal(d,comida);
 }
 function verSemanal(){
   cerrarMenu();
@@ -1394,49 +1497,55 @@ function verSemanal(){
   <h2>Menú <b>semanal</b></h2>
   <div class="ficha" style="margin:0">
     <p>Para el día a día: desayuno, comida y cena de cada día, con almuerzo y merienda opcionales, con las calorías aproximadas por día y de la semana,
-    y la lista de la compra de toda la semana. Los menús especiales quedan aparte, para ocasiones.</p>
+    y la lista de la compra de toda la semana. Los menús especiales quedan aparte, para ocasiones.
+    Busca en cada casilla y toca la receta para añadirla; puedes poner más de una por comida.</p>
     <div class="convertidor">
       <div class="fila"><label>Para cuántas personas <input id="semPersonas" type="number" min="1" max="20" value="${personas}" style="width:5rem"></label>
       <button class="chip" type="button" onclick="sugerirSemana()">Sugerir semana</button>
-      <button class="accion" type="button" onclick="calcularSemana()">Calcular calorías y lista de la compra</button></div>
+      <button class="accion" type="button" onclick="calcularSemana()">Calcular calorías y lista de la compra</button>
+      <button class="chip" type="button" onclick="guardarMenuSemanalImagen()">Guardar menú como imagen</button>
+      <button class="chip" type="button" onclick="guardarListaSemanalImagen()">Guardar lista de la compra como imagen</button>
+      <span class="meta" id="avisoImagenSemana"></span></div>
       <div style="overflow-x:auto;margin-top:1rem"><table class="tabla-semanal">
         <thead><tr><th>Día</th>${COMIDAS_SEMANA.map(([,n])=>`<th>${n}</th>`).join("")}<th>kcal aprox. por persona y día</th></tr></thead>
-        <tbody>${DIAS.map(d=>{const dia=(semanal.dias||{})[d]||{};return `<tr><td><b>${d}</b></td>
-          ${COMIDAS_SEMANA.map(([k])=>`<td><select id="sem-${d}-${k}" onfocus="poblarSemanal(this)" style="width:100%;padding:.5rem">${opcionesSemanal(dia[k])}</select></td>`).join("")}
-          <td id="kcal-${d}">—</td></tr>`;}).join("")}</tbody>
+        <tbody>${DIAS.map(d=>`<tr><td><b>${d}</b></td>
+          ${COMIDAS_SEMANA.map(([k])=>`<td>${celdaSemanal(d,k)}</td>`).join("")}
+          <td id="kcal-${d}">—</td></tr>`).join("")}</tbody>
       </table></div>
       <div id="resultadoSemana"></div>
     </div>
     <p class="meta">Calorías aproximadas por persona y comida, estimadas desde los ingredientes según las raciones estimadas de cada receta.
-    Se guarda en tu navegador al calcular.</p>
+    Se guarda en tu navegador.</p>
   </div>`;
   window.scrollTo(0,0);
 }
 function sugerirSemana(){
   const principales=R.filter(r=>["Platos salados","Guisos y carnes","Pasta, arroz y masas saladas","Entrantes y ensaladas"].includes(r.cat));
+  const ligeras=R.filter(r=>["Desayunos y meriendas","Bollería y panadería","Bebidas"].includes(r.cat));
   for(const d of DIAS) for(const [comida] of COMIDAS_SEMANA){
-    const pool=(comida==="desayuno"||comida==="almuerzo"||comida==="merienda")
-      ? R.filter(r=>["Desayunos y meriendas","Bollería y panadería","Bebidas"].includes(r.cat)) : principales;
+    const pool=(comida==="desayuno"||comida==="almuerzo"||comida==="merienda")?ligeras:principales;
     const r=pool[Math.floor(Math.random()*pool.length)];
-    const sel=$("sem-"+d+"-"+comida); if(sel&&r){ poblarSemanal(sel); sel.value=r.id; }
+    if(r) semanal.dias[d]=semanal.dias[d]||{}, semanal.dias[d][comida]=[r.id];
+    const chips=$("chips-"+d+"-"+comida); if(chips) chips.innerHTML=chipsSemanal(d,comida);
   }
+  guardarSemanal();
 }
 function calcularSemana(){
   const personas=Math.max(1,parseInt($("semPersonas").value)||2);
-  semanal={personas,dias:{}};
+  semanal.personas=personas;
   const elegidas=[]; let kcalSemana=0;
   for(const d of DIAS){
-    semanal.dias[d]={};
     let kcalDia=0;
     for(const [comida] of COMIDAS_SEMANA){
-      const id=$("sem-"+d+"-"+comida).value; semanal.dias[d][comida]=id;
-      const r=R.find(x=>x.id===id);
-      if(r){ kcalDia+=kcalRacion(r); elegidas.push({plato:d+" · "+comida,r,rac:personas}); }
+      for(const id of idsSemanal(d,comida)){
+        const r=R.find(x=>x.id===id);
+        if(r){ kcalDia+=kcalRacion(r); elegidas.push({plato:d+" · "+comida,r,rac:personas}); }
+      }
     }
     kcalSemana+=kcalDia;
     const celda=$("kcal-"+d); if(celda) celda.textContent=kcalDia?("≈ "+kcalDia+" kcal"):"—";
   }
-  guardarLS("recetasCeliaSemanal",semanal);
+  guardarSemanal();
   const caja=$("resultadoSemana");
   if(!elegidas.length){caja.innerHTML=`<p class="vacio">Elige alguna comida o pulsa «Sugerir semana».</p>`;return;}
   caja.innerHTML=`<p><b>Calorías de la semana aprox.: ≈ ${kcalSemana} kcal por persona en toda la semana</b> · media de ≈ ${Math.round(kcalSemana/7)} kcal por persona al día · <b>≈ ${kcalSemana*personas} kcal en total</b> para ${personas} personas en toda la semana.</p>`
@@ -1445,6 +1554,164 @@ function calcularSemana(){
     elegidas.map(({plato,r})=>plato+": "+r.t).join("\n")+
     "\nCalorías aprox.: "+kcalSemana+" kcal por persona en la semana";
 }
+/* Imagen de texto (menús y listas) con la misma marca que compartir receta */
+function lineasListaCompra(elegidas,personas){
+  const total=new Map(), sinCantidad=[];
+  for(const {r,rac} of elegidas){
+    const factor=(rac||personas)/racionesEstimadas(r);
+    for(const linea of r.ing){
+      const ing=parseIngrediente(linea);
+      if(!ing){ if(!sinCantidad.includes(linea)) sinCantidad.push(linea); continue; }
+      let cant=ing.cantidad*factor, unidad=ing.unidad;
+      if(unidad==="kg"){cant*=1000;unidad="g";} if(unidad==="l"){cant*=1000;unidad="ml";}
+      const clave=norm(ing.nombre)+"|"+unidad;
+      const prev=total.get(clave)||{nombre:ing.nombre,unidad,cantidad:0};
+      prev.cantidad+=cant; total.set(clave,prev);
+    }
+  }
+  const fmtC=c=>c>=100?String(Math.round(c)):String(Math.round(c*10)/10).replace(".",",");
+  const items=[...total.values()].sort((a,b)=>a.nombre.localeCompare(b.nombre,"es"));
+  return items.map(i=>"☐  "+fmtC(i.cantidad)+(i.unidad?" "+i.unidad:"")+" de "+i.nombre)
+    .concat(sinCantidad.map(x=>"☐  "+x));
+}
+function crearImagenTexto(titulo,subtitulo,secciones){
+  const ancho=1080, margen=72, anchoTexto=ancho-margen*2;
+  const medida=document.createElement("canvas").getContext("2d");
+  const fTitulo='700 54px "Avenir Next","Segoe UI",system-ui,sans-serif';
+  const fMeta='400 30px "Avenir Next","Segoe UI",system-ui,sans-serif';
+  const fCab='700 34px "Avenir Next","Segoe UI",system-ui,sans-serif';
+  const fTexto='400 31px "Avenir Next","Segoe UI",system-ui,sans-serif';
+  medida.font=fTitulo; const tituloL=envolverTexto(medida,titulo,anchoTexto);
+  medida.font=fMeta; const subL=subtitulo?envolverTexto(medida,subtitulo,anchoTexto):[];
+  medida.font=fTexto;
+  const secs=secciones.map(sec=>({titulo:sec.titulo,
+    lineas:sec.lineas.flatMap(l=>envolverTexto(medida,l,anchoTexto))}));
+  let alto=margen+46+tituloL.length*64+18+subL.length*40+28;
+  for(const sec of secs) alto+=54+sec.lineas.length*43+30;
+  alto+=20+3*40+margen;
+  const canvas=document.createElement("canvas");
+  canvas.width=ancho; canvas.height=Math.ceil(alto);
+  const ctx=canvas.getContext("2d");
+  ctx.fillStyle="#fffdf9"; ctx.fillRect(0,0,ancho,canvas.height);
+  ctx.fillStyle="#a06a7e"; ctx.fillRect(0,0,ancho,14);
+  let y=margen; ctx.textBaseline="top";
+  ctx.fillStyle="#a06a7e"; ctx.font='700 26px "Avenir Next","Segoe UI",system-ui,sans-serif';
+  ctx.fillText("L’ATELIER DE CELIA · RECETAS",margen,y); y+=46;
+  ctx.fillStyle="#463b31"; ctx.font=fTitulo;
+  for(const l of tituloL){ctx.fillText(l,margen,y);y+=64;}
+  y+=18; ctx.fillStyle="#93836f"; ctx.font=fMeta;
+  for(const l of subL){ctx.fillText(l,margen,y);y+=40;}
+  y+=28;
+  for(const sec of secs){
+    ctx.fillStyle="#a06a7e"; ctx.font=fCab; ctx.fillText(sec.titulo,margen,y); y+=54;
+    ctx.fillStyle="#463b31"; ctx.font=fTexto;
+    for(const l of sec.lineas){ctx.fillText(l,margen,y);y+=43;}
+    y+=30;
+  }
+  y+=20; ctx.fillStyle="#a06a7e"; ctx.font='700 28px "Avenir Next","Segoe UI",system-ui,sans-serif';
+  ctx.fillText("© Celia Martín Pérez · Todos los derechos reservados",margen,y); y+=40;
+  ctx.fillStyle="#93836f"; ctx.font=fMeta;
+  ctx.fillText("https://celiamartinp.github.io/latelierdecelia-mp/",margen,y); y+=40;
+  ctx.fillText("No copiar ni redistribuir sin permiso de Celia.",margen,y);
+  ctx.save();
+  ctx.translate(ancho/2,canvas.height/2); ctx.rotate(-Math.PI/7);
+  ctx.globalAlpha=0.13; ctx.fillStyle="#a06a7e";
+  ctx.font='700 46px "Avenir Next","Segoe UI",system-ui,sans-serif';
+  ctx.textAlign="center";
+  for(let wy=-canvas.height;wy<canvas.height;wy+=260)
+    for(let wx=-ancho;wx<=ancho;wx+=760)
+      ctx.fillText("© Celia Martín Pérez · L’atelier de Celia",wx,wy);
+  ctx.restore();
+  return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("No se pudo crear la imagen")),"image/png"));
+}
+async function guardarImagenTexto(blob,nombre,titulo,aviso){
+  const archivo=new File([blob],nombre,{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[archivo]})){
+    await navigator.share({files:[archivo],title:titulo,
+      text:titulo+" — L’atelier de Celia\nhttps://celiamartinp.github.io/latelierdecelia-mp/"});
+    if(aviso) aviso.textContent=" Imagen compartida.";
+  }else{
+    descargarImagenReceta(blob,nombre);
+    if(aviso) aviso.textContent=" Imagen descargada.";
+  }
+}
+function elegidasSemanal(){
+  const personas=Math.max(1,parseInt(($("semPersonas")||{}).value)||semanal.personas||2);
+  const elegidas=[];
+  for(const d of DIAS) for(const [comida,nombre] of COMIDAS_SEMANA)
+    for(const id of idsSemanal(d,comida)){
+      const r=R.find(x=>x.id===id);
+      if(r) elegidas.push({plato:d+" · "+nombre.replace(" (opcional)",""),r,rac:personas});
+    }
+  return {personas,elegidas};
+}
+async function guardarMenuSemanalImagen(){
+  const {personas,elegidas}=elegidasSemanal();
+  const aviso=$("avisoImagenSemana");
+  if(!elegidas.length){ if(aviso)aviso.textContent=" Elige alguna comida primero."; return; }
+  try{
+    const secciones=DIAS.map(d=>({titulo:d,lineas:COMIDAS_SEMANA.flatMap(([comida,nombre])=>
+      idsSemanal(d,comida).map(id=>{const r=R.find(x=>x.id===id);
+        return r?nombre.replace(" (opcional)","")+": "+r.t:"";}).filter(Boolean))}))
+      .filter(sec=>sec.lineas.length);
+    const kcal=elegidas.reduce((a,{r})=>a+kcalRacion(r),0);
+    const blob=await crearImagenTexto("Menú semanal",
+      "Para "+personas+" personas · ≈ "+kcal+" kcal por persona en la semana",secciones);
+    await guardarImagenTexto(blob,"menu-semanal.png","Menú semanal",aviso);
+  }catch(e){ if(e&&e.name!=="AbortError"&&aviso) aviso.textContent=" No se pudo crear la imagen."; }
+}
+async function guardarListaSemanalImagen(){
+  calcularSemana();
+  const {personas,elegidas}=elegidasSemanal();
+  const aviso=$("avisoImagenSemana");
+  if(!elegidas.length){ if(aviso)aviso.textContent=" Elige alguna comida primero."; return; }
+  try{
+    const blob=await crearImagenTexto("Lista de la compra",
+      "Menú semanal · para "+personas+" personas",
+      [{titulo:"Lista de la compra de la semana",lineas:lineasListaCompra(elegidas,personas)}]);
+    await guardarImagenTexto(blob,"lista-compra-semanal.png","Lista de la compra",aviso);
+  }catch(e){ if(e&&e.name!=="AbortError"&&aviso) aviso.textContent=" No se pudo crear la imagen."; }
+}
+function elegidasMenuEspecial(){
+  const comensales=Math.max(1,parseInt(($("menuComensales")||{}).value)||4);
+  menuElegido=leerMenuActual();
+  const elegidas=[];
+  for(const [k,n] of PLATOS_MENU)
+    for(const f of filasDe(menuElegido,k)){
+      const r=R.find(x=>x.id===f.id);
+      if(r) elegidas.push({plato:n.replace(" (opcional)",""),r,rac:f.rac||comensales});
+    }
+  return {comensales,elegidas};
+}
+async function guardarMenuEspecialImagen(){
+  const {comensales,elegidas}=elegidasMenuEspecial();
+  const aviso=$("avisoLista");
+  if(!elegidas.length){ if(aviso)aviso.textContent=" Elige al menos una receta primero."; return; }
+  try{
+    const nombre=($("nombreMenu")||{}).value||"";
+    const kcal=elegidas.reduce((a,{r})=>a+kcalRacion(r),0);
+    const secciones=PLATOS_MENU.map(([k,n])=>({titulo:n.replace(" (opcional)",""),
+      lineas:elegidas.filter(e=>e.plato===n.replace(" (opcional)",""))
+        .map(({r,rac})=>r.t+" ("+rac+" raciones)")})).filter(sec=>sec.lineas.length);
+    const blob=await crearImagenTexto(nombre.trim()||"Menú especial",
+      "Para "+comensales+" personas · ≈ "+kcal+" kcal por persona",secciones);
+    await guardarImagenTexto(blob,"menu-especial.png",nombre.trim()||"Menú especial",aviso);
+  }catch(e){ if(e&&e.name!=="AbortError"&&aviso) aviso.textContent=" No se pudo crear la imagen."; }
+}
+async function guardarListaEspecialImagen(){
+  crearListaCompra();
+  const {comensales,elegidas}=elegidasMenuEspecial();
+  const aviso=$("avisoLista");
+  if(!elegidas.length){ if(aviso)aviso.textContent=" Elige al menos una receta primero."; return; }
+  try{
+    const nombre=($("nombreMenu")||{}).value||"";
+    const blob=await crearImagenTexto("Lista de la compra",
+      (nombre.trim()?nombre.trim()+" · ":"")+"para "+comensales+" personas",
+      [{titulo:"Lista de la compra",lineas:lineasListaCompra(elegidas,comensales)}]);
+    await guardarImagenTexto(blob,"lista-compra-menu-especial.png","Lista de la compra",aviso);
+  }catch(e){ if(e&&e.name!=="AbortError"&&aviso) aviso.textContent=" No se pudo crear la imagen."; }
+}
+
 function verContacto(){
   cerrarMenu();
   $("inicio").hidden=true;$("ficha").hidden=true;$("resultados").hidden=false;
