@@ -241,7 +241,7 @@ border-radius:14px;background:var(--papel);font:inherit;color:var(--texto)}
   <p class="leyenda"><span class="estrella-amarilla">★</span> mi favorita · <span class="estrella-azul">★</span> hay varias versiones</p>
   <div class="buscador"><input id="q" type="search" placeholder="Busca por nombre, ingrediente o autor… (prueba «chantilly»)">
   <button type="button" class="microfono" title="Buscar por voz" aria-label="Buscar por voz" onclick="buscarPorVoz('q')">🎤</button></div>
-  <p style="text-align:center;margin:.8rem 0 0"><button type="button" class="chip" onclick="queCocinoHoy()">🎲 ¿Qué cocino hoy?</button></p>
+  <p style="text-align:center;margin:.8rem 0 0"><button type="button" class="chip" onclick="verQueCocino()">🎲 ¿Qué cocino hoy?</button></p>
   <div class="filtros" id="filtros"></div>
   <div class="filtros">
     <select id="orden">
@@ -646,6 +646,67 @@ function pintarIngredientes(){
   $("factorTxt").textContent="× "+(Math.round(factor*100)/100).toString().replace(".",",");
 }
 
+
+function verQueCocino(){
+  cerrarMenu();
+  $("inicio").hidden=true;$("ficha").hidden=true;$("resultados").hidden=false;
+  $("resultados").innerHTML=`<a class="volver" onclick="volver()">← Volver</a>
+  <div class="ficha"><h2>🎲 ¿Qué cocino <b>hoy</b>?</h2>
+  <p class="meta">Dime lo que tengas: tiempo, algún ingrediente que quieras gastar y qué te apetece. Te propongo recetas que encajen.</p>
+  <div class="convertidor">
+    <div class="fila"><label>Tiempo que tengo
+      <select id="qcTiempo" style="padding:.55rem">
+        <option value="">El que sea</option><option value="15">15 minutos</option>
+        <option value="30">30 minutos</option><option value="45">45 minutos</option>
+        <option value="60">1 hora</option><option value="120">2 horas</option>
+        <option value="9999">Sin prisa</option></select></label></div>
+    <div class="fila"><label>Ingrediente que tengo
+      <input id="qcIngrediente" type="search" placeholder="pollo, limón, chocolate…"
+        style="padding:.55rem .8rem;min-width:14rem"></label>
+      <button type="button" class="microfono" title="Decirlo por voz" aria-label="Decirlo por voz"
+        onclick="buscarPorVoz('qcIngrediente')">🎤</button></div>
+    <div class="fila"><label>Me apetece
+      <select id="qcAntojo" style="padding:.55rem">
+        <option value="">Lo que salga</option><option value="dulce">Algo dulce</option>
+        <option value="salado">Algo salado</option><option value="ligero">Ligero / fit</option>
+        <option value="contundente">Contundente</option><option value="horno">De horno</option>
+        <option value="sinhorno">Sin horno</option><option value="desayuno">Desayuno o merienda</option>
+        <option value="favorita">Una de mis favoritas</option><option value="porhacer">Una de por hacer</option>
+      </select></label></div>
+    <div class="fila"><button class="accion" onclick="proponerRecetas()">Proponme algo</button>
+      <button class="chip" onclick="proponerRecetas(true)">🎲 Al azar del todo</button></div>
+  </div>
+  <div id="qcResultados"></div></div>`;
+  window.scrollTo(0,0);
+}
+function proponerRecetas(azar){
+  let lista=R;
+  if(!azar){
+    const tiempo=parseInt($("qcTiempo").value)||0;
+    const ingrediente=norm($("qcIngrediente").value.trim());
+    const antojo=$("qcAntojo").value;
+    if(tiempo&&tiempo<9999) lista=lista.filter(r=>(r.min||999)<=tiempo);
+    if(ingrediente){
+      const sinonimos=[ingrediente,...(SINONIMOS[ingrediente]||[]).map(norm).filter(Boolean)];
+      lista=lista.filter(r=>sinonimos.some(x=>norm(r.t+" "+r.ing.join(" ")).includes(x)));
+    }
+    if(antojo==="dulce") lista=lista.filter(r=>["Postres","Tartas de queso","Bollería y panadería"].includes(r.cat));
+    if(antojo==="salado") lista=lista.filter(r=>["Entrantes y ensaladas","Platos salados","Guisos y carnes","Pasta, arroz y masas saladas"].includes(r.cat));
+    if(antojo==="ligero") lista=lista.filter(r=>r.fit||r.saludable);
+    if(antojo==="contundente") lista=lista.filter(r=>kcalRacion(r)>=600);
+    if(antojo==="horno") lista=lista.filter(r=>!r.sinhorno&&r.proc.join(" ").toLowerCase().includes("horno"));
+    if(antojo==="sinhorno") lista=lista.filter(r=>r.sinhorno);
+    if(antojo==="desayuno") lista=lista.filter(r=>["Desayunos y meriendas","Bollería y panadería","Bebidas"].includes(r.cat));
+    if(antojo==="favorita") lista=lista.filter(r=>esFav(r.id)||r.estrella==="amarilla");
+    if(antojo==="porhacer") lista=lista.filter(r=>esPorHacer(r.id));
+  }
+  const caja=$("qcResultados");
+  if(!lista.length){ caja.innerHTML=`<p class="vacio">Con eso no sale ninguna receta. Prueba con más tiempo o sin ingrediente.</p>`; return; }
+  const elegidas=[...lista].sort(()=>Math.random()-0.5).slice(0,6);
+  caja.innerHTML=`<h3>Te propongo estas ${elegidas.length} de ${lista.length} que encajan</h3>
+    <div class="grid">${elegidas.map(card).join("")}</div>
+    <p><button class="chip" onclick="proponerRecetas(${azar?"true":""})">🎲 Otras propuestas</button></p>`;
+}
 function queCocinoHoy(){
   const pool=[...listaPorHacer(),...listaFavoritas(),...R.filter(r=>r.estrella==="amarilla")];
   const r=(pool.length&&Math.random()<0.6)?pool[Math.floor(Math.random()*pool.length)]:R[Math.floor(Math.random()*R.length)];
