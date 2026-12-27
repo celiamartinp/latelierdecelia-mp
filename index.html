@@ -622,15 +622,21 @@ main{padding-left:1rem;padding-right:1rem}
 @media(max-width:720px){
 header{padding-bottom:.35rem}
 #controlesFiltros{max-width:100%}
-#queCocinoHoy{margin-top:.5rem}
-#filtrosBusqueda{margin-top:.5rem;padding:.5rem;border-radius:16px}
-#filtrosBusqueda .filtros{gap:.32rem;justify-content:center}
-#filtrosBusqueda .chip{min-height:37px;padding:.4rem .62rem;font-size:.86rem;white-space:normal}
-#filtrosBusqueda .fila-selects{margin-top:.38rem;flex-wrap:wrap}
-#filtrosBusqueda select{flex:1 1 30%;min-width:0;height:39px;padding:.42rem .45rem;font-size:16px}
-#filtrosBusqueda #orden{flex:1 1 62%}
-#filtrosBusqueda #dificultad{flex:1 1 30%}
-#filtrosBusqueda .chip-limpiar{flex:1 1 30%;min-height:39px}
+#queCocinoHoy{margin-top:.45rem}
+/* Filtros móvil unificados: plegados tras el icono; al abrir, bloque bajo */
+#filtrosBusqueda{margin-top:.45rem;padding:.45rem;border-radius:14px}
+#filtrosBusqueda .fila-chips{flex-wrap:nowrap;justify-content:flex-start;gap:.35rem;
+overflow-x:auto;overflow-y:hidden;padding-bottom:2px;scrollbar-width:none;
+-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+#filtrosBusqueda .fila-chips::-webkit-scrollbar{display:none}
+#filtrosBusqueda .fila-chips .chip{flex:0 0 auto;min-height:36px;padding:.35rem .68rem;
+font-size:.86rem;white-space:nowrap}
+#filtrosBusqueda .fila-selects{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;
+margin-top:.4rem}
+#filtrosBusqueda select{width:100%;min-width:0;height:38px;
+padding:.4rem 1.35rem .4rem .6rem;font-size:16px;text-overflow:ellipsis}
+#filtrosBusqueda .chip-limpiar{width:100%;min-height:38px;padding:.35rem .6rem;
+font-size:.9rem;white-space:nowrap}
 #resultados .volver{margin:.25rem 0 0}
 #resultados h2{margin:.1rem 0 0}
 #resultados .paginacion{margin:.35rem 0}
@@ -639,9 +645,7 @@ header{padding-bottom:.35rem}
 .tabla-semanal{font-size:.92rem}
 }
 @media(max-width:420px){
-#filtrosBusqueda .chip{font-size:.84rem;padding:.38rem .55rem}
-#filtrosBusqueda select{flex-basis:30%}
-#filtrosBusqueda #orden{flex-basis:62%}
+#filtrosBusqueda .fila-chips .chip{font-size:.84rem;padding:.35rem .6rem}
 }
 @media(min-width:721px){
 #ficha .volver,#resultados[data-vista="contacto"] .volver,#resultados[data-vista="quecocino"] .volver,
@@ -1038,6 +1042,19 @@ $("q").addEventListener("keydown",e=>{
 });
 actualizarFiltros();
 $("fCategoria").innerHTML='<option value="">Categoría: todas</option>'+CATS.map(c=>`<option>${c}</option>`).join("");
+/* En móvil, etiquetas cortas para que quepan en dos columnas sin cortarse */
+const ETIQUETAS_FILTROS={dificultad:["Dificultad: todas","Dificultad"],
+fCategoria:["Categoría: todas","Categoría"],fOrigen:["Origen: todos","Origen"],
+fTiempo:["Tiempo: cualquiera","Tiempo"],fKcal:["Calorías: cualquiera","Calorías"],
+fNota:["Mi valoración: todas","Mi valoración"]};
+function etiquetasFiltrosSegunPantalla(){
+  const movil=window.matchMedia("(max-width:720px)").matches;
+  for(const [id,[larga,corta]] of Object.entries(ETIQUETAS_FILTROS)){
+    const s=$(id); if(s&&s.options[0]) s.options[0].textContent=movil?corta:larga;
+  }
+}
+etiquetasFiltrosSegunPantalla();
+window.addEventListener("resize",etiquetasFiltrosSegunPantalla);
 ["fCategoria","fOrigen","fTiempo","fKcal"].forEach(id=>$(id).onchange=()=>buscar(true));
 $("fNota").onchange=e=>cambiarFiltroNota(e.target.value);
 function cambiarFiltroNota(v){
