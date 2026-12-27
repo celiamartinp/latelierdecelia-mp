@@ -1318,10 +1318,11 @@ async function enviarContacto(){
     aviso.textContent="Rellena tu nombre, un correo válido y la descripción de lo que quieres.";return;}
   boton.disabled=true;boton.textContent="Enviando…";aviso.textContent="";
   try{
-    const r=await fetch("https://formsubmit.co/ajax/ENDPOINT_CONTACTO",{method:"POST",
+    const r=await fetch("https://api.web3forms.com/submit",{method:"POST",
       headers:{"Content-Type":"application/json","Accept":"application/json"},
-      body:JSON.stringify({name:nombre,email:correo,message:mensaje,
-        _subject:"Contacto L'atelier de Celia — "+nombre,_template:"table"})});
+      body:JSON.stringify({access_key:"e84c6f1d-2fef-48c0-ae2f-2eb1cf0445e3",
+        name:nombre,email:correo,message:mensaje,
+        subject:"Contacto L'atelier de Celia — "+nombre,from_name:"L'atelier de Celia"})});
     if(!r.ok) throw new Error("envio");
     aviso.textContent="Mensaje enviado. Gracias, te responderemos en tu correo.";
     $("contactoNombre").value="";$("contactoCorreo").value="";$("contactoMensaje").value="";
