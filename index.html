@@ -41,6 +41,7 @@ summary .n{color:var(--suave);font-size:.9rem}
 .card h3{margin:.1rem 0 .3rem;font-size:1rem;font-weight:600}
 .meta{color:var(--suave);font-size:.82rem}
 .estrella-amarilla{color:var(--amarilla)} .estrella-azul{color:var(--azul)}
+.fit{display:inline-block;background:#4c7a4f;color:#fff;border-radius:999px;padding:.05rem .55rem;font-size:.72rem;font-weight:700;letter-spacing:.04em;vertical-align:middle;margin-left:.35rem}
 .card{position:relative}
 .fav{position:absolute;top:.55rem;right:.55rem;z-index:2;width:38px;height:38px;border-radius:50%;
 border:1px solid var(--linea);background:rgba(255,253,249,.92);cursor:pointer;font-size:1.05rem;
@@ -213,7 +214,7 @@ const norm = s => (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f
 const $ = id => document.getElementById(id);
 let filtrosOn = new Set();
 const FAV_DEFECTO = ["propia_pollo_mariposa","libro_arroz_16_arroz_meloso_con_alitas_de_pollo_adobada","18005675993320799"];
-const NUEVAS = ["librofr_pavlova_fresas","librofr_nougat","librofr_opera","librofr_flan","web_madeleines_nina","web_madeleines_perret"];
+const NUEVAS = ["propia_kebab_pollo_fit","propia_pollo_finas_hierbas_fit","hugo_macarons_chocolat","librofr_nougat","librofr_flan","web_madeleines_nina","web_madeleines_perret"];
 function leerLS(k,def){ try{const v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch(e){return def;} }
 function guardarLS(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch(e){} }
 let favoritas = new Set(leerLS("recetasCeliaFavoritas",null) ?? FAV_DEFECTO);
@@ -252,7 +253,7 @@ function verRecientes(){
   <div class="grid">${n.map(card).join("")}</div></div>`;
   window.scrollTo(0,0);
 }
-const FILTROS = [["saludable","Saludable"],["rapida","Rápida ≤30 min"],["corta","Corta"],["sinhorno","Sin horno"],
+const FILTROS = [["fit","Fit"],["saludable","Saludable"],["rapida","Rápida ≤30 min"],["corta","Corta"],["sinhorno","Sin horno"],
 ["singluten","Sin gluten"],["airfryer","Airfryer"],["thermomix","Thermomix / robot"],
 ["amarilla","★ Preferidas"],["azul","★ Versiones"]];
 $("total").textContent = R.length + " recetas";
@@ -263,9 +264,10 @@ document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{
 $("q").oninput = buscar; $("orden").onchange = buscar; $("dificultad").onchange = buscar;
 
 function estrella(r){return r.estrella?` <span class="estrella-${r.estrella}">★</span>`:""}
+function distintivoFit(r){return r.fit?` <span class="fit">FIT</span>`:""}
 function card(r){return `<article class="card" onclick="ver('${r.id}')">${botonFav(r)}
   <img loading="lazy" src="${r.img}" alt="">
-  <div class="c"><h3>${r.t}${estrella(r)}</h3>
+  <div class="c"><h3>${r.t}${estrella(r)}${distintivoFit(r)}</h3>
   <div class="meta">${r.cat}${r.ap?" · "+r.ap:""}<br>${r.fuente||""} · ${r.dif}${r.tiempo?" · "+r.tiempo:""}</div></div></article>`}
 
 function seccion(titulo, lista, abierta){
@@ -477,7 +479,7 @@ function ver(id){
   $("ficha").innerHTML=`<a class="volver" onclick="volver()">← Volver</a>
   <div class="ficha">
     <img class="principal" src="${actual.img}" alt="">
-    <h2>${actual.t}${estrella(actual)}</h2>
+    <h2>${actual.t}${estrella(actual)}${distintivoFit(actual)}</h2>
     <p class="meta">${actual.cat}${actual.ap?" · "+actual.ap:""} · Dificultad ${actual.dif}${actual.tiempo?" · "+actual.tiempo:""}${actual.nota?" · "+actual.nota:""}</p>
     <p class="acciones-ficha"><button type="button" class="fav fav-ficha${esFav(actual.id)?" on":""}" data-fav="${actual.id}"
       onclick="alternarFav('${actual.id}')">${esFav(actual.id)?"♥ En favoritas":"♡ Añadir a favoritas"}</button>
