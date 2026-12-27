@@ -255,6 +255,12 @@ box-shadow:0 8px 28px rgba(80,55,25,.25);font-size:.92rem}
 #panelTemporizador button{border:1px solid var(--linea);background:var(--fondo);border-radius:999px;
 padding:.3rem .7rem;cursor:pointer;font:inherit;color:var(--texto)}
 #panelTemporizador b{font-size:1.15rem}
+#panelTemporizador{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#panelTemporizador:active{cursor:grabbing}
+#panelTemporizador button,#panelTemporizador input{cursor:pointer}
+#panelTemporizador .asa-temporizador{cursor:grab;padding:.2rem .1rem;color:var(--suave);font-size:1.05rem;line-height:1}
+#panelTemporizador.minimizado{right:auto;width:auto;padding:.35rem;border-radius:999px}
+#panelTemporizador .pastilla-temporizador{font-weight:700;font-size:1.05rem;padding:.45rem .95rem;cursor:grab}
 
 .lista-compra-cuadro{border:1px solid var(--linea);border-radius:16px;background:var(--papel);padding:1rem 1.1rem;margin:.6rem 0}
 .lista-compra-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.4rem 1.6rem}
@@ -1162,37 +1168,102 @@ function conTemporizadores(texto){
   });
 }
 let temporizadorActivo=null;
+let temporizadorMinimizado=false;
+function textoTiempoTemporizador(q){ return Math.floor(q/60)+":"+String(q%60).padStart(2,"0"); }
+function limitarPanelTemporizador(panel){
+  if(!panel||!panel.style.left) return;
+  const r=panel.getBoundingClientRect();
+  const x=Math.min(Math.max(4,parseFloat(panel.style.left)||r.left),Math.max(4,window.innerWidth-r.width-4));
+  const y=Math.min(Math.max(4,parseFloat(panel.style.top)||r.top),Math.max(4,window.innerHeight-r.height-4));
+  panel.style.left=x+"px"; panel.style.top=y+"px";
+}
+function hacerArrastrableTemporizador(panel){
+  if(panel.dataset.arrastrable) return;
+  panel.dataset.arrastrable="1";
+  let arrastre=null;
+  panel.addEventListener("pointerdown",e=>{
+    const pastilla=e.target.closest(".pastilla-temporizador");
+    if(!pastilla&&e.target.closest("button,input,label")) return;
+    const r=panel.getBoundingClientRect();
+    arrastre={id:e.pointerId,dx:e.clientX-r.left,dy:e.clientY-r.top,x0:e.clientX,y0:e.clientY,movido:false};
+    panel.style.left=r.left+"px"; panel.style.top=r.top+"px";
+    panel.style.right="auto"; panel.style.bottom="auto"; panel.style.transform="none";
+    panel.style.width=r.width+"px";
+    try{panel.setPointerCapture(e.pointerId);}catch(err){}
+  });
+  panel.addEventListener("pointermove",e=>{
+    if(!arrastre||e.pointerId!==arrastre.id) return;
+    const r=panel.getBoundingClientRect();
+    const x=Math.min(Math.max(4,e.clientX-arrastre.dx),Math.max(4,window.innerWidth-r.width-4));
+    const y=Math.min(Math.max(4,e.clientY-arrastre.dy),Math.max(4,window.innerHeight-r.height-4));
+    if(Math.abs(e.clientX-arrastre.x0)+Math.abs(e.clientY-arrastre.y0)>6) arrastre.movido=true;
+    panel.style.left=x+"px"; panel.style.top=y+"px";
+    e.preventDefault();
+  });
+  const soltar=e=>{
+    if(!arrastre||e.pointerId!==arrastre.id) return;
+    if(arrastre.movido) panel.dataset.suprimirClick=String(Date.now());
+    arrastre=null;
+  };
+  panel.addEventListener("pointerup",soltar);
+  panel.addEventListener("pointercancel",soltar);
+  window.addEventListener("resize",()=>limitarPanelTemporizador(panel));
+}
+function alternarMinimizarTemporizador(minimizar){
+  const panel=document.getElementById("panelTemporizador");
+  if(panel&&panel.dataset.suprimirClick&&Date.now()-+panel.dataset.suprimirClick<350){
+    delete panel.dataset.suprimirClick; return;
+  }
+  temporizadorMinimizado=!!minimizar;
+  if(panel) panel.style.width="";
+  pintarTemporizador();
+  requestAnimationFrame(()=>limitarPanelTemporizador(document.getElementById("panelTemporizador")));
+}
 function pintarTemporizador(){
   let panel=document.getElementById("panelTemporizador");
-  if(!temporizadorActivo){ if(panel) panel.remove(); return; }
+  if(!temporizadorActivo){ temporizadorMinimizado=false; if(panel) panel.remove(); return; }
   if(!panel){ panel=document.createElement("div"); panel.id="panelTemporizador"; document.body.appendChild(panel); }
+  hacerArrastrableTemporizador(panel);
+  panel.classList.toggle("minimizado",temporizadorMinimizado);
   const t=temporizadorActivo, q=Math.max(0,t.quedan);
-  panel.innerHTML=`<b>⏱ ${Math.floor(q/60)}:${String(q%60).padStart(2,"0")}</b>
+  if(temporizadorMinimizado){
+    panel.innerHTML=`<button type="button" class="pastilla-temporizador" title="Abrir temporizador (arrastra para moverlo)"
+      onclick="alternarMinimizarTemporizador(false)">⏱ <span class="tiempo-temporizador">${textoTiempoTemporizador(q)}</span>${t.pausado?" ⏸":""}</button>`;
+    return;
+  }
+  panel.innerHTML=`<span class="asa-temporizador" title="Arrastra para mover el temporizador">⠿</span>
+    <b>⏱ <span class="tiempo-temporizador">${textoTiempoTemporizador(q)}</span></b>
     <button type="button" onclick="pausarTemporizador()">${t.pausado?"▶ Seguir":"⏸ Pausar"}</button>
     <button type="button" onclick="ajustarTemporizador(-60)">−1 min</button>
     <button type="button" onclick="ajustarTemporizador(60)">+1 min</button>
     <button type="button" onclick="reiniciarTemporizador()">↺ Reiniciar</button>
     <label><input id="cambiarMinutos" type="number" min="1" max="600" placeholder="min" style="width:4.2rem">
     <button type="button" onclick="cambiarTemporizador()">Cambiar</button></label>
+    <button type="button" onclick="alternarMinimizarTemporizador(true)" title="Minimizar">▁ Minimizar</button>
     <button type="button" onclick="cancelarTemporizador()">✕ Desactivar</button>`;
 }
 function tickTemporizador(){
   const t=temporizadorActivo; if(!t||t.pausado) return;
-  if(t.quedan<=0){ t.quedan=0; pintarTemporizador();
+  if(t.quedan<=0){ t.quedan=0; temporizadorMinimizado=false; pintarTemporizador();
     const panel=document.getElementById("panelTemporizador");
     if(panel) panel.querySelector("b").textContent="⏰ ¡Tiempo!";
     try{navigator.vibrate&&navigator.vibrate([300,150,300]);}catch(e){}
     try{const ctx=new (window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator();
       o.frequency.value=880;o.connect(ctx.destination);o.start();o.stop(ctx.currentTime+0.6);}catch(e){}
     return; }
-  pintarTemporizador(); t.quedan--; t.timeout=setTimeout(tickTemporizador,1000);
+  const panel=document.getElementById("panelTemporizador");
+  if(panel) panel.querySelectorAll(".tiempo-temporizador").forEach(el=>el.textContent=textoTiempoTemporizador(Math.max(0,t.quedan)));
+  else pintarTemporizador();
+  t.quedan--; t.timeout=setTimeout(tickTemporizador,1000);
 }
 function ponerTemporizador(boton,minutos){
   if(temporizadorActivo&&temporizadorActivo.timeout) clearTimeout(temporizadorActivo.timeout);
   temporizadorActivo={total:Math.round(minutos*60),quedan:Math.round(minutos*60),pausado:false,timeout:null};
+  temporizadorMinimizado=false;
+  const panelPrevio=document.getElementById("panelTemporizador"); if(panelPrevio) panelPrevio.style.width="";
   const aviso=document.getElementById("avisoTemporizador");
   if(aviso) aviso.textContent="🔊 Temporizador en marcha: ten el volumen encendido para oír el aviso.";
-  tickTemporizador();
+  pintarTemporizador(); tickTemporizador();
 }
 function pausarTemporizador(){ const t=temporizadorActivo; if(!t)return;
   t.pausado=!t.pausado; if(t.pausado&&t.timeout)clearTimeout(t.timeout);
@@ -1200,7 +1271,7 @@ function pausarTemporizador(){ const t=temporizadorActivo; if(!t)return;
 function ajustarTemporizador(seg){ const t=temporizadorActivo; if(!t)return;
   t.quedan=Math.max(1,t.quedan+seg); t.total=Math.max(t.total,t.quedan); pintarTemporizador(); }
 function reiniciarTemporizador(){ const t=temporizadorActivo; if(!t)return;
-  if(t.timeout)clearTimeout(t.timeout); t.quedan=t.total; t.pausado=false; tickTemporizador(); }
+  if(t.timeout)clearTimeout(t.timeout); t.quedan=t.total; t.pausado=false; pintarTemporizador(); tickTemporizador(); }
 function cambiarTemporizador(){ const v=parseFloat(document.getElementById("cambiarMinutos").value);
   if(!v||v<=0)return; ponerTemporizador(null,v); }
 function cancelarTemporizador(){ const t=temporizadorActivo;
@@ -1292,30 +1363,40 @@ function cargarImagenReceta(src){
 }
 async function crearImagenReceta(){
   const r=actual;
-  const ancho=1080, margen=72, anchoTexto=ancho-margen*2;
+  /* Apaisada y compacta: cabecera con foto a la derecha y tres columnas
+     (ingredientes + procedimiento en dos columnas) en vez de una tira vertical. */
+  const ancho=1600, margen=64, anchoTexto=ancho-margen*2, hueco=36;
+  const anchoIng=400, anchoPaso=(anchoTexto-anchoIng-hueco*2)/2;
   const medida=document.createElement("canvas").getContext("2d");
-  const fuenteTitulo='700 54px "Avenir Next","Segoe UI",system-ui,sans-serif';
-  const fuenteMeta='400 30px "Avenir Next","Segoe UI",system-ui,sans-serif';
-  const fuenteCabecera='700 34px "Avenir Next","Segoe UI",system-ui,sans-serif';
-  const fuenteTexto='400 31px "Avenir Next","Segoe UI",system-ui,sans-serif';
+  const fuenteTitulo='700 52px "Avenir Next","Segoe UI",system-ui,sans-serif';
+  const fuenteMeta='400 29px "Avenir Next","Segoe UI",system-ui,sans-serif';
+  const fuenteCabecera='700 33px "Avenir Next","Segoe UI",system-ui,sans-serif';
+  const fuenteTexto='400 29px "Avenir Next","Segoe UI",system-ui,sans-serif';
+  const img=await cargarImagenReceta(r.img);
+  const anchoFoto=img?500:0, altoFoto=img?320:0;
+  const anchoCabecera=anchoTexto-(img?anchoFoto+hueco:0);
   medida.font=fuenteTitulo;
-  const titulo=envolverTexto(medida,r.t,anchoTexto);
+  const titulo=envolverTexto(medida,r.t,anchoCabecera);
   const meta=[r.cat,r.ap,"Dificultad "+r.dif,r.tiempo||r.tiempoAprox].filter(Boolean).join(" · ");
   medida.font=fuenteMeta;
-  const metaLineas=envolverTexto(medida,meta,anchoTexto);
+  const metaLineas=envolverTexto(medida,meta,anchoCabecera);
   medida.font=fuenteTexto;
-  const ingredientes=ingredientesOrdenados(r).map(i=>envolverTexto(medida,"•  "+escalar(i,factor),anchoTexto));
-  const pasos=r.proc.map((p,i)=>envolverTexto(medida,(i+1)+".  "+p,anchoTexto));
+  const ingredientes=ingredientesOrdenados(r).map(i=>envolverTexto(medida,"•  "+escalar(i,factor),anchoIng));
+  const pasos=r.proc.map((paso,i)=>envolverTexto(medida,(i+1)+".  "+paso,anchoPaso));
   const fuenteLineas=envolverTexto(medida,"Fuente: "+(r.fuente||"L’atelier de Celia")+(r.enlace?" · "+r.enlace:""),anchoTexto);
-  const img=await cargarImagenReceta(r.img);
-  const altoImg=img?Math.min(620,Math.round(anchoTexto*img.naturalHeight/img.naturalWidth)):0;
-  const lineasIng=ingredientes.reduce((n,l)=>n+l.length,0);
-  const lineasPasos=pasos.reduce((n,l)=>n+l.length,0);
-  let alto=margen+titulo.length*64+18+metaLineas.length*40+28;
-  if(img) alto+=altoImg+36;
-  alto+=54+lineasIng*43+ingredientes.length*10+34;
-  alto+=54+lineasPasos*43+pasos.length*14+40;
-  alto+=fuenteLineas.length*40+46+3*40+margen;
+  const altoBloque=(bloques,extra)=>bloques.reduce((n,l)=>n+l.length*40+extra,0);
+  const altoIng=54+altoBloque(ingredientes,9);
+  /* Procedimiento repartido en dos columnas seguidas, equilibradas por altura */
+  const totalPasos=altoBloque(pasos,13);
+  const colsPasos=[[],[]]; let acumulado=0;
+  for(const bloque of pasos){
+    const c=(acumulado<totalPasos/2||!colsPasos[0].length)?0:1;
+    colsPasos[c].push(bloque); acumulado+=bloque.length*40+13;
+  }
+  const altoPasos=54+Math.max(altoBloque(colsPasos[0],13),altoBloque(colsPasos[1],13));
+  const altoCabecera=Math.max(46+titulo.length*62+16+metaLineas.length*39,altoFoto);
+  let alto=margen+altoCabecera+34+Math.max(altoIng,altoPasos)+30;
+  alto+=fuenteLineas.length*39+44+3*39+margen;
   const canvas=document.createElement("canvas");
   canvas.width=ancho; canvas.height=Math.ceil(alto);
   const ctx=canvas.getContext("2d");
@@ -1323,40 +1404,42 @@ async function crearImagenReceta(){
   ctx.fillStyle="#a06a7e"; ctx.fillRect(0,0,ancho,14);
   let y=margen;
   ctx.textBaseline="top";
-  ctx.fillStyle="#a06a7e"; ctx.font='700 26px "Avenir Next","Segoe UI",system-ui,sans-serif';
-  ctx.fillText("L’ATELIER DE CELIA · RECETAS",margen,y); y+=46;
+  ctx.fillStyle="#a06a7e"; ctx.font='700 25px "Avenir Next","Segoe UI",system-ui,sans-serif';
+  ctx.fillText("L’ATELIER DE CELIA · RECETAS",margen,y);
+  let yCab=y+46;
   ctx.fillStyle="#463b31"; ctx.font=fuenteTitulo;
-  for(const linea of titulo){ctx.fillText(linea,margen,y);y+=64;}
-  y+=18; ctx.fillStyle="#93836f"; ctx.font=fuenteMeta;
-  for(const linea of metaLineas){ctx.fillText(linea,margen,y);y+=40;}
-  y+=28;
+  for(const linea of titulo){ctx.fillText(linea,margen,yCab);yCab+=62;}
+  yCab+=16; ctx.fillStyle="#93836f"; ctx.font=fuenteMeta;
+  for(const linea of metaLineas){ctx.fillText(linea,margen,yCab);yCab+=39;}
   if(img){
-    const escala=Math.min(anchoTexto/img.naturalWidth,altoImg/img.naturalHeight);
+    const xFoto=margen+anchoCabecera+hueco;
+    const escala=Math.min(anchoFoto/img.naturalWidth,altoFoto/img.naturalHeight);
     const w=img.naturalWidth*escala,h=img.naturalHeight*escala;
-    ctx.fillStyle="#fbf8f1"; ctx.fillRect(margen,y,anchoTexto,altoImg);
-    ctx.drawImage(img,margen+(anchoTexto-w)/2,y+(altoImg-h)/2,w,h);
-    y+=altoImg+36;
+    ctx.fillStyle="#fbf8f1"; ctx.fillRect(xFoto,y,anchoFoto,altoFoto);
+    ctx.drawImage(img,xFoto+(anchoFoto-w)/2,y+(altoFoto-h)/2,w,h);
   }
-  ctx.fillStyle="#a06a7e"; ctx.font=fuenteCabecera;
-  ctx.fillText("Ingredientes",margen,y); y+=54;
-  ctx.fillStyle="#463b31"; ctx.font=fuenteTexto;
-  for(const bloque of ingredientes){
-    for(const linea of bloque){ctx.fillText(linea,margen,y);y+=43;}
-    y+=10;
-  }
-  y+=24; ctx.fillStyle="#a06a7e"; ctx.font=fuenteCabecera;
-  ctx.fillText("Procedimiento",margen,y); y+=54;
-  ctx.fillStyle="#463b31"; ctx.font=fuenteTexto;
-  for(const bloque of pasos){
-    for(const linea of bloque){ctx.fillText(linea,margen,y);y+=43;}
-    y+=14;
-  }
-  y+=26; ctx.fillStyle="#93836f"; ctx.font=fuenteMeta;
-  for(const linea of fuenteLineas){ctx.fillText(linea,margen,y);y+=40;}
-  y+=18; ctx.fillStyle="#a06a7e"; ctx.font='700 28px "Avenir Next","Segoe UI",system-ui,sans-serif';
-  ctx.fillText("© Celia Martín Pérez · Todos los derechos reservados",margen,y); y+=40;
+  y+=altoCabecera+34;
+  const pintarColumna=(cabecera,bloques,x,extra)=>{
+    let yy=y;
+    ctx.fillStyle="#a06a7e"; ctx.font=fuenteCabecera;
+    ctx.fillText(cabecera,x,yy); yy+=54;
+    ctx.fillStyle="#463b31"; ctx.font=fuenteTexto;
+    for(const bloque of bloques){
+      for(const linea of bloque){ctx.fillText(linea,x,yy);yy+=40;}
+      yy+=extra;
+    }
+    return yy;
+  };
+  const yFin=Math.max(
+    pintarColumna("Ingredientes",ingredientes,margen,9),
+    pintarColumna("Procedimiento",colsPasos[0],margen+anchoIng+hueco,13),
+    pintarColumna("",colsPasos[1],margen+anchoIng+hueco*2+anchoPaso,13));
+  y=yFin+22; ctx.fillStyle="#93836f"; ctx.font=fuenteMeta;
+  for(const linea of fuenteLineas){ctx.fillText(linea,margen,y);y+=39;}
+  y+=16; ctx.fillStyle="#a06a7e"; ctx.font='700 28px "Avenir Next","Segoe UI",system-ui,sans-serif';
+  ctx.fillText("© Celia Martín Pérez · Todos los derechos reservados",margen,y); y+=39;
   ctx.fillStyle="#93836f"; ctx.font=fuenteMeta;
-  ctx.fillText("celiamartinp.github.io/latelierdecelia-mp",margen,y); y+=40;
+  ctx.fillText("celiamartinp.github.io/latelierdecelia-mp",margen,y); y+=39;
   ctx.fillText("No copiar ni redistribuir sin permiso de Celia.",margen,y);
   /* Marca de agua suave en diagonal por toda la imagen */
   ctx.save();
@@ -2203,55 +2286,61 @@ function calcularSemana(){
 }
 /* Imagen de texto (menús y listas) con la misma marca que compartir receta */
 function crearImagenTexto(titulo,subtitulo,secciones,opciones){
-  const ancho=1080, margen=72, anchoTexto=ancho-margen*2;
+  /* Apaisada y compacta: más ancha y secciones en 2-3 columnas seguidas. */
+  const ancho=1600, margen=64, anchoTexto=ancho-margen*2, hueco=48;
   const medida=document.createElement("canvas").getContext("2d");
-  const fTitulo='700 54px "Avenir Next","Segoe UI",system-ui,sans-serif';
-  const fMeta='400 30px "Avenir Next","Segoe UI",system-ui,sans-serif';
-  const fCab='700 34px "Avenir Next","Segoe UI",system-ui,sans-serif';
-  const fTexto='400 31px "Avenir Next","Segoe UI",system-ui,sans-serif';
+  const fTitulo='700 52px "Avenir Next","Segoe UI",system-ui,sans-serif';
+  const fMeta='400 29px "Avenir Next","Segoe UI",system-ui,sans-serif';
+  const fCab='700 33px "Avenir Next","Segoe UI",system-ui,sans-serif';
+  const fTexto='400 29px "Avenir Next","Segoe UI",system-ui,sans-serif';
   medida.font=fTitulo; const tituloL=envolverTexto(medida,titulo,anchoTexto);
   medida.font=fMeta; const subL=subtitulo?envolverTexto(medida,subtitulo,anchoTexto):[];
-  const columnas=opciones&&opciones.columnas&&secciones.length>1;
-  const anchoCol=columnas?(anchoTexto-48)/2:anchoTexto;
+  const nCols=secciones.length>=5?3:(secciones.length>1?2:1);
+  const anchoCol=(anchoTexto-hueco*(nCols-1))/nCols;
   medida.font=fTexto;
   const secs=secciones.map(sec=>({titulo:sec.titulo,
     lineas:sec.lineas.flatMap(l=>envolverTexto(medida,l,anchoCol))}));
-  const altoSec=sec=>54+sec.lineas.length*43+30;
-  let cols=[secs];
-  if(columnas){ cols=[[],[]]; const alturas=[0,0];
-    for(const sec of secs){ const c=alturas[0]<=alturas[1]?0:1; cols[c].push(sec); alturas[c]+=altoSec(sec); } }
-  let alto=margen+46+tituloL.length*64+18+subL.length*40+28;
+  const altoSec=sec=>52+sec.lineas.length*40+28;
+  /* Reparto seguido (orden de lectura por columnas), equilibrado por altura */
+  const total=secs.reduce((a,sec)=>a+altoSec(sec),0);
+  const cols=Array.from({length:nCols},()=>[]);
+  let ci=0, acumulado=0;
+  for(const sec of secs){
+    while(ci<nCols-1&&acumulado>=total*(ci+1)/nCols&&cols[ci].length) ci++;
+    cols[ci].push(sec); acumulado+=altoSec(sec);
+  }
+  let alto=margen+46+tituloL.length*62+16+subL.length*39+28;
   alto+=Math.max(...cols.map(col=>col.reduce((a,sec)=>a+altoSec(sec),0)));
-  alto+=20+3*40+margen;
+  alto+=18+3*39+margen;
   const canvas=document.createElement("canvas");
   canvas.width=ancho; canvas.height=Math.ceil(alto);
   const ctx=canvas.getContext("2d");
   ctx.fillStyle="#fffdf9"; ctx.fillRect(0,0,ancho,canvas.height);
   ctx.fillStyle="#a06a7e"; ctx.fillRect(0,0,ancho,14);
   let y=margen; ctx.textBaseline="top";
-  ctx.fillStyle="#a06a7e"; ctx.font='700 26px "Avenir Next","Segoe UI",system-ui,sans-serif';
+  ctx.fillStyle="#a06a7e"; ctx.font='700 25px "Avenir Next","Segoe UI",system-ui,sans-serif';
   ctx.fillText("L’ATELIER DE CELIA · RECETAS",margen,y); y+=46;
   ctx.fillStyle="#463b31"; ctx.font=fTitulo;
-  for(const l of tituloL){ctx.fillText(l,margen,y);y+=64;}
-  y+=18; ctx.fillStyle="#93836f"; ctx.font=fMeta;
-  for(const l of subL){ctx.fillText(l,margen,y);y+=40;}
+  for(const l of tituloL){ctx.fillText(l,margen,y);y+=62;}
+  y+=16; ctx.fillStyle="#93836f"; ctx.font=fMeta;
+  for(const l of subL){ctx.fillText(l,margen,y);y+=39;}
   y+=28;
   const yInicio=y; let yMax=y;
-  cols.forEach((col,ci)=>{
-    let yy=yInicio; const x=margen+ci*(anchoCol+48);
+  cols.forEach((col,idx)=>{
+    let yy=yInicio; const x=margen+idx*(anchoCol+hueco);
     for(const sec of col){
-      ctx.fillStyle="#a06a7e"; ctx.font=fCab; ctx.fillText(sec.titulo,x,yy); yy+=54;
+      ctx.fillStyle="#a06a7e"; ctx.font=fCab; ctx.fillText(sec.titulo,x,yy); yy+=52;
       ctx.fillStyle="#463b31"; ctx.font=fTexto;
-      for(const l of sec.lineas){ctx.fillText(l,x,yy);yy+=43;}
-      yy+=30;
+      for(const l of sec.lineas){ctx.fillText(l,x,yy);yy+=40;}
+      yy+=28;
     }
     yMax=Math.max(yMax,yy);
   });
   y=yMax;
-  y+=20; ctx.fillStyle="#a06a7e"; ctx.font='700 28px "Avenir Next","Segoe UI",system-ui,sans-serif';
-  ctx.fillText("© Celia Martín Pérez · Todos los derechos reservados",margen,y); y+=40;
+  y+=18; ctx.fillStyle="#a06a7e"; ctx.font='700 28px "Avenir Next","Segoe UI",system-ui,sans-serif';
+  ctx.fillText("© Celia Martín Pérez · Todos los derechos reservados",margen,y); y+=39;
   ctx.fillStyle="#93836f"; ctx.font=fMeta;
-  ctx.fillText("https://celiamartinp.github.io/latelierdecelia-mp/",margen,y); y+=40;
+  ctx.fillText("https://celiamartinp.github.io/latelierdecelia-mp/",margen,y); y+=39;
   ctx.fillText("No copiar ni redistribuir sin permiso de Celia.",margen,y);
   ctx.save();
   ctx.translate(ancho/2,canvas.height/2); ctx.rotate(-Math.PI/7);
