@@ -732,6 +732,8 @@ function conTemporizadores(texto){
 function ponerTemporizador(boton,minutos){
   if(boton.dataset.corriendo) return;
   boton.dataset.corriendo="1"; boton.classList.add("corriendo");
+  const aviso=document.getElementById("avisoTemporizador");
+  if(aviso) aviso.textContent="🔊 Temporizador en marcha: ten el volumen encendido para oír el aviso.";
   let quedan=Math.round(minutos*60); const original=boton.textContent;
   const tick=()=>{
     if(quedan<=0){ boton.textContent="⏰ ¡Tiempo!"; boton.classList.remove("corriendo");
@@ -775,7 +777,7 @@ function ver(id){
       <span class="temporizador-propio"><label>⏱ <input id="minutosPropios" type="number" min="1" max="600" placeholder="min"
         style="width:4.5rem;padding:.45rem"> minutos</label>
       <button type="button" class="temporizador" onclick="temporizadorPropio(this)">Poner temporizador</button></span>
-      <span class="aviso-compartir" id="avisoCompartir" role="status"></span></p>
+      <span class="aviso-compartir" id="avisoCompartir" role="status"></span> <span class="meta" id="avisoTemporizador" role="status"></span></p>
     <div class="convertidor"><b>Convertidor de cantidades</b> <span id="factorTxt">× 1</span> <span class="meta">(receta estimada para ≈ ${racionesEstimadas(actual)} raciones${kcalRacion(actual)?" · ≈ "+kcalRacion(actual)+" kcal/ración":""})</span><br>
       <button class="chip" onclick="factor=0.5;pintarIngredientes()">Mitad</button>
       <button class="chip" onclick="factor=1;pintarIngredientes()">Original</button>
