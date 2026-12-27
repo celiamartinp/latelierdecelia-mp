@@ -76,7 +76,7 @@ line-height:1;color:#c9b8a3;display:flex;align-items:center;justify-content:cent
 .fav.on{color:#c0392b;border-color:#e5b4ac}
 .hecha{position:absolute;top:.55rem;right:3.4rem;z-index:2;width:38px;height:38px;border-radius:50%;
 border:1px solid var(--linea);background:rgba(255,253,248,.92);color:#8a7a63;font-size:1.05rem;cursor:pointer;line-height:1}
-.hecha.on{background:#5f7d4f;border-color:#5f7d4f;color:#fff}
+.hecha{font-size:.95rem}.hecha.on{background:#e4efdd;border-color:#8fae7c;box-shadow:inset 0 0 0 2px #8fae7c}
 .porhacer{position:absolute;top:.55rem;right:6.25rem;z-index:2;width:38px;height:38px;border-radius:50%;
 border:1px solid var(--linea);background:rgba(255,253,248,.92);color:#8a7a63;font-size:1rem;cursor:pointer;line-height:1}
 .porhacer.on{background:#b7791f;border-color:#b7791f;color:#fff}
@@ -336,19 +336,19 @@ function alternarFav(id){
 }
 function esHecha(id){return realizadas.has(id)}
 function botonHecha(r){return `<button type="button" class="hecha${esHecha(r.id)?" on":""}" data-hecha="${r.id}"
-  aria-label="${esHecha(r.id)?"Quitar de realizadas":"Marcar como realizada"}" title="Ya la he hecho"
-  onclick="event.stopPropagation();alternarHecha('${r.id}')">✓</button>`}
+  aria-label="${esHecha(r.id)?"Quitar de ya cocinadas":"Ya la he cocinado"}" title="Ya la he cocinado"
+  onclick="event.stopPropagation();alternarHecha('${r.id}')">✅</button>`}
 function alternarHecha(id){
   esHecha(id)?realizadas.delete(id):realizadas.add(id);
   guardarLS("recetasCeliaRealizadas",[...realizadas]);
   document.querySelectorAll(`[data-hecha="${id}"]`).forEach(b=>{
     b.classList.toggle("on",esHecha(id));
-    if(b.classList.contains("hecha-ficha")) b.textContent=esHecha(id)?"✓ Ya la he hecho":"✓ Marcar realizada";});
+    if(b.classList.contains("hecha-ficha")) b.textContent=esHecha(id)?"✅ ¡Ya la he cocinado!":"✅ Ya la he cocinado";});
   construirMenu(); inicio();
   if(!$("resultados").hidden && $("resultados").dataset.vista==="realizadas") verRealizadas();
 }
 function listaRealizadas(){return R.filter(r=>esHecha(r.id))}
-function verRealizadas(){ mostrar(listaRealizadas().map(r=>r.id),"✓ Recetas realizadas"); $("resultados").dataset.vista="realizadas"; }
+function verRealizadas(){ mostrar(listaRealizadas().map(r=>r.id),"✅ Ya cocinadas"); $("resultados").dataset.vista="realizadas"; }
 function valorar(id,n){
   if(valoraciones[id]===n) delete valoraciones[id]; else valoraciones[id]=n;
   guardarLS("recetasCeliaValoraciones",valoraciones);
@@ -358,19 +358,19 @@ function valorar(id,n){
 }
 function esPorHacer(id){return porHacer.has(id)}
 function botonPorHacer(r){return `<button type="button" class="porhacer${esPorHacer(r.id)?" on":""}" data-porhacer="${r.id}"
-  aria-label="${esPorHacer(r.id)?"Quitar de por hacer":"Guardar en por hacer"}" title="Por hacer"
-  onclick="event.stopPropagation();alternarPorHacer('${r.id}')">🔖</button>`}
+  aria-label="${esPorHacer(r.id)?"Quitar de quiero hacerla":"Guardar en quiero hacerla"}" title="Quiero hacerla"
+  onclick="event.stopPropagation();alternarPorHacer('${r.id}')">📋</button>`}
 function alternarPorHacer(id){
   esPorHacer(id)?porHacer.delete(id):porHacer.add(id);
   guardarLS("recetasCeliaPorHacer",[...porHacer]);
   document.querySelectorAll(`[data-porhacer="${id}"]`).forEach(b=>{
     b.classList.toggle("on",esPorHacer(id));
-    if(b.classList.contains("porhacer-ficha")) b.textContent=esPorHacer(id)?"🔖 En por hacer":"🔖 Por hacer";});
+    if(b.classList.contains("porhacer-ficha")) b.textContent=esPorHacer(id)?"📋 En quiero hacerla":"📋 Quiero hacerla";});
   construirMenu(); inicio();
   if(!$("resultados").hidden && $("resultados").dataset.vista==="porhacer") verPorHacer();
 }
 function listaPorHacer(){return R.filter(r=>esPorHacer(r.id))}
-function verPorHacer(){ mostrar(listaPorHacer().map(r=>r.id),"🔖 Por hacer"); $("resultados").dataset.vista="porhacer"; }
+function verPorHacer(){ mostrar(listaPorHacer().map(r=>r.id),"📋 Quiero hacerla"); $("resultados").dataset.vista="porhacer"; }
 function registrarVista(id){
   vistas=[id,...vistas.filter(x=>x!==id)].slice(0,12);
   guardarLS("recetasCeliaVistas",vistas);
@@ -456,11 +456,11 @@ function inicio(){
   h += `<details><summary>♥ <b>Favoritas</b> <span class="n">${f.length} recetas</span></summary>
     ${f.length?`<div class="grid">${f.map(card).join("")}</div>`:`<p class="vacio">Toca el corazón de una receta para guardarla aquí.</p>`}</details>`;
   const hechas=listaRealizadas();
-  h += `<details><summary>✓ <b>Recetas realizadas</b> <span class="n">${hechas.length} ya hechas</span></summary>
+  h += `<details><summary>🍳 <b>Ya cocinadas</b> <span class="n">${hechas.length} ya hechas</span></summary>
     ${hechas.length?`<div class="grid">${hechas.map(card).join("")}</div>`:`<p class="vacio">Marca el ✓ de una receta cuando la hagas y aparecerá aquí.</p>`}</details>`;
   const pendientes=listaPorHacer();
-  h += `<details><summary>🔖 <b>Por hacer</b> <span class="n">${pendientes.length} recetas</span></summary>
-    ${pendientes.length?`<div class="grid">${pendientes.map(card).join("")}</div>`:`<p class="vacio">Marca el 🔖 de una receta que quieras hacer y aparecerá aquí.</p>`}</details>`;
+  h += `<details><summary>📋 <b>Quiero hacerla</b> <span class="n">${pendientes.length} recetas</span></summary>
+    ${pendientes.length?`<div class="grid">${pendientes.map(card).join("")}</div>`:`<p class="vacio">Marca el 📋 de una receta que quieras hacer y aparecerá aquí.</p>`}</details>`;
   h += `<details><summary>Por <b>categoría</b></summary><div class="cats-grid">${
     CATS.filter(c=>R.some(r=>r.cat===c)).map(c=>tarjetaCat(c,R)).join("")}</div></details>`;
   h += `<details><summary>Colecciones <b>especiales</b></summary><div class="cats">${
@@ -684,7 +684,7 @@ function verQueCocino(){
         <option value="salado">Algo salado</option><option value="ligero">Ligero / fit</option>
         <option value="contundente">Contundente</option><option value="horno">De horno</option>
         <option value="sinhorno">Sin horno</option><option value="desayuno">Desayuno o merienda</option>
-        <option value="favorita">Una de mis favoritas</option><option value="porhacer">Una de por hacer</option>
+        <option value="favorita">Una de mis favoritas</option><option value="porhacer">Una de quiero hacerla</option>
       </select></label></div>
     <div class="fila"><button class="accion" onclick="proponerRecetas()">Proponme algo</button>
       <button class="chip" onclick="proponerRecetas(true)">🎲 Al azar del todo</button></div>
@@ -786,9 +786,9 @@ function ver(id){
     <p class="acciones-ficha"><button type="button" class="fav fav-ficha${esFav(actual.id)?" on":""}" data-fav="${actual.id}"
       onclick="alternarFav('${actual.id}')">${esFav(actual.id)?"♥ En favoritas":"♡ Añadir a favoritas"}</button>
       <button type="button" class="hecha hecha-ficha${esHecha(actual.id)?" on":""}" data-hecha="${actual.id}"
-      onclick="alternarHecha('${actual.id}')">${esHecha(actual.id)?"✓ Ya la he hecho":"✓ Marcar realizada"}</button>
+      onclick="alternarHecha('${actual.id}')">${esHecha(actual.id)?"✅ ¡Ya la he cocinado!":"✅ Ya la he cocinado"}</button>
       <button type="button" class="porhacer porhacer-ficha${esPorHacer(actual.id)?" on":""}" data-porhacer="${actual.id}"
-      onclick="alternarPorHacer('${actual.id}')">${esPorHacer(actual.id)?"🔖 En por hacer":"🔖 Por hacer"}</button>
+      onclick="alternarPorHacer('${actual.id}')">${esPorHacer(actual.id)?"📋 En quiero hacerla":"📋 Quiero hacerla"}</button>
       <button type="button" class="compartir-ficha" onclick="alternarModoCocina(this)">👩‍🍳 Modo cocina</button>
       <button type="button" class="compartir-ficha" id="botonCompartir" onclick="compartirReceta()">Compartir receta</button>
       <span class="temporizador-propio"><label>⏱ <input id="minutosPropios" type="number" min="1" max="600" placeholder="min"
@@ -1413,8 +1413,8 @@ function construirMenu(){
     <button class="menu-item" type="button" onclick="verMenu()"><span>🍽 Menús especiales</span></button>
     <button class="menu-item" type="button" onclick="verSemanal()"><span>🗓 Menú semanal</span></button>
     <button class="menu-item" type="button" onclick="cerrarMenu();verFavoritas()"><span>♥ Favoritas</span><span class="n">${listaFavoritas().length}</span></button>
-    <button class="menu-item" type="button" onclick="cerrarMenu();verRealizadas()"><span>✓ Recetas realizadas</span><span class="n">${listaRealizadas().length}</span></button>
-    <button class="menu-item" type="button" onclick="cerrarMenu();verPorHacer()"><span>🔖 Por hacer</span><span class="n">${listaPorHacer().length}</span></button>
+    <button class="menu-item" type="button" onclick="cerrarMenu();verRealizadas()"><span>✅ Ya cocinadas</span><span class="n">${listaRealizadas().length}</span></button>
+    <button class="menu-item" type="button" onclick="cerrarMenu();verPorHacer()"><span>📋 Quiero hacerla</span><span class="n">${listaPorHacer().length}</span></button>
     <button class="menu-item" type="button" onclick="verRecientes()"><span>Recientes</span><span class="n">${listaVistas().length+listaNuevas().length}</span></button>
     <button class="menu-item" type="button" onclick="irOrigen('propias','Mis recetas')">
       <span>Mis recetas</span><span class="n">${cuentaOrigen("propias")}</span></button>
