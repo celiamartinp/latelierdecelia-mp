@@ -105,7 +105,7 @@ border:1px solid var(--linea);background:rgba(255,253,248,.92);color:#8a7a63;fon
 .vacio{color:var(--suave);padding:.4rem 0 1rem}
 .convertidor .fila{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.5rem 0}
 .convertidor select{max-width:min(420px,100%)}
-#resultados h2{font-weight:300} #resultados h2 b{font-weight:800}
+#resultados h2{font-weight:300;font-size:2.3rem;margin:.6rem 0 .1rem} #resultados h2 b{font-weight:800}
 .ficha{max-width:920px;margin:0 auto;background:var(--papel);border:1px solid var(--linea);
 border-radius:20px;padding:1.6rem}
 .ficha img.principal{width:100%;max-height:460px;object-fit:contain;background:transparent;border-radius:32px;
@@ -657,7 +657,8 @@ function mostrar(ids,titulo,mantenerScroll,pagina){
   pagina=Math.min(Math.max(1,pagina),paginas); vistaActual.pagina=pagina;
   const visibles=porPagina?lista.slice((pagina-1)*porPagina,pagina*porPagina):lista;
   $("resultados").innerHTML=`<a class="volver" onclick="volver()">← Volver</a>
-  <h2>${titulo} <span class="meta">${lista.length} recetas</span></h2>
+  <h2>${titulo}</h2>${(()=>{const l=LIBROS.find(x=>x.titulo===titulo);return l?`<p class="meta" style="margin:.1rem 0 .6rem;font-size:1.05rem">${l.autor}</p>`:"";})()}
+  <p class="meta" style="margin:.1rem 0 .8rem">${lista.length} recetas</p>
   <div class="filtros controles-resultados"><label>Ordenar por <select onchange="cambiarOrden(this.value)">${opc}</select></label>
   <label>Mi valoración <select onchange="cambiarNotaMinima(this.value)">${[[0,"Todas"],[5,"★★★★★"],[4,"★★★★ o más"],[3,"★★★ o más"],[1,"Con nota"]].map(([v,n])=>`<option value="${v}"${v===notaMinima?" selected":""}>${n}</option>`).join("")}</select></label></div>
   ${controlesPagina(pagina,paginas)}
