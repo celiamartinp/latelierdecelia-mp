@@ -561,6 +561,16 @@ main{padding-left:4.6rem}
 .grid.muy-compacto .card .fav,.grid.muy-compacto .card .hecha,.grid.muy-compacto .card .porhacer{width:24px;height:24px;top:.3rem;font-size:.7rem}
 .grid.muy-compacto .card .fav{right:.3rem}.grid.muy-compacto .card .hecha{right:1.95rem}.grid.muy-compacto .card .porhacer{right:3.6rem}
 }
+
+/* Desplegables y filtros: apertura/cierre suave y breve */
+.animando-desplegable{overflow:hidden!important;
+transition:height .25s ease,opacity .25s ease,transform .25s ease!important;
+will-change:height,opacity}
+details.convertidor-plegado>summary::after{content:"▸";transition:transform .25s ease}
+details.convertidor-plegado[open]>summary::after{content:"▸";transform:rotate(90deg)}
+@media(prefers-reduced-motion:reduce){
+.animando-desplegable,details.convertidor-plegado>summary::after{transition:none!important}
+}
 </style>
 </head>
 <body>
@@ -697,20 +707,150 @@ plátano:["banana","banano"],mango:[""],coco:[""],almendra:[""],avellana:[""],nu
 const norm = s => (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const $ = id => document.getElementById(id);
 let filtrosOn = new Set();
-let filtrosDesplegados=false, mantenerFiltros=false;
-function actualizarFiltros(){
+let filtrosDesplegados=false, mantenerFiltros=false, animarFiltrosAlActualizar=false;
+/* Animación breve de desplegables (details y filtros), reversible y sin saltos */
+const animacionesDesplegable=new WeakMap();
+function movimientoReducido(){
+  return !!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
+function limpiarAnimacionDesplegable(el){
+  el.classList.remove("animando-desplegable");
+  el.style.height=""; el.style.opacity=""; el.style.transform="";
+}
+function cancelarAnimacionDesplegable(el){
+  const estado=animacionesDesplegable.get(el);
+  if(estado){ cancelAnimationFrame(estado.raf); clearTimeout(estado.timeout);
+    animacionesDesplegable.delete(el); }
+  limpiarAnimacionDesplegable(el);
+}
+function animarAlturaDesplegable(el,mostrar,alturaInicial,alturaFinal,alTerminar,desvanecer){
+  const previa=animacionesDesplegable.get(el);
+  if(previa&&previa.mostrar===mostrar){
+    if(alTerminar) previa.alTerminar=alTerminar;
+    return;
+  }
+  const opacidadInicial=previa?getComputedStyle(el).opacity:(mostrar?"0":"1");
+  if(previa){ cancelAnimationFrame(previa.raf); clearTimeout(previa.timeout);
+    animacionesDesplegable.delete(el); }
+  if(movimientoReducido()||Math.abs(alturaFinal-alturaInicial)<1){
+    limpiarAnimacionDesplegable(el);
+    if(alTerminar) alTerminar();
+    return;
+  }
+  el.classList.add("animando-desplegable");
+  el.style.height=alturaInicial+"px";
+  if(desvanecer){
+    el.style.opacity=opacidadInicial;
+    el.style.transform=mostrar&&!previa?"translateY(-4px)":"translateY(0)";
+  }
+  void el.offsetHeight;
+  const estado={mostrar,alTerminar,raf:0,timeout:0};
+  animacionesDesplegable.set(el,estado);
+  estado.raf=requestAnimationFrame(()=>{
+    el.style.height=alturaFinal+"px";
+    if(desvanecer){
+      el.style.opacity=mostrar?"1":"0";
+      el.style.transform=mostrar?"translateY(0)":"translateY(-4px)";
+    }
+  });
+  estado.timeout=setTimeout(()=>{
+    if(animacionesDesplegable.get(el)!==estado) return;
+    animacionesDesplegable.delete(el);
+    limpiarAnimacionDesplegable(el);
+    if(estado.alTerminar) estado.alTerminar();
+  },275);
+}
+function animarDesplegable(el,mostrar,alTerminar,animar=true){
+  if(!el){ if(alTerminar) alTerminar(); return; }
+  if(!animar||movimientoReducido()){
+    cancelarAnimacionDesplegable(el);
+    el.hidden=!mostrar;
+    if(alTerminar) alTerminar();
+    return;
+  }
+  const previa=animacionesDesplegable.get(el);
+  if(previa&&previa.mostrar===mostrar){
+    if(alTerminar) previa.alTerminar=alTerminar;
+    return;
+  }
+  if(!previa&&((mostrar&&!el.hidden)||(!mostrar&&el.hidden))){
+    if(alTerminar) alTerminar();
+    return;
+  }
+  const alturaInicial=el.hidden?0:el.getBoundingClientRect().height;
+  let alturaFinal=0;
+  if(mostrar){
+    el.hidden=false;
+    el.style.height="auto";
+    alturaFinal=el.getBoundingClientRect().height;
+    if(!alturaFinal){
+      cancelarAnimacionDesplegable(el);
+      el.hidden=false;
+      if(alTerminar) alTerminar();
+      return;
+    }
+  }
+  animarAlturaDesplegable(el,mostrar,alturaInicial,alturaFinal,()=>{
+    if(!mostrar) el.hidden=true;
+    if(alTerminar) alTerminar();
+  },true);
+}
+function animarDetails(detalle){
+  const summary=detalle.querySelector(":scope > summary");
+  if(!summary) return;
+  const previa=animacionesDesplegable.get(detalle);
+  const abrir=previa?!previa.mostrar:!detalle.open;
+  if(movimientoReducido()){
+    cancelarAnimacionDesplegable(detalle);
+    detalle.open=abrir;
+    return;
+  }
+  const alturaInicial=detalle.getBoundingClientRect().height;
+  let alturaFinal;
+  if(abrir){
+    detalle.open=true;
+    detalle.style.height="auto";
+    alturaFinal=detalle.getBoundingClientRect().height;
+  }else{
+    const estilo=getComputedStyle(detalle);
+    alturaFinal=summary.getBoundingClientRect().height
+      +(parseFloat(estilo.paddingTop)||0)+(parseFloat(estilo.paddingBottom)||0)
+      +(parseFloat(estilo.borderTopWidth)||0)+(parseFloat(estilo.borderBottomWidth)||0);
+  }
+  animarAlturaDesplegable(detalle,abrir,alturaInicial,alturaFinal,()=>{
+    if(!abrir) detalle.open=false;
+  },false);
+}
+document.addEventListener("click",e=>{
+  const summary=e.target.closest?e.target.closest("summary"):null;
+  if(!summary||!summary.parentElement||summary.parentElement.tagName!=="DETAILS") return;
+  if(e.target.closest("a,button,input,select,textarea,label")) return;
+  e.preventDefault();
+  animarDetails(summary.parentElement);
+});
+function actualizarFiltros(animar){
+  const animarAhora=animar===undefined?animarFiltrosAlActualizar:animar;
+  animarFiltrosAlActualizar=false;
   const enPrincipal=!$("inicio").hidden;
-  const controles=$("controlesFiltros"); if(controles) controles.hidden=!enPrincipal&&!filtrosDesplegados;
-  const filtros=$("filtrosBusqueda"); if(filtros) filtros.hidden=!filtrosDesplegados;
-  const panel=$("panelFiltros"); if(panel) panel.hidden=!filtrosDesplegados;
+  const controles=$("controlesFiltros"), filtros=$("filtrosBusqueda"), panel=$("panelFiltros");
+  if(controles&&(enPrincipal||filtrosDesplegados)) controles.hidden=false;
+  if(panel&&filtrosDesplegados) panel.hidden=false;
+  const terminar=()=>{
+    if(panel) panel.hidden=!filtrosDesplegados;
+    if(controles) controles.hidden=$("inicio").hidden&&!filtrosDesplegados;
+  };
+  if(filtros) animarDesplegable(filtros,filtrosDesplegados,terminar,animarAhora);
+  else terminar();
   document.querySelectorAll(".boton-filtros").forEach(b=>{
     b.classList.toggle("on",filtrosDesplegados);
     b.setAttribute("aria-expanded",String(filtrosDesplegados));});
-  document.querySelectorAll(".controles-resultados").forEach(e=>e.hidden=!filtrosDesplegados);
+  document.querySelectorAll(".controles-resultados")
+    .forEach(e=>animarDesplegable(e,filtrosDesplegados,null,animarAhora));
 }
-function desplegarFiltros(){ filtrosDesplegados=true; actualizarFiltros(); }
-function plegarFiltros(){ filtrosDesplegados=false; actualizarFiltros(); queueMicrotask(actualizarFiltros); }
-function alternarFiltros(){ filtrosDesplegados=!filtrosDesplegados; actualizarFiltros(); }
+function desplegarFiltros(){ filtrosDesplegados=true; actualizarFiltros(true); }
+function plegarFiltros(){ filtrosDesplegados=false; actualizarFiltros(false);
+  queueMicrotask(()=>actualizarFiltros(false)); }
+function alternarFiltros(){ filtrosDesplegados=!filtrosDesplegados; actualizarFiltros(true); }
 function actualizarVeloBusqueda(){
   const q=$("q");
   document.body.classList.toggle("buscador-enfocado",!!q&&document.activeElement===q&&!q.value.trim());
@@ -957,11 +1097,11 @@ function mostrar(ids,titulo,mantenerScroll,pagina){
   $("resultados").innerHTML=`<a class="volver" onclick="volver()">← Volver</a>
   <h2>${titulo}</h2>${(()=>{const l=LIBROS.find(x=>x.titulo===titulo);return l?`<p class="meta" style="margin:.1rem 0 .6rem;font-size:1.05rem">${l.autor}</p>`:"";})()}
   <p class="meta" style="margin:.1rem 0 .8rem">${lista.length} recetas</p>
-  <div class="filtros controles-resultados"><label>Ordenar por <select onchange="cambiarOrden(this.value)">${opc}</select></label>
+  <div class="filtros controles-resultados" hidden><label>Ordenar por <select onchange="cambiarOrden(this.value)">${opc}</select></label>
   <label>Mi valoración <select onchange="cambiarNotaMinima(this.value)">${[[0,"Todas"],[5,"★★★★★"],[4,"★★★★ o más"],[3,"★★★ o más"],[1,"Con nota"]].map(([v,n])=>`<option value="${v}"${v===notaMinima?" selected":""}>${n}</option>`).join("")}</select></label></div>
-  ${controlesPagina(pagina,paginas)}
-  <div class="grid">${visibles.map(card).join("")}</div>
-  ${controlesPagina(pagina,paginas)}`;
+  ${lista.length?controlesPagina(pagina,paginas):""}
+  ${lista.length?`<div class="grid">${visibles.map(card).join("")}</div>`:`<p class="vacio">No hay recetas aquí todavía.</p>`}
+  ${paginas>1?controlesPagina(pagina,paginas):""}`;
   actualizarFiltros();
   window.scrollTo(0,mantenerScroll?y:0);
 }
@@ -973,6 +1113,7 @@ function buscar(){
   const hayFiltros=["fCategoria","fOrigen","fTiempo","fKcal","fNota"].some(id=>$(id).value);
   if(!q && !filtrosOn.size && !$("dificultad").value && !hayFiltros){volver();actualizarVeloBusqueda();return;}
   document.body.classList.remove("buscador-enfocado");
+  animarFiltrosAlActualizar=!filtrosDesplegados;
   filtrosDesplegados=true;
   let terminos=q?[q]:[];
   if(q) for(const [k,v] of Object.entries(SINONIMOS))
