@@ -262,10 +262,10 @@ const CATS = ["Entrantes y ensaladas","Platos salados","Guisos y carnes","Pasta,
 const ORIGENES = [["propias","Mis recetas","propias"],["libros","De libros","libros"],["instagram","De Instagram","instagram"],["gourmet","Gourmet y blogs","gourmet"]];
 const COLECCIONES = [["clubfou","Club Fou de Pâtisserie"],["grandes","Grandes pasteleros"],["hugo","Hugo Desserts"],["arroces","Arroces del libro"],["brooki","Bake with Brooki"],["blogs","Blogs y newsletter"]];
 const LIBROS = [
- {titulo:"Bake with Brooki",autor:"Brooke Bellamy",lista:()=>R.filter(r=>r.col.includes("brooki"))},
- {titulo:"El arte de un buen arroz",autor:"Héctor Medina",lista:()=>R.filter(r=>r.col.includes("arroces"))},
- {titulo:"Hugo Desserts",autor:"Libro de Hugo Desserts",lista:()=>R.filter(r=>r.origen==="libros"&&r.col.includes("hugo"))},
- {titulo:"Club Fou de Pâtisserie",autor:"Categoría propia · fichas gourmet",club:true,lista:()=>R.filter(r=>r.col.includes("clubfou"))}
+ {titulo:"Bake with Brooki",autor:"Brooke Bellamy",lista:()=>R.filter(r=>(r.col||[]).includes("brooki"))},
+ {titulo:"El arte de un buen arroz",autor:"Héctor Medina",lista:()=>R.filter(r=>(r.col||[]).includes("arroces"))},
+ {titulo:"Hugo Desserts",autor:"Libro de Hugo Desserts",lista:()=>R.filter(r=>r.origen==="libros"&&(r.col||[]).includes("hugo"))},
+ {titulo:"Club Fou de Pâtisserie",autor:"Categoría propia · fichas gourmet",club:true,lista:()=>R.filter(r=>(r.col||[]).includes("clubfou"))}
 ];
 const SINONIMOS = {chantilly:["nata","nata montada"],nata:["chantilly"],maicena:["almidón de maíz","fécula"],
 "azúcar glas":["azúcar glass","azúcar impalpable","azúcar lustre"],mantequilla:["manteca"],
@@ -441,7 +441,7 @@ function inicio(){
   h += `<details><summary>Por <b>categoría</b></summary><div class="cats-grid">${
     CATS.filter(c=>R.some(r=>r.cat===c)).map(c=>tarjetaCat(c,R)).join("")}</div></details>`;
   h += `<details><summary>Colecciones <b>especiales</b></summary><div class="cats">${
-    COLECCIONES.map(([k,n])=>`<button class="chip" onclick="coleccion('${k}','${n}')">${n} (${R.filter(r=>r.col.includes(k)).length})</button>`).join("")}</div></details>`;
+    COLECCIONES.map(([k,n])=>`<button class="chip" onclick="coleccion('${k}','${n}')">${n} (${R.filter(r=>(r.col||[]).includes(k)).length})</button>`).join("")}</div></details>`;
   $("inicio").innerHTML = h;
 }
 function ordenar(lista){
@@ -490,7 +490,7 @@ function mostrar(ids,titulo,mantenerScroll,pagina){
   window.scrollTo(0,mantenerScroll?y:0);
 }
 function filtrarCat(c,ids){ mostrar((ids?R.filter(r=>ids.includes(r.id)&&r.cat===c):R.filter(r=>r.cat===c)).map(r=>r.id),c); }
-function coleccion(k,n){ mostrar(R.filter(r=>r.col.includes(k)).map(r=>r.id),n); }
+function coleccion(k,n){ mostrar(R.filter(r=>(r.col||[]).includes(k)).map(r=>r.id),n); }
 function volver(){ $("resultados").hidden=true;$("ficha").hidden=true;$("inicio").hidden=false; }
 function buscar(){
   const q=norm($("q").value.trim());
@@ -1261,7 +1261,7 @@ function construirMenu(){
       <span>${c}</span><span class="n">${R.filter(r=>r.cat===c).length}</span></button>`).join("");
   const colecciones=COLECCIONES.map(([k,n])=>
     `<button class="menu-subitem${k==="clubfou"?" menu-club":""}" type="button" onclick="irColeccionMenu('${k}','${n}')">
-      <span>${n}</span><span class="n">${R.filter(r=>r.col.includes(k)).length}</span></button>`).join("");
+      <span>${n}</span><span class="n">${R.filter(r=>(r.col||[]).includes(k)).length}</span></button>`).join("");
   $("menuContenido").innerHTML=`
     <button class="menu-item" type="button" onclick="irInicio()"><span>Inicio</span><span class="n">${R.length}</span></button>
     <button class="menu-item" type="button" onclick="verMenu()"><span>🍽 Menús especiales</span></button>
@@ -1274,7 +1274,7 @@ function construirMenu(){
       <span>Mis recetas</span><span class="n">${cuentaOrigen("propias")}</span></button>
     <details open><summary>Libros</summary>${libros}</details>
     <button class="menu-item menu-club" type="button" onclick="irColeccionMenu('clubfou','Club Fou de Pâtisserie')">
-      <span>Club Fou de Pâtisserie</span><span class="n">${R.filter(r=>r.col.includes("clubfou")).length}</span></button>
+      <span>Club Fou de Pâtisserie</span><span class="n">${R.filter(r=>(r.col||[]).includes("clubfou")).length}</span></button>
     <button class="menu-item" type="button" onclick="irOrigen('instagram','De Instagram')">
       <span>Instagram</span><span class="n">${cuentaOrigen("instagram")}</span></button>
     <button class="menu-item" type="button" onclick="irOrigen('gourmet','Gourmet y blogs')">
