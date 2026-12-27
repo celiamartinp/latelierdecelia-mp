@@ -119,9 +119,10 @@ body.menu-abierto .menu-lateral{transform:none}
 .menu-lateral h2 b{font-weight:800;color:var(--acento)}
 .menu-lateral .menu-sub{color:var(--suave);font-size:.88rem;margin:0 0 .8rem}
 .buscador-menu{margin:0 0 1rem}
-.banderas-idioma{position:fixed;top:calc(1rem + 56px);left:1rem;z-index:60;display:flex;flex-direction:column;gap:.35rem}
-.banderas-idioma button{width:48px;height:36px;border:1px solid var(--linea);border-radius:12px;background:var(--papel);cursor:pointer;font-size:1.15rem;line-height:1;box-shadow:0 4px 18px rgba(70,59,49,.10)}
-.banderas-idioma button:hover{border-color:var(--acento)}
+.idioma-menu-final{display:flex;gap:.5rem;align-items:center;margin:1.4rem 0 0;padding-top:1rem;border-top:1px solid var(--linea);color:var(--suave);font-size:.9rem}
+.idioma-menu-final button{border:1px solid var(--linea);border-radius:10px;background:var(--papel);cursor:pointer;padding:.35rem .5rem;line-height:0}
+.idioma-menu-final button:hover{border-color:var(--acento)}
+.idioma-menu-final img{border-radius:3px;display:block}
 .buscador-menu input{width:100%;padding:.75rem 1rem;border:1px solid var(--linea);border-radius:999px;
 background:var(--papel);font-size:.98rem;color:var(--texto)}
 .menu-lateral details{border:0;border-top:1px solid var(--linea);border-radius:0;margin:0;padding:.15rem 0;background:transparent}
@@ -179,12 +180,6 @@ html{overflow-y:scroll;scrollbar-width:auto;scrollbar-color:var(--acento) #efe6d
 <button class="boton-menu" id="botonMenu" type="button" aria-label="Abrir menú" aria-controls="menuLateral" aria-expanded="false">
   <span></span><span></span><span></span>
 </button>
-<div class="banderas-idioma" aria-label="Idioma">
-  <button type="button" title="Español" aria-label="Español" onclick="cambiarIdioma('es')">🇪🇸</button>
-  <button type="button" title="Français" aria-label="Français" onclick="cambiarIdioma('fr')">🇫🇷</button>
-  <button type="button" title="English" aria-label="English" onclick="cambiarIdioma('en')">🇬🇧</button>
-  <div id="google_translate_element" hidden></div>
-</div>
 <div class="velo" id="veloMenu"></div>
 <div class="barra-desplazamiento" id="barraDesplazamiento" role="scrollbar" tabindex="0"
   aria-label="Barra de desplazamiento" aria-orientation="vertical"
@@ -197,6 +192,12 @@ html{overflow-y:scroll;scrollbar-width:auto;scrollbar-color:var(--acento) #efe6d
   <div class="buscador-menu"><input id="qMenu" type="search" placeholder="Busca por nombre, ingrediente o autor…"
     oninput="buscarDesdeMenu(this.value)"></div>
     <div id="menuContenido"></div>
+  <div class="idioma-menu-final"><span>Idioma</span>
+    <button type="button" title="Español" aria-label="Español" onclick="cambiarIdioma('es')"><img src="https://flagcdn.com/w40/es.png" alt="Español" width="24" height="18"></button>
+    <button type="button" title="Français" aria-label="Français" onclick="cambiarIdioma('fr')"><img src="https://flagcdn.com/w40/fr.png" alt="Français" width="24" height="18"></button>
+    <button type="button" title="English" aria-label="English" onclick="cambiarIdioma('en')"><img src="https://flagcdn.com/w40/gb.png" alt="English" width="24" height="18"></button>
+    <div id="google_translate_element" hidden></div>
+  </div>
 </nav>
 <header>
   <h1>L'atelier de <b>Celia</b></h1>
@@ -304,7 +305,7 @@ function verRecientes(){
 const FILTROS = [["fit","Fit"],["saludable","Saludable"],["rapida","Rápida ≤30 min"],["corta","Corta"],["sinhorno","Sin horno"],
 ["singluten","Sin gluten"],["airfryer","Airfryer"],["thermomix","Thermomix / robot"],
 ["amarilla","★ Preferidas"],["azul","★ Versiones"]];
-$("total").textContent = R.length + " en tu colección";
+$("total").textContent = R.length + " en la colección";
 $("filtros").innerHTML = FILTROS.map(([k,n])=>`<button class="chip" data-f="${k}">${n}</button>`).join("");
 document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{
   filtrosOn.has(b.dataset.f)?filtrosOn.delete(b.dataset.f):filtrosOn.add(b.dataset.f);
@@ -355,13 +356,13 @@ function seccionLibros(){
   <div class="libros">${tarjetas}</div></details>`;
 }
 function inicio(){
-  let h = ORIGENES.map(([k,n],i)=>k==="libros" ? seccionLibros() :
-    seccion(n.replace(/Mis recetas/,"<b>Mis recetas</b>"), R.filter(r=>r.origen===k), i===0)).join("");
   const v=listaVistas(), n=listaNuevas(), f=listaFavoritas();
-  h += `<details><summary><b>Recientes</b> <span class="n">vistas y añadidas nuevas</span></summary>
+  let h = `<details open><summary><b>Recientes</b> <span class="n">vistas y añadidas nuevas</span></summary>
     <div class="grupo-recientes"><h3>Vistas recientemente</h3>
     ${v.length?`<div class="grid">${v.slice(0,8).map(card).join("")}</div>`:`<p class="vacio">Todavía no has abierto ninguna receta en este navegador.</p>`}
     <h3>Añadidas recientemente</h3><div class="grid">${n.slice(0,8).map(card).join("")}</div></div></details>`;
+  h += ORIGENES.map(([k,n],i)=>k==="libros" ? seccionLibros() :
+    seccion(n.replace(/Mis recetas/,"<b>Mis recetas</b>"), R.filter(r=>r.origen===k), false)).join("");
   h += `<details><summary>♥ <b>Favoritas</b> <span class="n">${f.length} recetas</span></summary>
     ${f.length?`<div class="grid">${f.map(card).join("")}</div>`:`<p class="vacio">Toca el corazón de una receta para guardarla aquí.</p>`}</details>`;
   h += `<details><summary>Por <b>categoría</b></summary><div class="cats-grid">${
@@ -632,7 +633,7 @@ async function crearImagenReceta(){
   medida.font=fuenteTexto;
   const ingredientes=r.ing.map(i=>envolverTexto(medida,"•  "+escalar(i,factor),anchoTexto));
   const pasos=r.proc.map((p,i)=>envolverTexto(medida,(i+1)+".  "+p,anchoTexto));
-  const fuenteLineas=envolverTexto(medida,"Fuente: "+(r.fuente||"Recetas de Celia"),anchoTexto);
+  const fuenteLineas=envolverTexto(medida,"Fuente: "+(r.fuente||"L'atelier de Celia")+(r.enlace?" · "+r.enlace:""),anchoTexto);
   const img=await cargarImagenReceta(r.img);
   const altoImg=img?Math.min(620,Math.round(anchoTexto*img.naturalHeight/img.naturalWidth)):0;
   const lineasIng=ingredientes.reduce((n,l)=>n+l.length,0);
@@ -711,7 +712,8 @@ async function compartirReceta(){
     const nombre=(norm(actual.t).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"receta")+".png";
     const archivo=new File([blob],nombre,{type:"image/png"});
     if(navigator.canShare&&navigator.canShare({files:[archivo]})){
-      await navigator.share({files:[archivo],title:actual.t});
+      await navigator.share({files:[archivo],title:actual.t,
+        text:actual.t+" — L'atelier de Celia"+(actual.enlace?"\nVídeo/receta original: "+actual.enlace:"")+"\nhttps://celiamartinp.github.io/latelierdecelia-mp/"});
       aviso.textContent="Receta compartida como imagen.";
     }else{
       descargarImagenReceta(blob,nombre);
