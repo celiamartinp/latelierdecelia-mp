@@ -224,6 +224,7 @@ background-image:var(--fondo-plato);background-size:cover;background-position:ce
 .modo-cocina>*{position:relative}
 .modo-cocina .columnas{font-size:1.35rem;line-height:1.7}
 .modo-cocina .columnas li{margin:.8rem 0;cursor:pointer}
+.icono-temporizador{width:1.15em;height:1.15em;vertical-align:-.22em;flex:none}
 .temporizador{border:1px solid var(--acento);color:var(--acento);background:transparent;border-radius:999px;
 padding:.1rem .6rem;cursor:pointer;font:inherit;font-weight:700}
 .temporizador.corriendo{background:var(--acento);color:#fff}
@@ -1374,12 +1375,13 @@ async function alternarModoCocina(boton){
     else if(pantallaDespierta){await pantallaDespierta.release();pantallaDespierta=null;}
   }catch(e){}
 }
+const ICONO_TEMPORIZADOR='<svg class="icono-temporizador" viewBox="0 0 24 24" fill="none" stroke="#b07a5b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.8h5"/><path d="M12 2.8v2.7"/><circle cx="12" cy="13.5" r="7.8" fill="#f7e6da" fill-opacity=".65"/><path d="M12 9.8v3.7l2.6 1.6" stroke="#a85f63"/><circle cx="12" cy="13.5" r=".9" fill="#a85f63" stroke="none"/></svg>';
 function conTemporizadores(texto){
   return texto.replace(/(\d+(?:[.,]\d+)?)\s*(?:horas?|h)\s+y\s+(\d+(?:[.,]\d+)?)\s*(?:minutos?|min)\b|(\d+(?:[.,]\d+)?)\s*(minutos|min|horas|hora|h)\b/gi,(m,h,mi,n,u)=>{
     const minutos=h!==undefined?parseFloat(h.replace(",","."))*60+parseFloat(mi.replace(",","."))
       :/^h/i.test(u)?parseFloat(n.replace(",","."))*60:parseFloat(n.replace(",","."));
     if(!minutos||minutos>600) return m;
-    return `<button type="button" class="temporizador" title="Poner temporizador" onclick="event.stopPropagation();ponerTemporizador(this,${minutos})">⏱ ${m}</button>`;
+    return `<button type="button" class="temporizador" title="Poner temporizador" onclick="event.stopPropagation();ponerTemporizador(this,${minutos})">${ICONO_TEMPORIZADOR} ${m}</button>`;
   });
 }
 let temporizadorActivo=null;
@@ -1443,11 +1445,11 @@ function pintarTemporizador(){
   const t=temporizadorActivo, q=Math.max(0,t.quedan);
   if(temporizadorMinimizado){
     panel.innerHTML=`<button type="button" class="pastilla-temporizador" title="Abrir temporizador (arrastra para moverlo)"
-      onclick="alternarMinimizarTemporizador(false)">⏱ <span class="tiempo-temporizador">${textoTiempoTemporizador(q)}</span>${t.pausado?" ⏸":""}</button>`;
+      onclick="alternarMinimizarTemporizador(false)">${ICONO_TEMPORIZADOR} <span class="tiempo-temporizador">${textoTiempoTemporizador(q)}</span>${t.pausado?" ⏸":""}</button>`;
     return;
   }
   panel.innerHTML=`<span class="asa-temporizador" title="Arrastra para mover el temporizador">⠿</span>
-    <b>⏱ <span class="tiempo-temporizador">${textoTiempoTemporizador(q)}</span></b>
+    <b>${ICONO_TEMPORIZADOR} <span class="tiempo-temporizador">${textoTiempoTemporizador(q)}</span></b>
     <button type="button" onclick="pausarTemporizador()">${t.pausado?"▶ Seguir":"⏸ Pausar"}</button>
     <button type="button" onclick="ajustarTemporizador(-60)">−1 min</button>
     <button type="button" onclick="ajustarTemporizador(60)">+1 min</button>
@@ -1513,7 +1515,7 @@ function ver(id){
     <img class="principal" src="${actual.img}" alt="">
     <h2>${actual.t}${estrella(actual)}${distintivoFit(actual)}</h2>
     <p class="meta">${actual.cat}${actual.ap?" · "+actual.ap:""} · Dificultad ${actual.dif}${actual.tiempo?" · "+actual.tiempo:actual.tiempoAprox?" · "+actual.tiempoAprox:""}${actual.nota && actual.nota.length<=60?" · "+actual.nota:""}</p>
-    ${tiemposReceta(actual)?`<p class="meta">⏱ ${tiemposReceta(actual)}</p>`:""}
+    ${tiemposReceta(actual)?`<p class="meta">${ICONO_TEMPORIZADOR} ${tiemposReceta(actual)}</p>`:""}
     ${kcalRacion(actual)?`<p class="meta">≈ ${kcalRacion(actual)} kcal por ración · ≈ ${racionesEstimadas(actual)} raciones</p>`:""}
     <p class="acciones-ficha"><button type="button" class="fav fav-ficha${esFav(actual.id)?" on":""}" data-fav="${actual.id}"
       onclick="alternarFav('${actual.id}')">${esFav(actual.id)?"♥ En favoritas":"♡ Añadir a favoritas"}</button>
@@ -1523,7 +1525,7 @@ function ver(id){
       onclick="alternarPorHacer('${actual.id}')">${esPorHacer(actual.id)?"📋 En quiero hacerla":"📋 Quiero hacerla"}</button>
       <button type="button" class="compartir-ficha" onclick="alternarModoCocina(this)">👩‍🍳 Modo cocina</button>
       <button type="button" class="compartir-ficha" id="botonCompartir" onclick="compartirReceta()">Compartir receta</button>
-      <span class="temporizador-propio"><label>⏱ <input id="minutosPropios" type="number" min="1" max="600" placeholder="min"
+      <span class="temporizador-propio"><label>${ICONO_TEMPORIZADOR} <input id="minutosPropios" type="number" min="1" max="600" placeholder="min"
         style="width:4.5rem;padding:.45rem"></label>
       <button type="button" class="temporizador" onclick="temporizadorPropio(this)">Poner temporizador</button></span>
       <span class="aviso-compartir" id="avisoCompartir" role="status"></span> <span class="meta" id="avisoTemporizador" role="status"></span></p>
