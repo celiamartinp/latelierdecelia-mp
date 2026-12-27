@@ -511,6 +511,56 @@ main{padding-left:4.6rem}
 .modo-cocina .columnas{font-size:1.15rem;line-height:1.6}
 .ficha{padding:1.2rem}
 }
+
+/* Libros/Favoritas: tamaño según cantidad (pocos como ahora; muchos, compactos como «Mis recetas») */
+.libros.compacto{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.7rem}
+.libros.compacto .libro img{aspect-ratio:16/9}
+.libros.compacto .libro .c{padding:.6rem .75rem .7rem}
+.libros.compacto .libro h3{font-size:.98rem}
+.libros.muy-compacto{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.6rem;padding:.4rem 0 1rem}
+.libros.muy-compacto .libro{display:flex;align-items:center;gap:.7rem;padding:.45rem .7rem .45rem .45rem;border-radius:14px}
+.libros.muy-compacto .libro img{width:58px;height:58px;flex:0 0 58px;aspect-ratio:auto;border-radius:10px}
+.libros.muy-compacto .libro .c{padding:0;min-width:0}
+.libros.muy-compacto .libro h3{font-size:.95rem;line-height:1.2}
+.libros.muy-compacto .libro .meta{font-size:.82rem}
+.grid.compacto{grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:.7rem}
+.grid.compacto .card{min-height:124px}
+.grid.compacto .card img{width:124px;height:124px;flex:0 0 124px}
+.grid.compacto .card .c{padding:2.7rem .85rem .7rem}
+.grid.compacto .card .fav,.grid.compacto .card .hecha,.grid.compacto .card .porhacer{width:34px;height:34px;top:.45rem}
+.grid.compacto .card .fav{right:.45rem}.grid.compacto .card .hecha{right:2.95rem}.grid.compacto .card .porhacer{right:5.45rem}
+.grid.muy-compacto{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.6rem;margin:.8rem 0}
+.grid.muy-compacto .card{min-height:86px;border-radius:14px}
+.grid.muy-compacto .card img{width:86px;height:86px;flex:0 0 86px}
+.grid.muy-compacto .card .c{padding:2.15rem .65rem .5rem .7rem;justify-content:flex-start}
+.grid.muy-compacto .card h3{font-size:.92rem;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.grid.muy-compacto .card .meta{font-size:.76rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.grid.muy-compacto .card .fav,.grid.muy-compacto .card .hecha,.grid.muy-compacto .card .porhacer{width:27px;height:27px;top:.35rem;font-size:.78rem}
+.grid.muy-compacto .card .fav{right:.35rem}.grid.muy-compacto .card .hecha{right:2.15rem}.grid.muy-compacto .card .porhacer{right:3.95rem}
+@media(max-width:720px){
+#inicio .libros.compacto .libro{flex-basis:64%}
+#inicio .libros.muy-compacto .libro{flex-basis:72%}
+.libros.compacto .libro{min-height:92px}
+.libros.compacto .libro img{width:92px;height:92px;flex:0 0 92px}
+.libros.compacto .libro h3,.libros.muy-compacto .libro h3{margin-right:0}
+.libros.muy-compacto .libro{min-height:68px}
+.libros.muy-compacto .libro img{width:58px;height:58px;flex:0 0 58px}
+#inicio .grid.compacto .card{flex-basis:74%}
+#inicio .grid.muy-compacto .card{flex-basis:66%}
+.grid.compacto .card{min-height:92px}
+.grid.compacto .card img{width:92px;height:92px;flex:0 0 92px}
+.grid.compacto .card .c{padding:.5rem .65rem .5rem .7rem}
+.grid.compacto .card h3{font-size:.94rem;margin-right:5.4rem}
+.grid.compacto .card .fav,.grid.compacto .card .hecha,.grid.compacto .card .porhacer{width:26px;height:26px;top:.35rem;font-size:.75rem}
+.grid.compacto .card .fav{right:.35rem}.grid.compacto .card .hecha{right:2.1rem}.grid.compacto .card .porhacer{right:3.85rem}
+.grid.muy-compacto .card{min-height:78px}
+.grid.muy-compacto .card img{width:78px;height:78px;flex:0 0 78px}
+.grid.muy-compacto .card .c{padding:.45rem .6rem .45rem .65rem}
+.grid.muy-compacto .card h3{font-size:.9rem;margin-right:4.9rem}
+.grid.muy-compacto .card .meta{font-size:.74rem}
+.grid.muy-compacto .card .fav,.grid.muy-compacto .card .hecha,.grid.muy-compacto .card .porhacer{width:24px;height:24px;top:.3rem;font-size:.7rem}
+.grid.muy-compacto .card .fav{right:.3rem}.grid.muy-compacto .card .hecha{right:1.95rem}.grid.muy-compacto .card .porhacer{right:3.6rem}
+}
 </style>
 </head>
 <body>
@@ -778,8 +828,8 @@ function estrella(r){return r.estrella?` <span class="estrella-${r.estrella}">�
 function distintivoFit(r){return r.fit?` <span class="fit">FIT</span>`:""}
 function card(r){return `<article class="card" onclick="ver('${r.id}')">${botonFav(r)}${botonHecha(r)}${botonPorHacer(r)}
   <img loading="lazy" src="${r.img}" alt="">
-  <div class="c"><h3>${r.t}${estrella(r)}${distintivoFit(r)}</h3>
-  <div class="meta">${r.cat}${r.ap?" · "+r.ap:""}<br>${r.fuente||""} · ${r.dif}${r.tiempo?" · "+r.tiempo:r.tiempoAprox?" · "+r.tiempoAprox:""}${kcalRacion(r)?" · ≈ "+kcalRacion(r)+" kcal/ración":""}${valoraciones[r.id]?"<br><span style=\"color:#d9a441\">"+"★".repeat(valoraciones[r.id])+"</span>":""}</div></div></article>`}
+  <div class="c"><h3>${r.t}</h3>
+  <div class="meta">${r.dif}${valoraciones[r.id]?"<br><span style=\"color:#d9a441\">"+"★".repeat(valoraciones[r.id])+"</span>":""}</div></div></article>`}
 
 function fotoCat(lista,c){
   const deCat=lista.filter(r=>r.cat===c);
@@ -801,6 +851,7 @@ function seccion(titulo, lista, abierta){
   <button class="cat-card" onclick="mostrar(${JSON.stringify(ids).replace(/"/g,"&quot;")},'${titulo.replace(/<[^>]+>/g,"")}')"><img loading="lazy" src="${fotoTodas}" alt="">
   <span><span class="n-cat">Ver todas</span><br><span class="n-num">${lista.length} recetas</span></span></button></div></details>`;
 }
+function claseDensidad(n){return n>12?" muy-compacto":n>6?" compacto":""}
 function seccionLibros(){
   const totalLibros = R.filter(r=>r.origen==="libros").length;
   const tarjetas = LIBROS.map(libro=>{
@@ -812,7 +863,7 @@ function seccionLibros(){
       <div class="meta">${libro.autor}<br>${lista.length} recetas</div></div></article>`;
   }).join("");
   return `<details><summary>De <b>libros</b> <span class="n">${totalLibros} recetas · y Club Fou de Pâtisserie aparte</span></summary>
-  <div class="libros">${tarjetas}</div></details>`;
+  <div class="libros${claseDensidad(LIBROS.length)}">${tarjetas}</div></details>`;
 }
 function inicio(){
   const v=listaVistas(), n=listaNuevas(), f=listaFavoritas();
@@ -823,13 +874,13 @@ function inicio(){
   h += ORIGENES.map(([k,n],i)=>k==="libros" ? seccionLibros() :
     seccion(n.replace(/Mis recetas/,"<b>Mis recetas</b>"), R.filter(r=>r.origen===k), false)).join("");
   h += `<details><summary>♥ <b>Favoritas</b> <span class="n">${f.length} recetas</span></summary>
-    ${f.length?`<div class="grid">${f.map(card).join("")}</div>`:`<p class="vacio">Toca el corazón de una receta para guardarla aquí.</p>`}</details>`;
+    ${f.length?`<div class="grid${claseDensidad(f.length)}">${f.map(card).join("")}</div>`:`<p class="vacio">Toca el corazón de una receta para guardarla aquí.</p>`}</details>`;
   const hechas=listaRealizadas();
   h += `<details><summary>✅ <b>Ya cocinadas</b> <span class="n">${hechas.length} ya hechas</span></summary>
-    ${hechas.length?`<div class="grid">${hechas.map(card).join("")}</div>`:`<p class="vacio">Marca el ✅ de una receta cuando la hagas y aparecerá aquí.</p>`}</details>`;
+    ${hechas.length?`<div class="grid${claseDensidad(hechas.length)}">${hechas.map(card).join("")}</div>`:`<p class="vacio">Marca el ✅ de una receta cuando la hagas y aparecerá aquí.</p>`}</details>`;
   const pendientes=listaPorHacer();
   h += `<details><summary>📋 <b>Quiero hacerla</b> <span class="n">${pendientes.length} recetas</span></summary>
-    ${pendientes.length?`<div class="grid">${pendientes.map(card).join("")}</div>`:`<p class="vacio">Marca el 📋 de una receta que quieras hacer y aparecerá aquí.</p>`}</details>`;
+    ${pendientes.length?`<div class="grid${claseDensidad(pendientes.length)}">${pendientes.map(card).join("")}</div>`:`<p class="vacio">Marca el 📋 de una receta que quieras hacer y aparecerá aquí.</p>`}</details>`;
   h += `<details><summary>Por <b>categoría</b></summary><div class="cats-grid">${
     CATS.filter(c=>R.some(r=>r.cat===c)).map(c=>tarjetaCat(c,R)).join("")}</div></details>`;
   h += `<details><summary>Colecciones <b>especiales</b></summary><div class="cats">${
