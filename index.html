@@ -12,7 +12,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Recetas de Celia</title>
+<title>L'atelier de Celia — Recetas</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%0A%3Cg%20fill%3D%22%23e59db4%22%3E%0A%3Crect%20x%3D%2213%22%20y%3D%229%22%20width%3D%2238%22%20height%3D%2213%22%20rx%3D%226.5%22%2F%3E%0A%3Crect%20x%3D%2215%22%20y%3D%2218%22%20width%3D%2210%22%20height%3D%2228%22%20rx%3D%224%22%2F%3E%0A%3Crect%20x%3D%2211%22%20y%3D%2250%22%20width%3D%2242%22%20height%3D%226%22%20rx%3D%223%22%2F%3E%0A%3C%2Fg%3E%0A%3Ccircle%20cx%3D%2220%22%20cy%3D%2215.5%22%20r%3D%223%22%20fill%3D%22%23ffffff%22%2F%3E%0A%3Cpath%20d%3D%22M30%2022%20L30%2030%22%20stroke%3D%22%23c97f9a%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M24%2032%20L54%2032%20C54%2043%2047%2049%2039%2049%20C31%2049%2024%2043%2024%2032%20Z%22%20fill%3D%22%23f3c3d2%22%2F%3E%0A%3Cpath%20d%3D%22M24%2032%20L54%2032%22%20stroke%3D%22%23c97f9a%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3C%2Fsvg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%0A%3Cg%20fill%3D%22%23e59db4%22%3E%0A%3Crect%20x%3D%2213%22%20y%3D%229%22%20width%3D%2238%22%20height%3D%2213%22%20rx%3D%226.5%22%2F%3E%0A%3Crect%20x%3D%2215%22%20y%3D%2218%22%20width%3D%2210%22%20height%3D%2228%22%20rx%3D%224%22%2F%3E%0A%3Crect%20x%3D%2211%22%20y%3D%2250%22%20width%3D%2242%22%20height%3D%226%22%20rx%3D%223%22%2F%3E%0A%3C%2Fg%3E%0A%3Ccircle%20cx%3D%2220%22%20cy%3D%2215.5%22%20r%3D%223%22%20fill%3D%22%23ffffff%22%2F%3E%0A%3Cpath%20d%3D%22M30%2022%20L30%2030%22%20stroke%3D%22%23c97f9a%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3Cpath%20d%3D%22M24%2032%20L54%2032%20C54%2043%2047%2049%2039%2049%20C31%2049%2024%2043%2024%2032%20Z%22%20fill%3D%22%23f3c3d2%22%2F%3E%0A%3Cpath%20d%3D%22M24%2032%20L54%2032%22%20stroke%3D%22%23c97f9a%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3C%2Fsvg%3E">
 <meta name="author" content="Celia">
@@ -31,6 +31,7 @@ h1{font-weight:300;font-size:clamp(2rem,6vw,3.4rem);letter-spacing:.04em;margin:
 h1 b{font-weight:800;color:var(--acento)}
 .sub{color:var(--suave);margin:.3rem 0 .2rem}
 .leyenda{color:var(--suave);font-size:.9rem;margin:0 0 1.2rem}
+.titulo-sub{letter-spacing:.35em;text-transform:uppercase;color:var(--acento);font-size:.95rem;margin:.1rem 0 .2rem}
 .buscador{max-width:640px;margin:0 auto;display:flex;gap:.5rem}
 .buscador input{flex:1;padding:.85rem 1.1rem;border:1px solid var(--linea);border-radius:999px;
 background:var(--papel);font-size:1rem;color:var(--texto)}
@@ -181,14 +182,15 @@ html{overflow-y:scroll;scrollbar-width:auto;scrollbar-color:var(--acento) #efe6d
   <div class="barra-pulgar" id="barraPulgar"></div>
 </div>
 <nav class="menu-lateral" id="menuLateral" aria-label="Navegación de recetas" aria-hidden="true">
-  <h2>RECETAS DE <b>CELIA</b></h2>
+<h2>L'atelier de <b>Celia</b></h2>
   <p class="menu-sub">Encuentra tus recetas por origen, libro, categoría o colección.</p>
   <div class="buscador-menu"><input id="qMenu" type="search" placeholder="Busca por nombre, ingrediente o autor…"
     oninput="buscarDesdeMenu(this.value)"></div>
   <div id="menuContenido"></div>
 </nav>
 <header>
-  <h1>RECETAS DE <b>CELIA</b></h1>
+  <h1>L'atelier de <b>Celia</b></h1>
+  <p class="titulo-sub">Recetas</p>
   <p class="sub" id="total"></p>
   <p class="leyenda"><span class="estrella-amarilla">★</span> mi favorita · <span class="estrella-azul">★</span> hay varias versiones</p>
   <div class="buscador"><input id="q" type="search" placeholder="Busca por nombre, ingrediente o autor… (prueba «chantilly»)"></div>
@@ -269,7 +271,7 @@ function alternarFav(id){
   if(!$("resultados").hidden && $("resultados").dataset.vista==="favoritas") verFavoritas();
 }
 function registrarVista(id){
-  vistas=[id,...vistas.filter(x=>x!==id)].slice(0,24);
+  vistas=[id,...vistas.filter(x=>x!==id)].slice(0,12);
   guardarLS("recetasCeliaVistas",vistas);
 }
 function listaFavoritas(){return R.filter(r=>esFav(r.id))}
@@ -284,15 +286,15 @@ function verRecientes(){
   $("resultados").innerHTML=`<a class="volver" onclick="volver()">← Volver</a>
   <h2>Recientes</h2>
   <div class="grupo-recientes"><h3>Vistas recientemente</h3>
-  ${v.length?`<div class="grid">${v.map(card).join("")}</div>`:`<p class="vacio">Todavía no has abierto ninguna receta en este navegador.</p>`}</div>
+  ${v.length?`<div class="grid">${v.slice(0,8).map(card).join("")}</div>`:`<p class="vacio">Todavía no has abierto ninguna receta en este navegador.</p>`}</div>
   <div class="grupo-recientes"><h3>Añadidas recientemente</h3>
-  <div class="grid">${n.map(card).join("")}</div></div>`;
+  <div class="grid">${n.slice(0,8).map(card).join("")}</div></div>`;
   window.scrollTo(0,0);
 }
 const FILTROS = [["fit","Fit"],["saludable","Saludable"],["rapida","Rápida ≤30 min"],["corta","Corta"],["sinhorno","Sin horno"],
 ["singluten","Sin gluten"],["airfryer","Airfryer"],["thermomix","Thermomix / robot"],
 ["amarilla","★ Preferidas"],["azul","★ Versiones"]];
-$("total").textContent = R.length + " recetas";
+$("total").textContent = R.length + " en tu colección";
 $("filtros").innerHTML = FILTROS.map(([k,n])=>`<button class="chip" data-f="${k}">${n}</button>`).join("");
 document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{
   filtrosOn.has(b.dataset.f)?filtrosOn.delete(b.dataset.f):filtrosOn.add(b.dataset.f);
@@ -348,8 +350,8 @@ function inicio(){
   const v=listaVistas(), n=listaNuevas(), f=listaFavoritas();
   h += `<details><summary><b>Recientes</b> <span class="n">vistas y añadidas nuevas</span></summary>
     <div class="grupo-recientes"><h3>Vistas recientemente</h3>
-    ${v.length?`<div class="grid">${v.slice(0,12).map(card).join("")}</div>`:`<p class="vacio">Todavía no has abierto ninguna receta en este navegador.</p>`}
-    <h3>Añadidas recientemente</h3><div class="grid">${n.map(card).join("")}</div></div></details>`;
+    ${v.length?`<div class="grid">${v.slice(0,8).map(card).join("")}</div>`:`<p class="vacio">Todavía no has abierto ninguna receta en este navegador.</p>`}
+    <h3>Añadidas recientemente</h3><div class="grid">${n.slice(0,8).map(card).join("")}</div></div></details>`;
   h += `<details><summary>♥ <b>Favoritas</b> <span class="n">${f.length} recetas</span></summary>
     ${f.length?`<div class="grid">${f.map(card).join("")}</div>`:`<p class="vacio">Toca el corazón de una receta para guardarla aquí.</p>`}</details>`;
   h += `<details><summary>Por <b>categoría</b></summary><div class="cats-grid">${
@@ -621,7 +623,7 @@ async function crearImagenReceta(){
   let y=margen;
   ctx.textBaseline="top";
   ctx.fillStyle="#a06a7e"; ctx.font='700 26px "Avenir Next","Segoe UI",system-ui,sans-serif';
-  ctx.fillText("RECETAS DE CELIA",margen,y); y+=46;
+  ctx.fillText("L'ATELIER DE CELIA · RECETAS",margen,y); y+=46;
   ctx.fillStyle="#463b31"; ctx.font=fuenteTitulo;
   for(const linea of titulo){ctx.fillText(linea,margen,y);y+=64;}
   y+=18; ctx.fillStyle="#93836f"; ctx.font=fuenteMeta;
@@ -653,7 +655,7 @@ async function crearImagenReceta(){
   y+=18; ctx.fillStyle="#a06a7e"; ctx.font='700 28px "Avenir Next","Segoe UI",system-ui,sans-serif';
   ctx.fillText("© Celia · Todos los derechos reservados",margen,y); y+=40;
   ctx.fillStyle="#93836f"; ctx.font=fuenteMeta;
-  ctx.fillText("celiamartinp.github.io/recetas",margen,y); y+=40;
+  ctx.fillText("celiamartinp.github.io/latelierdecelia-mp",margen,y); y+=40;
   ctx.fillText("No copiar ni redistribuir sin permiso de Celia.",margen,y);
   /* Marca de agua suave en diagonal por toda la imagen */
   ctx.save();
@@ -663,7 +665,7 @@ async function crearImagenReceta(){
   ctx.textAlign="center";
   for(let wy=-canvas.height;wy<canvas.height;wy+=260)
     for(let wx=-ancho;wx<=ancho;wx+=620)
-      ctx.fillText("© Celia · Recetas de Celia",wx,wy);
+      ctx.fillText("© Celia · L'atelier de Celia",wx,wy);
   ctx.restore();
   return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("No se pudo crear la imagen")),"image/png"));
 }

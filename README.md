@@ -3,7 +3,7 @@
 Colección personal de recetas de Celia, reunida y ordenada para su uso privado
 y para compartirla solo con quien ella decida.
 
-Página: https://celiamartinp.github.io/recetas/
+Página: https://celiamartinp.github.io/latelierdecelia-mp/
 
 ## Derechos
 
