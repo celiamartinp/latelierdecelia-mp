@@ -80,6 +80,8 @@ border:1px solid var(--linea);background:rgba(255,253,248,.92);color:#8a7a63;fon
 .porhacer.on{background:#b7791f;border-color:#b7791f;color:#fff}
 .porhacer-ficha{position:static;width:auto;height:auto;border-radius:999px;padding:.45rem 1rem;font-size:.95rem}
 .hecha-ficha{position:static;width:auto;height:auto;border-radius:999px;padding:.45rem 1rem;font-size:.95rem}
+.tabla-semanal{border-collapse:collapse;width:100%;min-width:640px}
+.tabla-semanal th,.tabla-semanal td{border-bottom:1px solid var(--linea);padding:.5rem;text-align:left;vertical-align:top}
 .valoracion{border-top:1px solid var(--linea);margin-top:1.6rem;padding-top:1rem}
 .valoracion .estrellas button{border:0;background:none;font-size:1.9rem;cursor:pointer;color:#d8c9ae;padding:.1rem;line-height:1}
 .valoracion .estrellas button.on{color:#e3a008}
@@ -833,7 +835,7 @@ function verMenu(){
   $("resultados").dataset.vista="menu";
   const comensales=menuElegido.comensales||4;
   $("resultados").innerHTML=`<a class="volver" onclick="volver()">← Volver</a>
-  <h2>Crear <b>menú</b></h2>
+  <h2>Menú <b>puntual</b></h2>
   <div class="ficha" style="margin:0">
     <p>Elige los entrantes, platos principales y postres que quieras —puedes añadir más de cada uno con <b>+ Añadir otro</b>, o pulsar <b>Sugerir</b>—,
     di cuántos comensales sois y te preparo la lista de la compra con todo lo que necesitas.</p>
@@ -987,6 +989,26 @@ function kcalIngrediente(linea){
 }
 function kcalReceta(r){ return Math.round(r.ing.reduce((a,l)=>a+kcalIngrediente(l),0)); }
 function kcalRacion(r){ const k=kcalReceta(r); return k?Math.round(k/4):0; }
+
+function htmlListaCompra(elegidas,personas,titulo){
+  const total=new Map(), sinCantidad=[];
+  for(const {r,rac} of elegidas){
+    const factor=(rac||personas)/4;
+    for(const linea of r.ing){
+      const ing=parseIngrediente(linea);
+      if(!ing){ if(!sinCantidad.includes(linea)) sinCantidad.push(linea); continue; }
+      let cant=ing.cantidad*factor, unidad=ing.unidad;
+      if(unidad==="kg"){cant*=1000;unidad="g";} if(unidad==="l"){cant*=1000;unidad="ml";}
+      const clave=norm(ing.nombre)+"|"+unidad;
+      const prev=total.get(clave)||{nombre:ing.nombre,unidad,cantidad:0};
+      prev.cantidad+=cant; total.set(clave,prev);
+    }
+  }
+  const fmtC=c=>c>=100?String(Math.round(c)):String(Math.round(c*10)/10).replace(".",",");
+  const items=[...total.values()].sort((a,b)=>a.nombre.localeCompare(b.nombre,"es"));
+  return `<h3>${titulo}</h3><ul>${items.map(i=>`<li onclick="this.classList.toggle('hecho')">${fmtC(i.cantidad)}${i.unidad?" "+i.unidad:""} de ${i.nombre}</li>`).join("")}
+    ${sinCantidad.map(x=>`<li onclick="this.classList.toggle('hecho')">${x} <span class="meta">(sin cantidad en la receta)</span></li>`).join("")}</ul>`;
+}
 function crearListaCompra(){
   const comensales=Math.max(1,parseInt($("menuComensales").value)||4);
   menuElegido=leerMenuActual();
@@ -1032,6 +1054,72 @@ function crearListaCompra(){
 async function copiarListaCompra(){
   try{await navigator.clipboard.writeText($("listaCompra").dataset.texto);$("avisoLista").textContent=" Lista copiada ✓";}
   catch(e){$("avisoLista").textContent=" No se pudo copiar; haz una captura de la lista.";}
+}
+
+const DIAS=["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+let semanal=leerLS("recetasCeliaSemanal",{personas:2,dias:{}});
+function opcionesSemanal(sel){
+  const lista=[...R].sort((a,b)=>a.t.localeCompare(b.t,"es"));
+  return `<option value="">—</option>`+lista.map(r=>`<option value="${r.id}"${r.id===sel?" selected":""}>${r.t}</option>`).join("");
+}
+function verSemanal(){
+  cerrarMenu();
+  $("inicio").hidden=true;$("ficha").hidden=true;$("resultados").hidden=false;
+  $("resultados").dataset.vista="semanal";
+  const personas=semanal.personas||2;
+  $("resultados").innerHTML=`<a class="volver" onclick="volver()">← Volver</a>
+  <h2>Menú <b>semanal</b></h2>
+  <div class="ficha" style="margin:0">
+    <p>Para el día a día: comida y cena de cada día, con las calorías aproximadas por día y de la semana,
+    y la lista de la compra de toda la semana. El menú puntual queda aparte, para ocasiones.</p>
+    <div class="convertidor">
+      <div class="fila"><label>Para cuántas personas <input id="semPersonas" type="number" min="1" max="20" value="${personas}" style="width:5rem"></label>
+      <button class="chip" type="button" onclick="sugerirSemana()">Sugerir semana</button>
+      <button class="accion" type="button" onclick="calcularSemana()">Calcular calorías y lista de la compra</button></div>
+      <div style="overflow-x:auto;margin-top:1rem"><table class="tabla-semanal">
+        <thead><tr><th>Día</th><th>Comida</th><th>Cena</th><th>kcal aprox./persona</th></tr></thead>
+        <tbody>${DIAS.map(d=>{const dia=(semanal.dias||{})[d]||{};return `<tr><td><b>${d}</b></td>
+          <td><select id="sem-${d}-comida" style="width:100%;padding:.5rem">${opcionesSemanal(dia.comida)}</select></td>
+          <td><select id="sem-${d}-cena" style="width:100%;padding:.5rem">${opcionesSemanal(dia.cena)}</select></td>
+          <td id="kcal-${d}">—</td></tr>`;}).join("")}</tbody>
+      </table></div>
+      <div id="resultadoSemana"></div>
+    </div>
+    <p class="meta">Calorías aproximadas por persona y comida, estimadas desde los ingredientes tomando cada receta para 4 raciones.
+    Se guarda en tu navegador al calcular.</p>
+  </div>`;
+  window.scrollTo(0,0);
+}
+function sugerirSemana(){
+  const principales=R.filter(r=>["Platos salados","Guisos y carnes","Pasta, arroz y masas saladas","Entrantes y ensaladas"].includes(r.cat));
+  for(const d of DIAS) for(const comida of ["comida","cena"]){
+    const r=principales[Math.floor(Math.random()*principales.length)];
+    const sel=$("sem-"+d+"-"+comida); if(sel&&r) sel.value=r.id;
+  }
+}
+function calcularSemana(){
+  const personas=Math.max(1,parseInt($("semPersonas").value)||2);
+  semanal={personas,dias:{}};
+  const elegidas=[]; let kcalSemana=0;
+  for(const d of DIAS){
+    semanal.dias[d]={};
+    let kcalDia=0;
+    for(const comida of ["comida","cena"]){
+      const id=$("sem-"+d+"-"+comida).value; semanal.dias[d][comida]=id;
+      const r=R.find(x=>x.id===id);
+      if(r){ kcalDia+=kcalRacion(r); elegidas.push({plato:d+" · "+comida,r,rac:personas}); }
+    }
+    kcalSemana+=kcalDia;
+    const celda=$("kcal-"+d); if(celda) celda.textContent=kcalDia?("≈ "+kcalDia+" kcal"):"—";
+  }
+  guardarLS("recetasCeliaSemanal",semanal);
+  const caja=$("resultadoSemana");
+  if(!elegidas.length){caja.innerHTML=`<p class="vacio">Elige alguna comida o pulsa «Sugerir semana».</p>`;return;}
+  caja.innerHTML=`<p><b>Calorías de la semana aprox.: ≈ ${kcalSemana} kcal por persona</b> · media de ≈ ${Math.round(kcalSemana/7)} kcal al día en comida y cena.</p>`
+    +htmlListaCompra(elegidas,personas,"Lista de la compra de la semana");
+  caja.dataset.texto="Menú semanal para "+personas+" — L'atelier de Celia\n"+
+    elegidas.map(({plato,r})=>plato+": "+r.t).join("\n")+
+    "\nCalorías aprox.: "+kcalSemana+" kcal por persona en la semana";
 }
 function verContacto(){
   cerrarMenu();
@@ -1129,7 +1217,8 @@ function construirMenu(){
       <span>${n}</span><span class="n">${R.filter(r=>r.col.includes(k)).length}</span></button>`).join("");
   $("menuContenido").innerHTML=`
     <button class="menu-item" type="button" onclick="irInicio()"><span>Inicio</span><span class="n">${R.length}</span></button>
-    <button class="menu-item" type="button" onclick="verMenu()"><span>🍽 Crear menú</span><span class="n">y lista de la compra</span></button>
+    <button class="menu-item" type="button" onclick="verMenu()"><span>🍽 Menú puntual</span><span class="n">y lista de la compra</span></button>
+    <button class="menu-item" type="button" onclick="verSemanal()"><span>🗓 Menú semanal</span><span class="n">día a día</span></button>
     <button class="menu-item" type="button" onclick="cerrarMenu();verFavoritas()"><span>♥ Favoritas</span><span class="n">${listaFavoritas().length}</span></button>
     <button class="menu-item" type="button" onclick="cerrarMenu();verRealizadas()"><span>✓ Recetas realizadas</span><span class="n">${listaRealizadas().length}</span></button>
     <button class="menu-item" type="button" onclick="cerrarMenu();verPorHacer()"><span>🔖 Por hacer</span><span class="n">${listaPorHacer().length}</span></button>
