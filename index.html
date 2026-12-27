@@ -687,6 +687,9 @@ function modificablesDe(r){
 function pintarIngredientes(){
   $("ing").innerHTML=actual.ing.map(i=>`<li onclick="this.classList.toggle('hecho')">${escalar(i,factor)}</li>`).join("");
   $("factorTxt").textContent="× "+(Math.round(factor*100)/100).toString().replace(".",",");
+  const kc=$("kcalConvertidor");
+  if(kc&&actual){const rac=Math.max(1,Math.round(racionesEstimadas(actual)*factor));
+    kc.textContent=kcalRacion(actual)?("≈ "+rac+" raciones · ≈ "+kcalRacion(actual)+" kcal/ración · ≈ "+(kcalRacion(actual)*rac).toLocaleString("es")+" kcal en total"):"";}
 }
 
 
@@ -837,7 +840,7 @@ function ver(id){
         style="width:4.5rem;padding:.45rem"> minutos</label>
       <button type="button" class="temporizador" onclick="temporizadorPropio(this)">Poner temporizador</button></span>
       <span class="aviso-compartir" id="avisoCompartir" role="status"></span> <span class="meta" id="avisoTemporizador" role="status"></span></p>
-    <div class="convertidor"><b>Convertidor de cantidades</b> <span id="factorTxt">× 1</span> <span class="meta">(receta estimada para ≈ ${racionesEstimadas(actual)} raciones${kcalRacion(actual)?" · ≈ "+kcalRacion(actual)+" kcal/ración":""})</span><br>
+    <div class="convertidor"><b>Convertidor de cantidades</b> <span id="factorTxt">× 1</span> <span class="meta">(<span id="kcalConvertidor"></span>)</span><br>
       <button class="chip" onclick="factor=0.5;pintarIngredientes()">Mitad</button>
       <button class="chip" onclick="factor=1;pintarIngredientes()">Original</button>
       <button class="chip" onclick="factor=2;pintarIngredientes()">Doble</button>
