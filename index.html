@@ -298,42 +298,125 @@ function buscar(){
   });
   mostrar(lista.map(r=>r.id), q?`Resultados para «${$("q").value.trim()}»`:"Resultados");
 }
-let actual=null, factor=1;
+let actual=null, factor=1, modificablesActual=[];
 const FRACCIONES = {"¼":0.25,"½":0.5,"¾":0.75,"⅓":1/3,"⅔":2/3,"⅛":0.125,"⅜":0.375,"⅝":0.625,"⅞":0.875,"⅕":0.2,"⅖":0.4,"⅗":0.6,"⅘":0.8,"⅙":1/6,"⅚":5/6};
-const RE_CANTIDAD = /(\d+\s*[¼½¾⅓⅔⅛⅜⅝⅞⅕⅖⅗⅘⅙⅚]|\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:[.,]\d+)?|[¼½¾⅓⅔⅛⅜⅝⅞⅕⅖⅗⅘⅙⅚])(\s*(?:de\s+)?(?:kg|g|mg|ml|cl|dl|l|litros?|cucharadas?(?:\s+(?:soperas?|de\s+postre|de\s+café|colmad[ao]s?|rasas?))?|cucharaditas?(?:\s+(?:colmad[ao]s?|rasas?))?|cdas?\.?|cdtas?\.?|tazas?|vasos?|dientes?|ramitas?|hojas?|unidades?|piezas?|lonchas?|filetes?|huevos?|yemas?|claras?|pizcas?|sobres?|latas?|botes?|paquetes?|cabezas?|manojos?)\b)?/gi;
+const PALABRAS_CANTIDAD = {"un cuarto":0.25,"tres cuartos":0.75,"un par":2,"una par":2,
+  "media":0.5,"medio":0.5,"un":1,"una":1,"uno":1,"unas":1,"unos":1,"dos":2,"tres":3,"cuatro":4,
+  "cinco":5,"seis":6,"siete":7,"ocho":8,"nueve":9,"diez":10,"once":11,"doce":12};
+const UNIDADES = "kg|g|mg|gramos?|ml|cl|dl|l|litros?|mililitros?|oz|onzas?|libras?|cucharadas?(?:\\s+(?:soperas?|de\\s+postre|de\\s+café|colmad[ao]s?|rasas?))?|cucharaditas?(?:\\s+(?:colmad[ao]s?|rasas?))?|cdas?\\.?|cdtas?\\.?|tazas?|vasos?|dientes?|ramitas?|ramas?|tallos?|hojas?|láminas?|rebanadas?|lonchas?|filetes?|trozos?|unidades?|piezas?|porciones?|huevos?|yemas?|claras?|pizcas?|pellizcos?|chorros?|chorritos?|puñados?|gotas?|sobres?|latas?|botes?|paquetes?|cabezas?|manojos?|vainas?|tandas?";
+const RE_NUMERO = "(?:\\d{1,3}(?:\\.\\d{3})+(?:,\\d+)?|\\d+\\s+y\\s+\\d+\\/\\d+|\\d+\\s*[¼½¾⅓⅔⅛⅜⅝⅞⅕⅖⅗⅘⅙⅚]|\\d+\\s+\\d+\\/\\d+|\\d+\\/\\d+|\\d+(?:[.,]\\d+)?|[¼½¾⅓⅔⅛⅜⅝⅞⅕⅖⅗⅘⅙⅚])";
+const RE_CANTIDAD = new RegExp("("+RE_NUMERO+")(\\s*(?:de\\s+)?(?:"+UNIDADES+")\\b)?","gi");
+const RE_PALABRA = /\b(un cuarto|tres cuartos|un par|una par|media|medio|unas|unos|una|uno|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)\b/gi;
 function valorCantidad(txt){
-  txt=txt.trim();
-  let m=txt.match(/^(\d+)\s*([¼½¾⅓⅔⅛⅜⅝⅞⅕⅖⅗⅘⅙⅚])$/);
+  txt=txt.trim().toLowerCase();
+  if(PALABRAS_CANTIDAD[txt]!==undefined) return PALABRAS_CANTIDAD[txt];
+  let m=txt.match(/^(\d+)\s+y\s+(\d+)\/(\d+)$/);
+  if(m) return +m[1]+(+m[2]/+m[3]);
+  m=txt.match(/^(\d+)\s*([¼½¾⅓⅔⅛⅜⅝⅞⅕⅖⅗⅘⅙⅚])$/);
   if(m) return +m[1]+FRACCIONES[m[2]];
   if(FRACCIONES[txt]!==undefined) return FRACCIONES[txt];
   m=txt.match(/^(\d+)\s+(\d+)\/(\d+)$/);
   if(m) return +m[1]+(+m[2]/+m[3]);
   m=txt.match(/^(\d+)\/(\d+)$/);
   if(m) return +m[1]/+m[2];
+  if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(txt)) return parseFloat(txt.replace(/\./g,"").replace(",","."));
   return parseFloat(txt.replace(",","."));
 }
 function fmt(n){
   const r=Math.round(n*100)/100;
-  return (Number.isInteger(r)?String(r):String(r)).replace(".",",");
+  return String(r).replace(".",",");
+}
+// Números que describen, no miden cantidad: % de cacao, cm de grosor, °C, harina T55/W280,
+// tipo 55, ratios 80/20, tiempos, pulgadas, cantidades «por persona» y encabezados con «:».
+function esProtegido(cadena,ini,fin,txt){
+  const antes=cadena.slice(Math.max(0,ini-14),ini), despues=cadena.slice(fin,fin+34);
+  if(/[A-Za-zÁÉÍÓÚÑáéíóúñ]$/.test(antes)) return true;               // T55, X58, W280
+  if(/\bW\s*$/.test(antes)||/\bW\s*[\d.,]+\s*[-–—]\s*$/.test(antes)) return true; // W 280–320
+  if(/^\s+y\s+[\d.,]+\s*(°|%|cm\b|mm\b)/i.test(despues)) return true; // entre 40 y 50 °C
+  if(/\btipo\s*$/i.test(antes)) return true;                        // harina tipo 55
+  if(/^\s*(%|°|cm\b|mm\b|pulgadas?\b|grados\b|horas?\b|minutos?\b|min\b)/i.test(despues)) return true;
+  if(/^[A-Za-zÁÉÍÓÚÑáéíóúñ]/.test(despues)) return true;            // 100s and 1000s
+  const rango=despues.match(/^\s*[-–—]\s*[\d¼½¾⅓⅔⅛⅜⅝⅞.,\/]+\s*(%|°|cm\b|mm\b|pulgadas?\b|grados\b)/i);
+  if(rango) return true;                                            // 60-70 %, 2-3 cm, 25-30 °C
+  const ratio=txt.match(/^(\d+)\/(\d+)$/);
+  if(ratio && ((+ratio[1]>=10&&+ratio[2]>=10)||/^0/.test(ratio[1]))) return true; // 80/20, 00/0
+  if(/^[^,;()]*\bpor persona\b/i.test(despues)) return true;        // 75 g por persona
+  return false;
 }
 function escalar(linea,f){
-  if(f===1)return linea;
-  return linea.replace(RE_CANTIDAD,(m,n,u,offset,cadena)=>{
-    const despues=cadena.slice(offset+m.length,offset+m.length+3);
-    if(/^\s*(%|°|cm\b|mm\b)/.test(despues)) return m; // porcentajes, grados y medidas de molde no se escalan
+  if(f===1 || /:\s*$/.test(linea.trim())) return linea;
+  let salida=linea.replace(RE_CANTIDAD,(m,n,u,offset,cadena)=>{
+    if(esProtegido(cadena,offset,offset+n.length,n)) return m;
     const v=valorCantidad(n);
     if(!isFinite(v)||v===0) return m;
     return fmt(v*f)+(u||"");
   });
+  // Cantidades en palabras: media cucharadita, un cuarto, una pizca, dos onzas…
+  salida=salida.replace(RE_PALABRA,(m,p,offset,cadena)=>{
+    const antes=cadena.slice(0,offset), despues=cadena.slice(offset+m.length);
+    const alPrincipio=/(^|[:;,]\s*|\bo\s+|\by\s+|\bmás\s+|\bde\s+)$/i.test(antes);
+    if(!alPrincipio) return m;
+    if(/^\s+(especias|colores)\b/i.test(despues)) return m;          // cinco especias, dos colores
+    
+    const v=PALABRAS_CANTIDAD[p.toLowerCase()];
+    if(v===undefined) return m;
+    return fmt(v*f);
+  });
+  return salida;
+}
+function unidadTras(cadena,fin){
+  const resto=cadena.slice(fin);
+  let m=resto.match(new RegExp("^\\s*(?:de\\s+)?("+UNIDADES+")\\b","i"));
+  if(m) return m[1];
+  m=resto.match(/^\s*(?:de\s+)?([A-Za-zÁÉÍÓÚÑáéíóúñ]+)/);
+  if(m && !/^(de|con|en|para|o|y|a|al|del|sin|por)$/i.test(m[1])) return m[1];
+  return "";
 }
 function cantidadBase(linea){
-  // Primera cantidad de la línea, con su unidad, sea gramos, kilos, tazas, dientes…
-  const re=new RegExp(RE_CANTIDAD.source,"i");
-  const m=linea.match(re);
-  if(!m) return null;
-  const v=valorCantidad(m[1]);
-  if(!isFinite(v)||v===0) return null;
-  return {valor:v, unidad:(m[2]||"").trim().replace(/^de\s+/,"")};
+  // Primera cantidad real de la línea (número o palabra), saltando las descriptivas.
+  if(/:\s*$/.test(linea.trim())) return null;
+  const candidatos=[];
+  const reNum=new RegExp(RE_CANTIDAD.source,"gi"); let m;
+  while((m=reNum.exec(linea))){
+    if(esProtegido(linea,m.index,m.index+m[1].length,m[1])) continue;
+    const v=valorCantidad(m[1]);
+    if(!isFinite(v)||v===0) continue;
+    let unidad=(m[2]||"").trim().replace(/^de\s+/i,"");
+    if(!unidad){ // rango: 15-20 g → la unidad va tras el segundo número
+      const tras=linea.slice(m.index+m[0].length);
+      const rg=tras.match(new RegExp("^\\s*[-–—]\\s*"+RE_NUMERO+"\\s*(?:de\\s+)?("+UNIDADES+")\\b","i"));
+      if(rg) unidad=rg[1];
+    }
+    if(!unidad) unidad=unidadTras(linea,m.index+m[0].length);
+    candidatos.push({pos:m.index,valor:v,unidad});
+    break;
+  }
+  const rePal=new RegExp(RE_PALABRA.source,"gi");
+  while((m=rePal.exec(linea))){
+    const antes=linea.slice(0,m.index), despues=linea.slice(m.index+m[0].length);
+    if(!/(^|[:;,]\s*|\bo\s+|\by\s+|\bmás\s+|\bde\s+)$/i.test(antes)) continue;
+    if(/^\s+(especias|colores)\b/i.test(despues)) continue;
+    
+    candidatos.push({pos:m.index,valor:PALABRAS_CANTIDAD[m[1].toLowerCase()],
+      unidad:unidadTras(linea,m.index+m[0].length)});
+    break;
+  }
+  if(!candidatos.length) return null;
+  candidatos.sort((a,b)=>a.pos-b.pos);
+  const c=candidatos[0];
+  return {valor:c.valor,unidad:c.unidad};
+}
+function modificablesDe(r){
+  // Una opción por ingrediente; las líneas compuestas se parten por comas.
+  const opciones=[];
+  for(const linea of r.ing){
+    if(/:\s*$/.test(linea.trim())) continue;
+    for(const trozo of linea.split(/,\s+|;\s+/)){
+      const c=cantidadBase(trozo);
+      if(c) opciones.push({etiqueta:trozo.trim(),valor:c.valor,unidad:c.unidad});
+    }
+  }
+  return opciones;
 }
 function pintarIngredientes(){
   $("ing").innerHTML=actual.ing.map(i=>`<li onclick="this.classList.toggle('hecho')">${escalar(i,factor)}</li>`).join("");
@@ -342,7 +425,7 @@ function pintarIngredientes(){
 function ver(id){
   actual=R.find(r=>r.id===id); factor=1;
   registrarVista(id);
-  const modificables=actual.ing.map((i,x)=>[i,x,cantidadBase(i)]).filter(([i,x,c])=>c);
+  modificablesActual=modificablesDe(actual); const modificables=modificablesActual;
   $("inicio").hidden=true;$("resultados").hidden=true;$("ficha").hidden=false;
   $("ficha").innerHTML=`<a class="volver" onclick="volver()">← Volver</a>
   <div class="ficha">
@@ -359,7 +442,7 @@ function ver(id){
       <button class="accion" onclick="factor=parseFloat(document.getElementById('fx').value)||1;pintarIngredientes()">Aplicar</button>
       ${modificables.length?`<div class="fila"><label>Tengo <input id="tengo" type="number" step="any" min="0" style="width:6rem">
       <span id="unidadBase"></span> de</label>
-      <select id="ingBase" onchange="actualizarUnidad()">${modificables.map(([i,x,c])=>`<option value="${x}">${i}</option>`).join("")}</select>
+      <select id="ingBase" onchange="actualizarUnidad()">${modificables.map((o,x)=>`<option value="${x}">${o.etiqueta}</option>`).join("")}</select>
       <button class="accion" onclick="desdeCantidad()">Recalcular todo</button></div>`:""}
     </div>
     <div class="columnas">
@@ -373,14 +456,50 @@ function ver(id){
 }
 function actualizarUnidad(){
   const sel=$("ingBase"); if(!sel) return;
-  const c=cantidadBase(actual.ing[+sel.value]);
-  $("unidadBase").textContent=c&&c.unidad?c.unidad:"";
-  if(c) $("tengo").placeholder=fmt(c.valor);
+  const o=modificablesActual[+sel.value];
+  $("unidadBase").textContent=o&&o.unidad?o.unidad:"";
+  if(o) $("tengo").placeholder=fmt(o.valor);
 }
 function desdeCantidad(){
-  const c=cantidadBase(actual.ing[+$("ingBase").value]);
+  const o=modificablesActual[+$("ingBase").value];
   const tengo=parseFloat(($("tengo").value||"").replace(",","."));
-  if(c&&tengo>0){factor=tengo/c.valor;pintarIngredientes();}
+  if(o&&tengo>0){factor=tengo/o.valor;pintarIngredientes();}
+}
+function verConvertir(){
+  cerrarMenu();
+  $("inicio").hidden=true;$("ficha").hidden=true;$("resultados").hidden=false;
+  $("resultados").dataset.vista="convertir";
+  $("resultados").innerHTML=`<a class="volver" onclick="volver()">← Volver</a>
+  <h2>Convertir <b>receta</b></h2>
+  <div class="ficha" style="margin:0">
+    <p>Pega aquí el enlace de Instagram, TikTok o un blog y te preparo el mensaje.
+    Esta página es estática y no puede leer sola esos enlaces: la conversión la hago yo
+    en el chat y te la meto clasificada en tu recetario.</p>
+    <div class="convertidor">
+      <label>Enlace de la receta<br>
+      <input id="enlaceConvertir" type="url" inputmode="url" placeholder="https://…"
+        style="width:100%;padding:.7rem .9rem;margin:.4rem 0"></label>
+      <button class="accion" type="button" onclick="prepararMensaje()">Preparar mensaje</button>
+      <p id="mensajeConvertir" hidden></p>
+      <button class="accion" type="button" id="copiarMensaje" hidden onclick="copiarMensaje()">Copiar mensaje para el chat</button>
+    </div>
+    <p class="meta">Después pégalo en el chat conmigo y yo convierto la receta:
+    ingredientes con cantidades, procedimiento entero, autor y enlace, en su categoría.</p>
+  </div>`;
+  window.scrollTo(0,0);
+}
+function prepararMensaje(){
+  const enlace=$("enlaceConvertir").value.trim();
+  const caja=$("mensajeConvertir");
+  if(!/^https?:\/\//i.test(enlace)){caja.hidden=false;caja.textContent="Pega un enlace completo, que empiece por https://";return;}
+  caja.hidden=false;
+  caja.textContent="Convierte esta receta y métela clasificada en mi recetario: "+enlace;
+  $("copiarMensaje").hidden=false;
+}
+async function copiarMensaje(){
+  const texto=$("mensajeConvertir").textContent;
+  try{await navigator.clipboard.writeText(texto);$("copiarMensaje").textContent="Copiado ✓";}
+  catch(e){$("copiarMensaje").textContent="Copia el mensaje de arriba y pégalo en el chat";}
 }
 function cerrarMenu(){
   document.body.classList.remove("menu-abierto");
@@ -420,6 +539,7 @@ function construirMenu(){
   $("menuContenido").innerHTML=`
     <button class="menu-item" type="button" onclick="irInicio()"><span>Inicio</span><span class="n">${R.length}</span></button>
     <button class="menu-item" type="button" onclick="cerrarMenu();verFavoritas()"><span>♥ Favoritas</span><span class="n">${listaFavoritas().length}</span></button>
+    <button class="menu-item" type="button" onclick="verConvertir()"><span>Convertir receta</span><span class="n">pega un enlace</span></button>
     <button class="menu-item" type="button" onclick="verRecientes()"><span>Recientes</span><span class="n">${listaVistas().length+listaNuevas().length}</span></button>
     <button class="menu-item" type="button" onclick="irOrigen('propias','Mis recetas')">
       <span>Mis recetas</span><span class="n">${cuentaOrigen("propias")}</span></button>
