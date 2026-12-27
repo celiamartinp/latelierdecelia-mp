@@ -47,6 +47,10 @@ border:1px solid var(--linea);background:rgba(255,253,249,.92);cursor:pointer;fo
 line-height:1;color:#c9b8a3;display:flex;align-items:center;justify-content:center;padding:0}
 .fav.on{color:#c0392b;border-color:#e5b4ac}
 .fav-ficha{position:static;width:auto;height:auto;border-radius:999px;padding:.45rem 1rem;font-size:.95rem;gap:.4rem}
+.acciones-ficha{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.compartir-ficha{border:1px solid var(--acento);background:var(--acento);color:#fff;border-radius:999px;padding:.5rem 1.1rem;cursor:pointer;font:inherit;font-size:.95rem}
+.compartir-ficha:disabled{opacity:.65;cursor:wait}
+.aviso-compartir{color:var(--suave);font-size:.88rem}
 .grupo-recientes{padding:.2rem 0 1rem}.grupo-recientes h3{font-weight:700;margin:.8rem 0 .2rem}
 .vacio{color:var(--suave);padding:.4rem 0 1rem}
 .convertidor .fila{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.5rem 0}
@@ -475,8 +479,10 @@ function ver(id){
     <img class="principal" src="${actual.img}" alt="">
     <h2>${actual.t}${estrella(actual)}</h2>
     <p class="meta">${actual.cat}${actual.ap?" · "+actual.ap:""} · Dificultad ${actual.dif}${actual.tiempo?" · "+actual.tiempo:""}${actual.nota?" · "+actual.nota:""}</p>
-    <p><button type="button" class="fav fav-ficha${esFav(actual.id)?" on":""}" data-fav="${actual.id}"
-      onclick="alternarFav('${actual.id}')">${esFav(actual.id)?"♥ En favoritas":"♡ Añadir a favoritas"}</button></p>
+    <p class="acciones-ficha"><button type="button" class="fav fav-ficha${esFav(actual.id)?" on":""}" data-fav="${actual.id}"
+      onclick="alternarFav('${actual.id}')">${esFav(actual.id)?"♥ En favoritas":"♡ Añadir a favoritas"}</button>
+      <button type="button" class="compartir-ficha" id="botonCompartir" onclick="compartirReceta()">Compartir receta</button>
+      <span class="aviso-compartir" id="avisoCompartir" role="status"></span></p>
     <div class="convertidor"><b>Convertidor de cantidades</b> <span id="factorTxt">× 1</span><br>
       <button class="chip" onclick="factor=0.5;pintarIngredientes()">Mitad</button>
       <button class="chip" onclick="factor=1;pintarIngredientes()">Original</button>
@@ -496,6 +502,118 @@ function ver(id){
     ${actual.enlace?` · <a href="${actual.enlace}" target="_blank" rel="noopener">${actual.origen==="instagram"?"Ver vídeo":"Receta original"}</a>`:""}</div>
   </div>`;
   pintarIngredientes(); actualizarUnidad(); window.scrollTo(0,0);
+}
+
+/* Compartir solo esta receta como imagen de su ficha, nunca la página entera. */
+function envolverTexto(ctx,texto,anchoMax){
+  const palabras=String(texto||"").split(/\s+/).filter(Boolean);
+  const lineas=[]; let linea="";
+  for(const palabra of palabras){
+    const prueba=linea?linea+" "+palabra:palabra;
+    if(ctx.measureText(prueba).width<=anchoMax||!linea) linea=prueba;
+    else{lineas.push(linea);linea=palabra;}
+  }
+  if(linea) lineas.push(linea);
+  return lineas.length?lineas:[""];
+}
+function cargarImagenReceta(src){
+  return new Promise(resolve=>{
+    const img=new Image();
+    img.onload=()=>resolve(img);
+    img.onerror=()=>resolve(null);
+    img.src=src;
+  });
+}
+async function crearImagenReceta(){
+  const r=actual;
+  const ancho=1080, margen=72, anchoTexto=ancho-margen*2;
+  const medida=document.createElement("canvas").getContext("2d");
+  const fuenteTitulo='700 54px "Avenir Next","Segoe UI",system-ui,sans-serif';
+  const fuenteMeta='400 30px "Avenir Next","Segoe UI",system-ui,sans-serif';
+  const fuenteCabecera='700 34px "Avenir Next","Segoe UI",system-ui,sans-serif';
+  const fuenteTexto='400 31px "Avenir Next","Segoe UI",system-ui,sans-serif';
+  medida.font=fuenteTitulo;
+  const titulo=envolverTexto(medida,r.t,anchoTexto);
+  const meta=[r.cat,r.ap,"Dificultad "+r.dif,r.tiempo].filter(Boolean).join(" · ");
+  medida.font=fuenteMeta;
+  const metaLineas=envolverTexto(medida,meta,anchoTexto);
+  medida.font=fuenteTexto;
+  const ingredientes=r.ing.map(i=>envolverTexto(medida,"•  "+escalar(i,factor),anchoTexto));
+  const pasos=r.proc.map((p,i)=>envolverTexto(medida,(i+1)+".  "+p,anchoTexto));
+  const fuenteLineas=envolverTexto(medida,"Fuente: "+(r.fuente||"Recetas de Celia"),anchoTexto);
+  const img=await cargarImagenReceta(r.img);
+  const altoImg=img?Math.min(620,Math.round(anchoTexto*img.naturalHeight/img.naturalWidth)):0;
+  const lineasIng=ingredientes.reduce((n,l)=>n+l.length,0);
+  const lineasPasos=pasos.reduce((n,l)=>n+l.length,0);
+  let alto=margen+titulo.length*64+18+metaLineas.length*40+28;
+  if(img) alto+=altoImg+36;
+  alto+=54+lineasIng*43+ingredientes.length*10+34;
+  alto+=54+lineasPasos*43+pasos.length*14+40;
+  alto+=fuenteLineas.length*40+margen;
+  const canvas=document.createElement("canvas");
+  canvas.width=ancho; canvas.height=Math.ceil(alto);
+  const ctx=canvas.getContext("2d");
+  ctx.fillStyle="#fffdf9"; ctx.fillRect(0,0,ancho,canvas.height);
+  ctx.fillStyle="#a06a7e"; ctx.fillRect(0,0,ancho,14);
+  let y=margen;
+  ctx.textBaseline="top";
+  ctx.fillStyle="#463b31"; ctx.font=fuenteTitulo;
+  for(const linea of titulo){ctx.fillText(linea,margen,y);y+=64;}
+  y+=18; ctx.fillStyle="#93836f"; ctx.font=fuenteMeta;
+  for(const linea of metaLineas){ctx.fillText(linea,margen,y);y+=40;}
+  y+=28;
+  if(img){
+    const escala=Math.min(anchoTexto/img.naturalWidth,altoImg/img.naturalHeight);
+    const w=img.naturalWidth*escala,h=img.naturalHeight*escala;
+    ctx.fillStyle="#fbf8f1"; ctx.fillRect(margen,y,anchoTexto,altoImg);
+    ctx.drawImage(img,margen+(anchoTexto-w)/2,y+(altoImg-h)/2,w,h);
+    y+=altoImg+36;
+  }
+  ctx.fillStyle="#a06a7e"; ctx.font=fuenteCabecera;
+  ctx.fillText("Ingredientes",margen,y); y+=54;
+  ctx.fillStyle="#463b31"; ctx.font=fuenteTexto;
+  for(const bloque of ingredientes){
+    for(const linea of bloque){ctx.fillText(linea,margen,y);y+=43;}
+    y+=10;
+  }
+  y+=24; ctx.fillStyle="#a06a7e"; ctx.font=fuenteCabecera;
+  ctx.fillText("Procedimiento",margen,y); y+=54;
+  ctx.fillStyle="#463b31"; ctx.font=fuenteTexto;
+  for(const bloque of pasos){
+    for(const linea of bloque){ctx.fillText(linea,margen,y);y+=43;}
+    y+=14;
+  }
+  y+=26; ctx.fillStyle="#93836f"; ctx.font=fuenteMeta;
+  for(const linea of fuenteLineas){ctx.fillText(linea,margen,y);y+=40;}
+  return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("No se pudo crear la imagen")),"image/png"));
+}
+function descargarImagenReceta(blob,nombre){
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url; a.download=nombre; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+async function compartirReceta(){
+  if(!actual) return;
+  const boton=$("botonCompartir"), aviso=$("avisoCompartir");
+  boton.disabled=true; boton.textContent="Preparando imagen…"; aviso.textContent="";
+  try{
+    const blob=await crearImagenReceta();
+    const nombre=(norm(actual.t).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"receta")+".png";
+    const archivo=new File([blob],nombre,{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[archivo]})){
+      await navigator.share({files:[archivo],title:actual.t});
+      aviso.textContent="Receta compartida como imagen.";
+    }else{
+      descargarImagenReceta(blob,nombre);
+      aviso.textContent="Imagen de la receta descargada.";
+    }
+  }catch(e){
+    if(e&&e.name==="AbortError") aviso.textContent="";
+    else aviso.textContent="No se pudo compartir la imagen.";
+  }finally{
+    boton.disabled=false; boton.textContent="Compartir receta";
+  }
 }
 function actualizarUnidad(){
   const sel=$("ingBase"); if(!sel) return;
