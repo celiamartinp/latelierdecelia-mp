@@ -373,7 +373,7 @@ function distintivoFit(r){return r.fit?` <span class="fit">FIT</span>`:""}
 function card(r){return `<article class="card" onclick="ver('${r.id}')">${botonFav(r)}${botonHecha(r)}${botonPorHacer(r)}
   <img loading="lazy" src="${r.img}" alt="">
   <div class="c"><h3>${r.t}${estrella(r)}${distintivoFit(r)}</h3>
-  <div class="meta">${r.cat}${r.ap?" · "+r.ap:""}<br>${r.fuente||""} · ${r.dif}${r.tiempo?" · "+r.tiempo:r.tiempoAprox?" · "+r.tiempoAprox:""}</div></div></article>`}
+  <div class="meta">${r.cat}${r.ap?" · "+r.ap:""}<br>${r.fuente||""} · ${r.dif}${r.tiempo?" · "+r.tiempo:r.tiempoAprox?" · "+r.tiempoAprox:""}${kcalRacion(r)?" · ≈ "+kcalRacion(r)+" kcal/ración":""}</div></div></article>`}
 
 function fotoCat(lista,c){
   const deCat=lista.filter(r=>r.cat===c);
@@ -630,7 +630,7 @@ function ver(id){
   <div class="ficha">
     <img class="principal" src="${actual.img}" alt="">
     <h2>${actual.t}${estrella(actual)}${distintivoFit(actual)}</h2>
-    <p class="meta">${actual.cat}${actual.ap?" · "+actual.ap:""} · Dificultad ${actual.dif}${actual.tiempo?" · "+actual.tiempo:actual.tiempoAprox?" · "+actual.tiempoAprox:""}${actual.nota?" · "+actual.nota:""}</p>
+    <p class="meta">${actual.cat}${actual.ap?" · "+actual.ap:""} · Dificultad ${actual.dif}${actual.tiempo?" · "+actual.tiempo:actual.tiempoAprox?" · "+actual.tiempoAprox:""}${kcalRacion(actual)?" · ≈ "+kcalRacion(actual)+" kcal/ración":""}${actual.nota?" · "+actual.nota:""}</p>
     <p class="acciones-ficha"><button type="button" class="fav fav-ficha${esFav(actual.id)?" on":""}" data-fav="${actual.id}"
       onclick="alternarFav('${actual.id}')">${esFav(actual.id)?"♥ En favoritas":"♡ Añadir a favoritas"}</button>
       <button type="button" class="hecha hecha-ficha${esHecha(actual.id)?" on":""}" data-hecha="${actual.id}"
@@ -811,6 +811,17 @@ const PLATOS_MENU=[["entrante","Entrante",["Entrantes y ensaladas"]],
 ["bebida","Bebida (opcional)",["Bebidas"]]];
 let menuElegido=leerLS("recetasCeliaMenu",{});
 let menusGuardados=leerLS("recetasCeliaMenusGuardados",[]);
+function filasDe(m,k){
+  if(Array.isArray(m&&m[k])) return m[k].length?m[k]:[{id:"",rac:(m&&m.comensales)||4}];
+  return [{id:(m&&m[k])||"",rac:((m&&m.raciones)||{})[k]||(m&&m.comensales)||4}];
+}
+function filaPlato(k,n,cats,fila,comensales){
+  return `<div class="fila fila-plato" data-plato="${k}" style="margin-top:.5rem"><label style="flex:1">${n}<br>
+    <select class="sel-plato" style="width:100%;padding:.6rem">${opcionesPlato(cats,fila.id)}</select></label>
+    <button class="chip" type="button" onclick="sugerirEnFila(this,'${k}')">Sugerir</button>
+    <label>Raciones <input class="rac-plato" type="number" min="1" max="50" value="${fila.rac||comensales}" style="width:4.5rem"></label>
+    <button class="chip" type="button" title="Quitar este plato" onclick="quitarFilaPlato(this)">✕</button></div>`;
+}
 function opcionesPlato(cats,sel){
   const lista=R.filter(r=>cats.includes(r.cat)).sort((a,b)=>a.t.localeCompare(b.t,"es"));
   return `<option value="">— Elige una receta —</option>`+lista.map(r=>
@@ -824,7 +835,7 @@ function verMenu(){
   $("resultados").innerHTML=`<a class="volver" onclick="volver()">← Volver</a>
   <h2>Crear <b>menú</b></h2>
   <div class="ficha" style="margin:0">
-    <p>Elige un entrante, un plato principal y un postre —o pulsa <b>Sugerir</b> y te propongo uno—,
+    <p>Elige los entrantes, platos principales y postres que quieras —puedes añadir más de cada uno con <b>+ Añadir otro</b>, o pulsar <b>Sugerir</b>—,
     di cuántos comensales sois y te preparo la lista de la compra con todo lo que necesitas.</p>
     <div class="convertidor">
       <div class="fila"><label>Nombre del menú <input id="nombreMenu" type="text" placeholder="Ej.: Cumpleaños, Nochevieja…" style="width:16rem"></label>
@@ -833,10 +844,9 @@ function verMenu(){
         <input id="buscadorMenu" type="search" placeholder="Busca por nombre, ingrediente o autor…" oninput="buscarParaMenu(this.value)" style="width:100%;padding:.65rem .9rem"></label></div>
       <div id="resultadosMenu"></div>
       ${PLATOS_MENU.map(([k,n,cats])=>`
-      <div class="fila" style="margin-top:.8rem"><label style="flex:1">${n}<br>
-        <select id="menu-${k}" style="width:100%;padding:.6rem">${opcionesPlato(cats,menuElegido[k])}</select></label>
-        <button class="chip" type="button" onclick="sugerirPlato('${k}')">Sugerir</button>
-        <label>Raciones <input id="raciones-${k}" type="number" min="1" max="50" value="${(menuElegido.raciones||{})[k]||comensales}" style="width:4.5rem"></label>
+      <div id="platos-${k}" style="margin-top:.8rem">
+        ${filasDe(menuElegido,k).map(f=>filaPlato(k,n,cats,f,comensales)).join("")}
+        <button class="chip" type="button" onclick="anadirPlato('${k}')">+ Añadir otro ${n.replace(" (opcional)","").toLowerCase()}</button>
       </div>`).join("")}
       <p style="margin-top:1rem"><button class="accion" type="button" onclick="crearListaCompra()">Crear lista de la compra</button>
       <button class="chip" type="button" onclick="sugerirMenuCompleto()">Sugerir menú completo</button></p>
@@ -847,19 +857,43 @@ function verMenu(){
       <div id="menusGuardados">${htmlMenusGuardados()}</div>
     </div>
     <p class="meta">Las cantidades se ajustan según las raciones que pongas, tomando como base una receta para 4.
-    Si una receta ya dice para cuántos es, tenlo en cuenta al poner las raciones.</p>
+    Si una receta ya dice para cuántos es, tenlo en cuenta al poner las raciones. Las calorías son una estimación aproximada desde los ingredientes, por ración tomando la receta para 4.</p>
   </div>`;
   window.scrollTo(0,0);
 }
 function leerMenuActual(){
   const comensales=Math.max(1,parseInt($("menuComensales").value)||4);
-  const m={comensales,raciones:{}};
-  for(const [k] of PLATOS_MENU){ m[k]=$("menu-"+k).value; m.raciones[k]=Math.max(1,parseInt($("raciones-"+k).value)||comensales); }
+  const m={comensales};
+  for(const [k] of PLATOS_MENU){
+    m[k]=[...document.querySelectorAll(`#platos-${k} .fila-plato`)].map(f=>({
+      id:f.querySelector(".sel-plato").value,
+      rac:Math.max(1,parseInt(f.querySelector(".rac-plato").value)||comensales)}));
+  }
   return m;
+}
+function anadirPlato(k){
+  const [kk,n,cats]=PLATOS_MENU.find(x=>x[0]===k);
+  const comensales=Math.max(1,parseInt($("menuComensales").value)||4);
+  const cont=$("platos-"+k), boton=cont.querySelector("button.chip:last-child");
+  const div=document.createElement("div"); div.innerHTML=filaPlato(k,n,cats,{id:"",rac:comensales},comensales);
+  cont.insertBefore(div.firstElementChild,boton);
+}
+function quitarFilaPlato(b){
+  const fila=b.closest(".fila-plato"), cont=fila.parentElement;
+  if(cont.querySelectorAll(".fila-plato").length>1) fila.remove();
+  else fila.querySelector(".sel-plato").value="";
+}
+function sugerirEnFila(b,k){
+  const cats=PLATOS_MENU.find(x=>x[0]===k)[2];
+  let lista=R.filter(r=>cats.includes(r.cat));
+  const favs=lista.filter(r=>r.estrella==="amarilla"||esFav(r.id));
+  if(favs.length&&Math.random()<0.5) lista=favs;
+  const elegida=lista[Math.floor(Math.random()*lista.length)];
+  if(elegida) b.closest(".fila-plato").querySelector(".sel-plato").value=elegida.id;
 }
 function guardarMenu(){
   const m=leerMenuActual();
-  if(!PLATOS_MENU.some(([k])=>m[k])){$("avisoMenu").textContent=" Elige al menos una receta para guardarlo.";return;}
+  if(!PLATOS_MENU.some(([k])=>filasDe(m,k).some(f=>f.id))){$("avisoMenu").textContent=" Elige al menos una receta para guardarlo.";return;}
   const nombre=$("nombreMenu").value.trim()||("Menú "+new Date().toLocaleDateString("es-ES"));
   menusGuardados=[{nombre,fecha:new Date().toISOString(),menu:m},...menusGuardados];
   guardarLS("recetasCeliaMenusGuardados",menusGuardados);
@@ -870,7 +904,7 @@ function guardarMenu(){
 function htmlMenusGuardados(){
   if(!menusGuardados.length) return `<p class="vacio">Todavía no tienes menús guardados. Crea uno y pulsa «Guardar menú».</p>`;
   return menusGuardados.map((g,i)=>{
-    const platos=PLATOS_MENU.map(([k,n])=>{const r=R.find(x=>x.id===g.menu[k]);return r?`<li><b>${n}:</b> ${r.t} (${(g.menu.raciones||{})[k]||g.menu.comensales} raciones)</li>`:"";}).join("");
+    const platos=PLATOS_MENU.flatMap(([k,n])=>filasDe(g.menu,k).map(f=>{const r=R.find(x=>x.id===f.id);return r?`<li><b>${n}:</b> ${r.t} (${f.rac||g.menu.comensales} raciones)</li>`:"";})).join("");
     return `<div class="convertidor" style="margin:.6rem 0"><b>${g.nombre}</b>
       <span class="meta"> · para ${g.menu.comensales} · ${new Date(g.fecha).toLocaleDateString("es-ES")}</span>
       <ul>${platos}</ul>
@@ -895,7 +929,9 @@ function buscarParaMenu(q){
     :`<p class="vacio">Sin resultados para esa búsqueda.</p>`;
 }
 function asignarAlMenu(k,id){
-  const sel=$("menu-"+k);
+  let sels=[...document.querySelectorAll(`#platos-${k} .sel-plato`)];
+  let sel=sels.find(x=>!x.value);
+  if(!sel){ anadirPlato(k); sels=[...document.querySelectorAll(`#platos-${k} .sel-plato`)]; sel=sels[sels.length-1]; }
   if(![...sel.options].some(o=>o.value===id)){
     const r=R.find(x=>x.id===id); const o=document.createElement("option");
     o.value=id; o.textContent=r?r.t:id; sel.appendChild(o);
@@ -908,7 +944,7 @@ function sugerirPlato(k){
   const favs=lista.filter(r=>r.estrella==="amarilla"||esFav(r.id));
   if(favs.length&&Math.random()<0.5) lista=favs;
   const elegida=lista[Math.floor(Math.random()*lista.length)];
-  if(elegida) $("menu-"+k).value=elegida.id;
+  if(elegida){const sel=document.querySelector(`#platos-${k} .sel-plato`); if(sel) sel.value=elegida.id;}
 }
 function sugerirMenuCompleto(){ PLATOS_MENU.forEach(([k])=>{ if(k!=="bebida"||Math.random()<0.5) sugerirPlato(k); }); }
 function parseIngrediente(linea){
@@ -917,14 +953,48 @@ function parseIngrediente(linea){
   const nums=m[1].split(/[-–]/).map(x=>parseFloat(x.replace(",",".")));
   return {cantidad:nums.reduce((a,b)=>a+b,0)/nums.length,unidad:(m[2]||"").toLowerCase(),nombre:m[3].trim()};
 }
+
+/* Calorías aproximadas estimadas desde los ingredientes (kcal por 100 g/ml aprox.) */
+const KCAL100=[["aceite",900],["mantequilla",720],["margarina",720],["nata",300],["crema de cacahuete",590],
+["cacahuete",570],["almendra",580],["avellana",630],["nuez",650],["pistacho",560],["chocolate",540],
+["cacao",230],["azucar",400],["azúcar",400],["miel",320],["harina",350],["maicena",350],["pan",260],
+["pasta",350],["arroz",350],["quinoa",360],["avena",380],["patata",80],["queso crema",250],["mascarpone",430],
+["queso",350],["mozzarella",280],["parmesano",430],["yogur griego",90],["yogur",60],["leche de coco",200],
+["leche",60],["huevo",140],["pollo",165],["pavo",150],["ternera",220],["cerdo",240],["bacon",450],
+["jamon",200],["jamón",200],["cordero",250],["salmon",200],["salmón",200],["atun",130],["atún",130],
+["gamba",100],["pescado",120],["aguacate",160],["platano",90],["plátano",90],["manzana",50],["pera",55],
+["fresa",35],["frambuesa",50],["limon",30],["limón",30],["naranja",45],["tomate",20],["cebolla",40],
+["ajo",150],["zanahoria",40],["pimiento",30],["calabacin",20],["calabacín",20],["berenjena",25],
+["champinon",25],["champiñón",25],["espinaca",25],["lechuga",15],["pepino",15],["brocoli",35],["brócoli",35],
+["coliflor",25],["judia",30],["judía",30],["guisante",80],["maiz",95],["maíz",95],["garbanzo",360],
+["lenteja",350],["alubia",330],["soja",45],["vino",85],["cerveza",45],["cafe",5],["café",5],["te ",2],["té",2],
+["gelatina",340],["levadura",300],["sal",0],["pimienta",250],["canela",250],["vainilla",290]];
+function kcalIngrediente(linea){
+  const ing=parseIngrediente(linea); if(!ing) return 0;
+  const nombre=norm(ing.nombre);
+  const par=KCAL100.find(([k])=>nombre.includes(norm(k)));
+  if(!par) return 0;
+  let gramos=ing.cantidad;
+  if(ing.unidad==="kg"||ing.unidad==="l") gramos*=1000;
+  else if(ing.unidad==="cl") gramos*=10;
+  else if(ing.unidad.startsWith("cucharada")) gramos*=15;
+  else if(ing.unidad.startsWith("cucharadita")) gramos*=5;
+  else if(ing.unidad.startsWith("taza")) gramos*=200;
+  else if(ing.unidad.startsWith("huevo")) gramos*=55;
+  else if(ing.unidad.startsWith("diente")) gramos*=5;
+  else if(!["g","ml",""].includes(ing.unidad)) gramos*=50;
+  return gramos*par[1]/100;
+}
+function kcalReceta(r){ return Math.round(r.ing.reduce((a,l)=>a+kcalIngrediente(l),0)); }
+function kcalRacion(r){ const k=kcalReceta(r); return k?Math.round(k/4):0; }
 function crearListaCompra(){
   const comensales=Math.max(1,parseInt($("menuComensales").value)||4);
-  menuElegido={comensales,raciones:{}};
+  menuElegido=leerMenuActual();
   const elegidas=[];
   for(const [k,n] of PLATOS_MENU){
-    const id=$("menu-"+k).value, rac=Math.max(1,parseInt($("raciones-"+k).value)||comensales);
-    menuElegido[k]=id; menuElegido.raciones[k]=rac;
-    const r=R.find(x=>x.id===id); if(r) elegidas.push({plato:n,r,rac});
+    for(const f of filasDe(menuElegido,k)){
+      const r=R.find(x=>x.id===f.id); if(r) elegidas.push({plato:n,r,rac:f.rac||comensales});
+    }
   }
   guardarLS("recetasCeliaMenu",menuElegido);
   const caja=$("listaCompra");
@@ -944,8 +1014,10 @@ function crearListaCompra(){
   }
   const fmtC=c=>c>=100?String(Math.round(c)):String(Math.round(c*10)/10).replace(".",",");
   const items=[...total.values()].sort((a,b)=>a.nombre.localeCompare(b.nombre,"es"));
+  const kcalTotalPersona=elegidas.reduce((a,{r})=>a+kcalRacion(r),0);
   caja.innerHTML=`<h3>Tu menú para ${comensales}</h3>
-    <ul>${elegidas.map(({plato,r,rac})=>`<li><b>${plato}:</b> <a onclick="ver('${r.id}')" style="cursor:pointer">${r.t}</a> (${rac} raciones)</li>`).join("")}</ul>
+    <ul>${elegidas.map(({plato,r,rac})=>`<li><b>${plato}:</b> <a onclick="ver('${r.id}')" style="cursor:pointer">${r.t}</a> (${rac} raciones${kcalRacion(r)?" · ≈ "+kcalRacion(r)+" kcal/ración":""})</li>`).join("")}</ul>
+    <p><b>Calorías totales aprox.: ≈ ${kcalTotalPersona} kcal por persona</b> · ≈ ${kcalTotalPersona*comensales} kcal todo el menú para ${comensales}.</p>
     <h3>Lista de la compra</h3>
     <ul>${items.map(i=>`<li onclick="this.classList.toggle('hecho')">${fmtC(i.cantidad)}${i.unidad?" "+i.unidad:""} de ${i.nombre}</li>`).join("")}
     ${sinCantidad.map(x=>`<li onclick="this.classList.toggle('hecho')">${x} <span class="meta">(sin cantidad en la receta)</span></li>`).join("")}</ul>
@@ -953,6 +1025,7 @@ function crearListaCompra(){
     <span class="meta" id="avisoLista"></span></p>`;
   caja.dataset.texto="Menú para "+comensales+" — L'atelier de Celia\n"+
     elegidas.map(({plato,r,rac})=>plato+": "+r.t+" ("+rac+" raciones)").join("\n")+
+    "\nCalorías aprox.: "+elegidas.reduce((a,{r})=>a+kcalRacion(r),0)+" kcal por persona"+
     "\n\nLista de la compra:\n"+items.map(i=>"- "+fmtC(i.cantidad)+(i.unidad?" "+i.unidad:"")+" de "+i.nombre).join("\n")+
     (sinCantidad.length?"\n"+sinCantidad.map(x=>"- "+x).join("\n"):"");
 }
