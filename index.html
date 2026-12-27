@@ -119,6 +119,12 @@ mask-image:radial-gradient(ellipse 88% 88% at 50% 50%,#000 68%,transparent 99%)}
 li{margin:.35rem 0} li.hecho{opacity:.45;text-decoration:line-through}
 .convertidor{background:#f6efe3;border-radius:14px;padding:1rem;margin:1.2rem 0}
 .convertidor input,.convertidor select{padding:.35rem .6rem;border:1px solid var(--linea);border-radius:8px;background:#fff}
+details.convertidor-plegado{padding:.7rem 1rem}
+details.convertidor-plegado>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;gap:.35rem .6rem;align-items:baseline}
+details.convertidor-plegado>summary::-webkit-details-marker{display:none}
+details.convertidor-plegado>summary::after{content:"▸";margin-left:auto;color:var(--acento);font-weight:700}
+details.convertidor-plegado[open]>summary::after{content:"▾"}
+details.convertidor-plegado>summary:focus-visible{outline:2px solid var(--acento);outline-offset:3px;border-radius:6px}
 button.accion{background:var(--acento);color:#fff;border:0;border-radius:999px;padding:.5rem 1.2rem;cursor:pointer}
 a{color:var(--acento)} .volver{margin:1rem 0;display:inline-block;cursor:pointer}
 .fuente{border-top:1px solid var(--linea);margin-top:1.6rem;padding-top:1rem;color:var(--suave);font-size:.92rem}
@@ -1312,7 +1318,7 @@ function ver(id){
         style="width:4.5rem;padding:.45rem"></label>
       <button type="button" class="temporizador" onclick="temporizadorPropio(this)">Poner temporizador</button></span>
       <span class="aviso-compartir" id="avisoCompartir" role="status"></span> <span class="meta" id="avisoTemporizador" role="status"></span></p>
-    <div class="convertidor"><b>Convertidor de cantidades</b> <span id="factorTxt">× 1</span> <span class="meta">(<span id="kcalConvertidor"></span>)</span>
+    <details class="convertidor convertidor-plegado"><summary><b>Convertidor de cantidades</b> <span id="factorTxt">× 1</span> <span class="meta">(<span id="kcalConvertidor"></span>)</span></summary>
       <div class="fila fila-convertidor"><button class="chip" onclick="factor=0.5;pintarIngredientes()">Mitad</button>
       <button class="chip" onclick="factor=1;pintarIngredientes()">Original</button>
       <button class="chip" onclick="factor=2;pintarIngredientes()">Doble</button>
@@ -1322,7 +1328,7 @@ function ver(id){
       <span id="unidadBase"></span> de</label>
       <select id="ingBase" onchange="actualizarUnidad()">${modificables.map((o,x)=>`<option value="${x}">${o.etiqueta}</option>`).join("")}</select>
       <button class="accion" onclick="desdeCantidad()">Recalcular todo</button></div>`:""}
-    </div>
+    </details>
     <div class="columnas">
       <div><h3>Ingredientes</h3><ul id="ing"></ul></div>
       ${actual.proc.length?`<div><h3>Procedimiento</h3><ol>${actual.proc.map(p=>`<li onclick="this.classList.toggle('hecho')">${conTemporizadores(p)}</li>`).join("")}</ol></div>`:""}
