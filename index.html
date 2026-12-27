@@ -25,7 +25,7 @@
 --acento:#a06a7e;--amarilla:#e8b91c;--azul:#5b84b8}
 *{box-sizing:border-box}body{margin:0;background:var(--fondo);color:var(--texto);
 font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;line-height:1.5}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.55;background-image:url("img/fondo_acuarela.webp");background-size:cover;background-position:center;background-repeat:no-repeat}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.55;background-image:url("img/fondo_acuarela_moderno.webp");background-size:cover;background-position:center;background-repeat:no-repeat}
 header{padding:2.2rem 1.2rem 1rem;text-align:center}
 h1{font-weight:300;font-size:clamp(2rem,6vw,3.4rem);letter-spacing:.04em;margin:0}
 h1 b{font-weight:800;color:var(--acento)}
@@ -307,7 +307,7 @@ function distintivoFit(r){return r.fit?` <span class="fit">FIT</span>`:""}
 function card(r){return `<article class="card" onclick="ver('${r.id}')">${botonFav(r)}
   <img loading="lazy" src="${r.img}" alt="">
   <div class="c"><h3>${r.t}${estrella(r)}${distintivoFit(r)}</h3>
-  <div class="meta">${r.cat}${r.ap?" · "+r.ap:""}<br>${r.fuente||""} · ${r.dif}${r.tiempo?" · "+r.tiempo:""}</div></div></article>`}
+  <div class="meta">${r.cat}${r.ap?" · "+r.ap:""}<br>${r.fuente||""} · ${r.dif}${r.tiempo?" · "+r.tiempo:r.tiempoAprox?" · "+r.tiempoAprox:""}</div></div></article>`}
 
 function fotoCat(lista,c){
   const deCat=lista.filter(r=>r.cat===c);
@@ -541,7 +541,7 @@ function ver(id){
   <div class="ficha">
     <img class="principal" src="${actual.img}" alt="">
     <h2>${actual.t}${estrella(actual)}${distintivoFit(actual)}</h2>
-    <p class="meta">${actual.cat}${actual.ap?" · "+actual.ap:""} · Dificultad ${actual.dif}${actual.tiempo?" · "+actual.tiempo:""}${actual.nota?" · "+actual.nota:""}</p>
+    <p class="meta">${actual.cat}${actual.ap?" · "+actual.ap:""} · Dificultad ${actual.dif}${actual.tiempo?" · "+actual.tiempo:actual.tiempoAprox?" · "+actual.tiempoAprox:""}${actual.nota?" · "+actual.nota:""}</p>
     <p class="acciones-ficha"><button type="button" class="fav fav-ficha${esFav(actual.id)?" on":""}" data-fav="${actual.id}"
       onclick="alternarFav('${actual.id}')">${esFav(actual.id)?"♥ En favoritas":"♡ Añadir a favoritas"}</button>
       <button type="button" class="compartir-ficha" id="botonCompartir" onclick="compartirReceta()">Compartir receta</button>
@@ -597,7 +597,7 @@ async function crearImagenReceta(){
   const fuenteTexto='400 31px "Avenir Next","Segoe UI",system-ui,sans-serif';
   medida.font=fuenteTitulo;
   const titulo=envolverTexto(medida,r.t,anchoTexto);
-  const meta=[r.cat,r.ap,"Dificultad "+r.dif,r.tiempo].filter(Boolean).join(" · ");
+  const meta=[r.cat,r.ap,"Dificultad "+r.dif,r.tiempo||r.tiempoAprox].filter(Boolean).join(" · ");
   medida.font=fuenteMeta;
   const metaLineas=envolverTexto(medida,meta,anchoTexto);
   medida.font=fuenteTexto;
@@ -612,7 +612,7 @@ async function crearImagenReceta(){
   if(img) alto+=altoImg+36;
   alto+=54+lineasIng*43+ingredientes.length*10+34;
   alto+=54+lineasPasos*43+pasos.length*14+40;
-  alto+=fuenteLineas.length*40+margen;
+  alto+=fuenteLineas.length*40+46+3*40+margen;
   const canvas=document.createElement("canvas");
   canvas.width=ancho; canvas.height=Math.ceil(alto);
   const ctx=canvas.getContext("2d");
@@ -620,6 +620,8 @@ async function crearImagenReceta(){
   ctx.fillStyle="#a06a7e"; ctx.fillRect(0,0,ancho,14);
   let y=margen;
   ctx.textBaseline="top";
+  ctx.fillStyle="#a06a7e"; ctx.font='700 26px "Avenir Next","Segoe UI",system-ui,sans-serif';
+  ctx.fillText("RECETAS DE CELIA",margen,y); y+=46;
   ctx.fillStyle="#463b31"; ctx.font=fuenteTitulo;
   for(const linea of titulo){ctx.fillText(linea,margen,y);y+=64;}
   y+=18; ctx.fillStyle="#93836f"; ctx.font=fuenteMeta;
@@ -648,6 +650,21 @@ async function crearImagenReceta(){
   }
   y+=26; ctx.fillStyle="#93836f"; ctx.font=fuenteMeta;
   for(const linea of fuenteLineas){ctx.fillText(linea,margen,y);y+=40;}
+  y+=18; ctx.fillStyle="#a06a7e"; ctx.font='700 28px "Avenir Next","Segoe UI",system-ui,sans-serif';
+  ctx.fillText("© Celia · Todos los derechos reservados",margen,y); y+=40;
+  ctx.fillStyle="#93836f"; ctx.font=fuenteMeta;
+  ctx.fillText("celiamartinp.github.io/recetas",margen,y); y+=40;
+  ctx.fillText("No copiar ni redistribuir sin permiso de Celia.",margen,y);
+  /* Marca de agua suave en diagonal por toda la imagen */
+  ctx.save();
+  ctx.translate(ancho/2,canvas.height/2); ctx.rotate(-Math.PI/7);
+  ctx.globalAlpha=0.07; ctx.fillStyle="#a06a7e";
+  ctx.font='700 46px "Avenir Next","Segoe UI",system-ui,sans-serif';
+  ctx.textAlign="center";
+  for(let wy=-canvas.height;wy<canvas.height;wy+=260)
+    for(let wx=-ancho;wx<=ancho;wx+=620)
+      ctx.fillText("© Celia · Recetas de Celia",wx,wy);
+  ctx.restore();
   return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("No se pudo crear la imagen")),"image/png"));
 }
 function descargarImagenReceta(blob,nombre){
