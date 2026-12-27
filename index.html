@@ -199,6 +199,10 @@ html{overflow-y:scroll;scrollbar-width:auto;scrollbar-color:var(--acento) #efe6d
   body.menu-abierto .barra-desplazamiento{opacity:0;pointer-events:none}
 }
 
+.ficha{position:relative}
+.modo-cocina::before{content:"";position:absolute;inset:0;border-radius:inherit;
+background-image:var(--fondo-plato);background-size:cover;background-position:center;opacity:.16;pointer-events:none}
+.modo-cocina>*{position:relative}
 .modo-cocina .columnas{font-size:1.35rem;line-height:1.7}
 .modo-cocina .columnas li{margin:.8rem 0;cursor:pointer}
 .temporizador{border:1px solid var(--acento);color:var(--acento);background:transparent;border-radius:999px;
@@ -762,7 +766,7 @@ function ver(id){
   modificablesActual=modificablesDe(actual); const modificables=modificablesActual;
   $("inicio").hidden=true;$("resultados").hidden=true;$("ficha").hidden=false;
   $("ficha").innerHTML=`<a class="volver" onclick="volver()">← Volver</a>
-  <div class="ficha">
+  <div class="ficha" style="--fondo-plato:url('${actual.img}')">
     <img class="principal" src="${actual.img}" alt="">
     <h2>${actual.t}${estrella(actual)}${distintivoFit(actual)}</h2>
     <p class="meta">${actual.cat}${actual.ap?" · "+actual.ap:""} · Dificultad ${actual.dif}${actual.tiempo?" · "+actual.tiempo:actual.tiempoAprox?" · "+actual.tiempoAprox:""}${kcalRacion(actual)?" · ≈ "+kcalRacion(actual)+" kcal/ración · ≈ "+racionesEstimadas(actual)+" raciones":""}${actual.nota?" · "+actual.nota:""}</p>
