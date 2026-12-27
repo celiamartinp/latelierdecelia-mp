@@ -30,13 +30,13 @@ summary .n{color:var(--suave);font-size:.9rem}
 .cats{display:flex;flex-wrap:wrap;gap:.45rem;padding:.4rem 0 1rem}
 .libros{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem;padding:.6rem 0 1.1rem}
 .libro{border:1px solid var(--linea);border-radius:16px;overflow:hidden;cursor:pointer;background:var(--fondo)}
-.libro img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#f3ecdf}
+.libro img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#f3ecdf;border-radius:16px 16px 0 0}
 .libro .c{padding:.8rem 1rem 1rem}
 .libro h3{margin:.1rem 0 .25rem;font-size:1.08rem;font-weight:700}
 .libro.club{outline:2px solid var(--acento);outline-offset:-2px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1rem;margin:1.2rem 0}
 .card{background:var(--papel);border:1px solid var(--linea);border-radius:16px;overflow:hidden;cursor:pointer}
-.card img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#f3ecdf}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#f3ecdf;border-radius:16px 16px 0 0}
 .card .c{padding:.7rem .9rem 1rem}
 .card h3{margin:.1rem 0 .3rem;font-size:1rem;font-weight:600}
 .meta{color:var(--suave);font-size:.82rem}
@@ -59,7 +59,9 @@ line-height:1;color:#c9b8a3;display:flex;align-items:center;justify-content:cent
 #resultados h2{font-weight:300} #resultados h2 b{font-weight:800}
 .ficha{max-width:920px;margin:0 auto;background:var(--papel);border:1px solid var(--linea);
 border-radius:20px;padding:1.6rem}
-.ficha img.principal{width:100%;max-height:460px;object-fit:contain;background:#fbf8f1;border-radius:14px}
+.ficha img.principal{width:100%;max-height:460px;object-fit:contain;background:transparent;border-radius:32px;
+-webkit-mask-image:radial-gradient(ellipse 88% 88% at 50% 50%,#000 68%,transparent 99%);
+mask-image:radial-gradient(ellipse 88% 88% at 50% 50%,#000 68%,transparent 99%)}
 .ficha h2{font-weight:300;font-size:2rem;margin:.8rem 0 .2rem}
 .ficha h2 b{font-weight:800;color:var(--acento)}
 .columnas{display:grid;grid-template-columns:1fr 1.4fr;gap:2rem}
@@ -182,7 +184,7 @@ html{overflow-y:scroll;scrollbar-width:auto;scrollbar-color:var(--acento) #efe6d
   <section id="resultados" hidden></section>
   <section id="ficha" hidden></section>
 </main>
-<footer>Recetas de Celia · Estrella amarilla: su preferida · Estrella azul: hay varias versiones</footer>
+<footer>© Celia · Todos los derechos reservados<br>Colección personal de recetas de Celia. No copiar ni redistribuir sin su permiso.<br>Estrella amarilla: su preferida · Estrella azul: hay varias versiones</footer>
 <script src="datos.js"></script>
 <script>
 const R = window.RECETAS;
@@ -214,7 +216,7 @@ plátano:["banana","banano"],mango:[""],coco:[""],almendra:[""],avellana:[""],nu
 const norm = s => (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const $ = id => document.getElementById(id);
 let filtrosOn = new Set();
-const FAV_DEFECTO = ["youtube_cheesecake_turron_jijona_avozmechef","tiktok_lasana_tikka_masala","propia_pollo_mariposa","libro_arroz_16_arroz_meloso_con_alitas_de_pollo_adobada","18005675993320799"];
+const FAV_DEFECTO = ["gourmet_cake_chiara","youtube_cheesecake_turron_jijona_avozmechef","tiktok_lasana_tikka_masala","propia_pollo_mariposa","libro_arroz_16_arroz_meloso_con_alitas_de_pollo_adobada","18005675993320799"];
 const NUEVAS = ["youtube_canelones_rabo_toro_avozmechef","youtube_boeuf_bourguignon_diegodoal","youtube_cheesecake_turron_jijona_avozmechef","tiktok_chili_con_carne_diegodoal","tiktok_lasana_tikka_masala","propia_salsa_blanca_kebab","propia_salsa_blanca_kebab_ligera","propia_alino_cerdo_noodles_v2","propia_marinada_lomo_cerdo_noodles","propia_noodles_cacahuete_cerdo","propia_kebab_pollo_fit","propia_pollo_finas_hierbas_fit","hugo_macarons_chocolat","librofr_nougat","librofr_flan","web_madeleines_nina","web_madeleines_perret"];
 function leerLS(k,def){ try{const v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch(e){return def;} }
 function guardarLS(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch(e){} }
@@ -222,6 +224,7 @@ let favoritas = new Set(leerLS("recetasCeliaFavoritas",null) ?? FAV_DEFECTO);
 if(localStorage.getItem("recetasCeliaFavoritas")===null) guardarLS("recetasCeliaFavoritas",[...favoritas]);
 if(localStorage.getItem("recetasCeliaFavLasanaTikka")===null){favoritas.add("tiktok_lasana_tikka_masala");guardarLS("recetasCeliaFavoritas",[...favoritas]);try{localStorage.setItem("recetasCeliaFavLasanaTikka","1")}catch(e){}}
 if(localStorage.getItem("recetasCeliaFavCheesecakeTurron")===null){favoritas.add("youtube_cheesecake_turron_jijona_avozmechef");guardarLS("recetasCeliaFavoritas",[...favoritas]);try{localStorage.setItem("recetasCeliaFavCheesecakeTurron","1")}catch(e){}}
+if(localStorage.getItem("recetasCeliaFavCakeYuzu")===null){favoritas.add("gourmet_cake_chiara");guardarLS("recetasCeliaFavoritas",[...favoritas]);try{localStorage.setItem("recetasCeliaFavCakeYuzu","1")}catch(e){}}
 let vistas = leerLS("recetasCeliaVistas",[]);
 function esFav(id){return favoritas.has(id)}
 function botonFav(r,clase=""){return `<button type="button" class="fav ${clase}${esFav(r.id)?" on":""}" data-fav="${r.id}"
