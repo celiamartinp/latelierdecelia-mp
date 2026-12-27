@@ -77,6 +77,7 @@ line-height:1;color:#c9b8a3;display:flex;align-items:center;justify-content:cent
 .compartir-ficha{border:1px solid var(--acento);background:var(--acento);color:#fff;border-radius:999px;padding:.5rem 1.1rem;cursor:pointer;font:inherit;font-size:.95rem}
 .compartir-ficha:disabled{opacity:.65;cursor:wait}
 .aviso-compartir{color:var(--suave);font-size:.88rem}
+.paginacion{align-items:center;gap:.6rem;margin:.6rem 0}
 .grupo-recientes{padding:.2rem 0 1rem}.grupo-recientes h3{font-weight:700;margin:.8rem 0 .2rem}
 .vacio{color:var(--suave);padding:.4rem 0 1rem}
 .convertidor .fila{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.5rem 0}
@@ -373,8 +374,20 @@ function ordenar(lista){
   else if(o==="autor")l.sort((a,b)=>(a.fuente||"").localeCompare(b.fuente||"","es"));
   return l;
 }
-function mostrar(ids,titulo,mantenerScroll){
-  vistaActual={ids:[...ids],titulo};
+let porPagina=+(leerLS("recetasCeliaPorPagina",24))||24;
+function cambiarPorPagina(v){ porPagina=+v; guardarLS("recetasCeliaPorPagina",porPagina);
+  if(vistaActual) mostrar(vistaActual.ids,vistaActual.titulo,false,1); }
+function irPagina(n){ if(vistaActual) mostrar(vistaActual.ids,vistaActual.titulo,false,n); }
+function controlesPagina(pagina,paginas){
+  const sel=[12,24,48,96,0].map(v=>`<option value="${v}"${v===porPagina?" selected":""}>${v?v+" por página":"Todas"}</option>`).join("");
+  return `<div class="filtros paginacion"><label>Ver <select onchange="cambiarPorPagina(this.value)">${sel}</select></label>
+  ${paginas>1?`<button class="chip" ${pagina<=1?"disabled":""} onclick="irPagina(${pagina-1})">← Anterior</button>
+  <span class="meta">Página ${pagina} de ${paginas}</span>
+  <button class="chip" ${pagina>=paginas?"disabled":""} onclick="irPagina(${pagina+1})">Siguiente →</button>`:""}</div>`;
+}
+function mostrar(ids,titulo,mantenerScroll,pagina){
+  pagina=pagina||(vistaActual&&vistaActual.titulo===titulo?vistaActual.pagina||1:1);
+  vistaActual={ids:[...ids],titulo,pagina};
   const lista=ordenar(R.filter(r=>ids.includes(r.id)));
   const y=window.scrollY;
   $("resultados").dataset.vista="";
@@ -382,10 +395,15 @@ function mostrar(ids,titulo,mantenerScroll){
   const o=$("orden").value;
   const opc=[["libro","Por categoría (entrantes → postres)"],["nombre","Nombre A–Z"],["nombre-desc","Nombre Z–A"],["categoria","Categoría y nombre A–Z"],["dificultad","Dificultad"],["tiempo","Tiempo (cuando consta)"],["estrella","Estrella"],["autor","Autor"]]
     .map(([v,n])=>`<option value="${v}"${v===o?" selected":""}>${n}</option>`).join("");
+  const paginas=porPagina?Math.max(1,Math.ceil(lista.length/porPagina)):1;
+  pagina=Math.min(Math.max(1,pagina),paginas); vistaActual.pagina=pagina;
+  const visibles=porPagina?lista.slice((pagina-1)*porPagina,pagina*porPagina):lista;
   $("resultados").innerHTML=`<a class="volver" onclick="volver()">← Volver</a>
   <h2>${titulo} <span class="meta">${lista.length} recetas</span></h2>
   <div class="filtros"><label>Ordenar por <select onchange="cambiarOrden(this.value)">${opc}</select></label></div>
-  <div class="grid">${lista.map(card).join("")}</div>`;
+  ${controlesPagina(pagina,paginas)}
+  <div class="grid">${visibles.map(card).join("")}</div>
+  ${controlesPagina(pagina,paginas)}`;
   window.scrollTo(0,mantenerScroll?y:0);
 }
 function filtrarCat(c,ids){ mostrar((ids?R.filter(r=>ids.includes(r.id)&&r.cat===c):R.filter(r=>r.cat===c)).map(r=>r.id),c); }
