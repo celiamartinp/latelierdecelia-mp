@@ -230,6 +230,9 @@ border-radius:14px;background:var(--papel);font:inherit;color:var(--texto)}
 .chip-amarilla.on{background:#e9c766;color:#4a3806}
 .chip-azul{border-color:#a9c3e0;background:#eaf1fa;color:#33597f}
 .chip-azul.on{background:#7fa8cf;color:#fff}
+
+.panel-filtros{max-width:900px;margin:.4rem auto;text-align:center}
+.panel-filtros summary{font-size:1rem;font-weight:600}
 </style>
 </head>
 <body>
@@ -281,6 +284,25 @@ border-radius:14px;background:var(--papel);font:inherit;color:var(--texto)}
       <option value="">Dificultad: todas</option><option>fácil</option><option>media</option><option>difícil</option>
     </select>
   </div>
+  <details class="panel-filtros"><summary>🔎 Filtros</summary>
+    <div class="filtros">
+      <select id="fCategoria"><option value="">Categoría: todas</option></select>
+      <select id="fOrigen"><option value="">Origen: todos</option>
+        <option value="propias">Mis recetas</option><option value="libros">De libros</option>
+        <option value="instagram">De Instagram</option><option value="gourmet">Gourmet y blogs</option></select>
+      <select id="fTiempo"><option value="">Tiempo: el que sea</option>
+        <option value="15">≤ 15 min</option><option value="30">≤ 30 min</option>
+        <option value="45">≤ 45 min</option><option value="60">≤ 1 hora</option>
+        <option value="120">≤ 2 horas</option></select>
+      <select id="fKcal"><option value="">Calorías: las que sean</option>
+        <option value="200">≤ 200 kcal/ración</option><option value="400">≤ 400 kcal/ración</option>
+        <option value="600">≤ 600 kcal/ración</option></select>
+      <select id="fNota"><option value="">Mi valoración: todas</option>
+        <option value="5">★★★★★</option><option value="4">★★★★ o más</option>
+        <option value="3">★★★ o más</option><option value="1">Con nota</option></select>
+      <button type="button" class="chip" onclick="limpiarFiltros()">Limpiar filtros</button>
+    </div>
+  </details>
 </header>
 <main>
   <section id="inicio"></section>
@@ -288,7 +310,8 @@ border-radius:14px;background:var(--papel);font:inherit;color:var(--texto)}
   <section id="ficha" hidden></section>
 </main>
 <footer>© Celia Martín · Todos los derechos reservados<br>Colección personal de recetas de Celia. No copiar ni redistribuir sin permiso de Celia.</footer>
-<script src="datos.js">
+<script src="datos.js"></script>
+<script>
 function tiemposReceta(r){
   const texto=(r.proc||[]).join(" ").toLowerCase();
   let coccion=0;
@@ -302,8 +325,6 @@ function tiemposReceta(r){
   const donde=/horno/.test(texto)?"Horno":/airfryer|freidora/.test(texto)?"Airfryer":"Cocción";
   return "Preparación ≈ "+fmt(prep)+" · "+donde+" ≈ "+fmt(Math.round(coccion));
 }
-</script>
-<script>
 const R = window.RECETAS;
 const CATS = ["Entrantes y ensaladas","Platos salados","Guisos y carnes","Pasta, arroz y masas saladas","Desayunos y meriendas","Bollería y panadería","Bebidas","Postres","Tartas de queso","Marinadas y aliños","Salsas y básicos","Especiales"];
 const ORIGENES = [["propias","Mis recetas","propias"],["libros","De libros","libros"],["instagram","De Instagram","instagram"],["gourmet","Gourmet y blogs","gourmet"]];
@@ -425,6 +446,10 @@ document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{
   filtrosOn.has(b.dataset.f)?filtrosOn.delete(b.dataset.f):filtrosOn.add(b.dataset.f);
   b.classList.toggle("on"); buscar();});
 $("q").oninput = buscar; $("dificultad").onchange = buscar;
+$("fCategoria").innerHTML='<option value="">Categoría: todas</option>'+CATS.map(c=>`<option>${c}</option>`).join("");
+["fCategoria","fOrigen","fTiempo","fKcal","fNota"].forEach(id=>$(id).onchange=buscar);
+function limpiarFiltros(){["fCategoria","fOrigen","fTiempo","fKcal","fNota","dificultad"].forEach(id=>$(id).value="");
+  filtrosOn.clear();document.querySelectorAll("[data-f].on").forEach(b=>b.classList.remove("on"));buscar();}
 let vistaActual=null;
 $("orden").onchange = ()=>{ if(!$("resultados").hidden && vistaActual) mostrar(vistaActual.ids,vistaActual.titulo,true); else buscar(); };
 function cambiarOrden(v){ $("orden").value=v; if(vistaActual) mostrar(vistaActual.ids,vistaActual.titulo,true); }
@@ -546,7 +571,8 @@ function coleccion(k,n){ mostrar(R.filter(r=>(r.col||[]).includes(k)).map(r=>r.i
 function volver(){ $("resultados").hidden=true;$("ficha").hidden=true;$("inicio").hidden=false; }
 function buscar(){
   const q=norm($("q").value.trim());
-  if(!q && !filtrosOn.size && !$("dificultad").value){volver();return;}
+  const hayFiltros=["fCategoria","fOrigen","fTiempo","fKcal","fNota"].some(id=>$(id).value);
+  if(!q && !filtrosOn.size && !$("dificultad").value && !hayFiltros){volver();return;}
   let terminos=q?[q]:[];
   if(q) for(const [k,v] of Object.entries(SINONIMOS))
     if(norm(k)===q||q.includes(norm(k))) terminos.push(...v.filter(Boolean).map(norm));
@@ -560,6 +586,11 @@ function buscar(){
       if(!["amarilla","azul","fit"].includes(f)&&!r[f])return false;
     }
     if($("dificultad").value&&r.dif!==$("dificultad").value)return false;
+    if($("fCategoria").value&&r.cat!==$("fCategoria").value)return false;
+    if($("fOrigen").value&&r.origen!==$("fOrigen").value)return false;
+    if($("fTiempo").value&&(r.min||9999)>+$("fTiempo").value)return false;
+    if($("fKcal").value&&!(kcalRacion(r)&&kcalRacion(r)<=+$("fKcal").value))return false;
+    if($("fNota").value&&(valoraciones[r.id]||0)<+$("fNota").value)return false;
     return true;
   });
   mostrar(lista.map(r=>r.id), q?`Resultados para «${$("q").value.trim()}»`:"Resultados");
