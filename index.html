@@ -82,7 +82,7 @@ border:1px solid var(--linea);background:rgba(255,253,248,.92);color:#8a7a63;fon
 .porhacer.on{background:#b7791f;border-color:#b7791f;color:#fff}
 .porhacer-ficha{position:static;width:auto;height:auto;border-radius:999px;padding:.45rem 1rem;font-size:.95rem}
 .hecha-ficha{position:static;width:auto;height:auto;border-radius:999px;padding:.45rem 1rem;font-size:.95rem}
-.tabla-semanal{border-collapse:collapse;width:100%;min-width:1080px}
+.tabla-semanal{border-collapse:collapse;width:100%;min-width:760px;font-size:.92rem}
 .tabla-semanal th,.tabla-semanal td{border-bottom:1px solid var(--linea);padding:.5rem;text-align:left;vertical-align:top}
 .valoracion{border-top:1px solid var(--linea);margin-top:1.6rem;padding-top:1rem}
 .valoracion .estrellas button{border:0;background:none;font-size:1.9rem;cursor:pointer;color:#d8c9ae;padding:.1rem;line-height:1}
@@ -1264,8 +1264,8 @@ function construirMenu(){
       <span>${n}</span><span class="n">${R.filter(r=>r.col.includes(k)).length}</span></button>`).join("");
   $("menuContenido").innerHTML=`
     <button class="menu-item" type="button" onclick="irInicio()"><span>Inicio</span><span class="n">${R.length}</span></button>
-    <button class="menu-item" type="button" onclick="verMenu()"><span>🍽 Menús especiales</span><span class="n">y lista de la compra</span></button>
-    <button class="menu-item" type="button" onclick="verSemanal()"><span>🗓 Menú semanal</span><span class="n">día a día</span></button>
+    <button class="menu-item" type="button" onclick="verMenu()"><span>🍽 Menús especiales</span></button>
+    <button class="menu-item" type="button" onclick="verSemanal()"><span>🗓 Menú semanal</span></button>
     <button class="menu-item" type="button" onclick="cerrarMenu();verFavoritas()"><span>♥ Favoritas</span><span class="n">${listaFavoritas().length}</span></button>
     <button class="menu-item" type="button" onclick="cerrarMenu();verRealizadas()"><span>✓ Recetas realizadas</span><span class="n">${listaRealizadas().length}</span></button>
     <button class="menu-item" type="button" onclick="cerrarMenu();verPorHacer()"><span>🔖 Por hacer</span><span class="n">${listaPorHacer().length}</span></button>
