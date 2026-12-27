@@ -41,6 +41,16 @@ summary .n{color:var(--suave);font-size:.9rem}
 .card h3{margin:.1rem 0 .3rem;font-size:1rem;font-weight:600}
 .meta{color:var(--suave);font-size:.82rem}
 .estrella-amarilla{color:var(--amarilla)} .estrella-azul{color:var(--azul)}
+.card{position:relative}
+.fav{position:absolute;top:.55rem;right:.55rem;z-index:2;width:38px;height:38px;border-radius:50%;
+border:1px solid var(--linea);background:rgba(255,253,249,.92);cursor:pointer;font-size:1.05rem;
+line-height:1;color:#c9b8a3;display:flex;align-items:center;justify-content:center;padding:0}
+.fav.on{color:#c0392b;border-color:#e5b4ac}
+.fav-ficha{position:static;width:auto;height:auto;border-radius:999px;padding:.45rem 1rem;font-size:.95rem;gap:.4rem}
+.grupo-recientes{padding:.2rem 0 1rem}.grupo-recientes h3{font-weight:700;margin:.8rem 0 .2rem}
+.vacio{color:var(--suave);padding:.4rem 0 1rem}
+.convertidor .fila{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.5rem 0}
+.convertidor select{max-width:min(420px,100%)}
 #resultados h2{font-weight:300} #resultados h2 b{font-weight:800}
 .ficha{max-width:920px;margin:0 auto;background:var(--papel);border:1px solid var(--linea);
 border-radius:20px;padding:1.6rem}
@@ -155,6 +165,46 @@ plátano:["banana","banano"],mango:[""],coco:[""],almendra:[""],avellana:[""],nu
 const norm = s => (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const $ = id => document.getElementById(id);
 let filtrosOn = new Set();
+const FAV_DEFECTO = ["propia_pollo_mariposa","libro_arroz_16_arroz_meloso_con_alitas_de_pollo_adobada","18005675993320799"];
+const NUEVAS = ["librofr_pavlova_fresas","librofr_nougat","librofr_opera","librofr_flan","web_madeleines_nina","web_madeleines_perret"];
+function leerLS(k,def){ try{const v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch(e){return def;} }
+function guardarLS(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch(e){} }
+let favoritas = new Set(leerLS("recetasCeliaFavoritas",null) ?? FAV_DEFECTO);
+if(localStorage.getItem("recetasCeliaFavoritas")===null) guardarLS("recetasCeliaFavoritas",[...favoritas]);
+let vistas = leerLS("recetasCeliaVistas",[]);
+function esFav(id){return favoritas.has(id)}
+function botonFav(r,clase=""){return `<button type="button" class="fav ${clase}${esFav(r.id)?" on":""}" data-fav="${r.id}"
+  aria-label="${esFav(r.id)?"Quitar de favoritas":"Añadir a favoritas"}" title="Favorita"
+  onclick="event.stopPropagation();alternarFav('${r.id}')">${esFav(r.id)?"♥":"♡"}</button>`}
+function alternarFav(id){
+  esFav(id)?favoritas.delete(id):favoritas.add(id);
+  guardarLS("recetasCeliaFavoritas",[...favoritas]);
+  document.querySelectorAll(`[data-fav="${id}"]`).forEach(b=>{
+    b.classList.toggle("on",esFav(id)); b.textContent=b.classList.contains("fav-ficha")?(esFav(id)?"♥ En favoritas":"♡ Añadir a favoritas"):(esFav(id)?"♥":"♡");});
+  construirMenu(); inicio();
+  if(!$("resultados").hidden && $("resultados").dataset.vista==="favoritas") verFavoritas();
+}
+function registrarVista(id){
+  vistas=[id,...vistas.filter(x=>x!==id)].slice(0,24);
+  guardarLS("recetasCeliaVistas",vistas);
+}
+function listaFavoritas(){return R.filter(r=>esFav(r.id))}
+function listaVistas(){return vistas.map(id=>R.find(r=>r.id===id)).filter(Boolean)}
+function listaNuevas(){return NUEVAS.map(id=>R.find(r=>r.id===id)).filter(Boolean)}
+function verFavoritas(){ mostrar(listaFavoritas().map(r=>r.id),"♥ Favoritas"); $("resultados").dataset.vista="favoritas"; }
+function verRecientes(){
+  cerrarMenu();
+  const v=listaVistas(), n=listaNuevas();
+  $("inicio").hidden=true;$("ficha").hidden=true;$("resultados").hidden=false;
+  $("resultados").dataset.vista="recientes";
+  $("resultados").innerHTML=`<a class="volver" onclick="volver()">← Volver</a>
+  <h2>Recientes</h2>
+  <div class="grupo-recientes"><h3>Vistas recientemente</h3>
+  ${v.length?`<div class="grid">${v.map(card).join("")}</div>`:`<p class="vacio">Todavía no has abierto ninguna receta en este navegador.</p>`}</div>
+  <div class="grupo-recientes"><h3>Añadidas recientemente</h3>
+  <div class="grid">${n.map(card).join("")}</div></div>`;
+  window.scrollTo(0,0);
+}
 const FILTROS = [["saludable","Saludable"],["rapida","Rápida ≤30 min"],["corta","Corta"],["sinhorno","Sin horno"],
 ["singluten","Sin gluten"],["airfryer","Airfryer"],["thermomix","Thermomix / robot"],
 ["amarilla","★ Preferidas"],["azul","★ Versiones"]];
@@ -166,7 +216,7 @@ document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{
 $("q").oninput = buscar; $("orden").onchange = buscar; $("dificultad").onchange = buscar;
 
 function estrella(r){return r.estrella?` <span class="estrella-${r.estrella}">★</span>`:""}
-function card(r){return `<article class="card" onclick="ver('${r.id}')">
+function card(r){return `<article class="card" onclick="ver('${r.id}')">${botonFav(r)}
   <img loading="lazy" src="${r.img}" alt="">
   <div class="c"><h3>${r.t}${estrella(r)}</h3>
   <div class="meta">${r.cat}${r.ap?" · "+r.ap:""}<br>${r.fuente||""} · ${r.dif}${r.tiempo?" · "+r.tiempo:""}</div></div></article>`}
@@ -193,6 +243,13 @@ function seccionLibros(){
 function inicio(){
   let h = ORIGENES.map(([k,n],i)=>k==="libros" ? seccionLibros() :
     seccion(n.replace(/Mis recetas/,"<b>Mis recetas</b>"), R.filter(r=>r.origen===k), i===0)).join("");
+  const v=listaVistas(), n=listaNuevas(), f=listaFavoritas();
+  h += `<details><summary><b>Recientes</b> <span class="n">vistas y añadidas nuevas</span></summary>
+    <div class="grupo-recientes"><h3>Vistas recientemente</h3>
+    ${v.length?`<div class="grid">${v.slice(0,12).map(card).join("")}</div>`:`<p class="vacio">Todavía no has abierto ninguna receta en este navegador.</p>`}
+    <h3>Añadidas recientemente</h3><div class="grid">${n.map(card).join("")}</div></div></details>`;
+  h += `<details><summary>♥ <b>Favoritas</b> <span class="n">${f.length} recetas</span></summary>
+    ${f.length?`<div class="grid">${f.map(card).join("")}</div>`:`<p class="vacio">Toca el corazón de una receta para guardarla aquí.</p>`}</details>`;
   h += `<details><summary>Por <b>categoría</b></summary><div class="cats">${
     CATS.filter(c=>R.some(r=>r.cat===c)).map(c=>`<button class="chip" onclick="filtrarCat('${c}')">${c} (${R.filter(r=>r.cat===c).length})</button>`).join("")}</div></details>`;
   h += `<details><summary>Colecciones <b>especiales</b></summary><div class="cats">${
@@ -212,6 +269,7 @@ function ordenar(lista){
 }
 function mostrar(ids,titulo){
   const lista=ordenar(R.filter(r=>ids.includes(r.id)));
+  $("resultados").dataset.vista="";
   $("inicio").hidden=true;$("ficha").hidden=true;$("resultados").hidden=false;
   $("resultados").innerHTML=`<a class="volver" onclick="volver()">← Volver</a>
   <h2>${titulo} <span class="meta">${lista.length} recetas</span></h2>
@@ -241,13 +299,41 @@ function buscar(){
   mostrar(lista.map(r=>r.id), q?`Resultados para «${$("q").value.trim()}»`:"Resultados");
 }
 let actual=null, factor=1;
+const FRACCIONES = {"¼":0.25,"½":0.5,"¾":0.75,"⅓":1/3,"⅔":2/3,"⅛":0.125,"⅜":0.375,"⅝":0.625,"⅞":0.875,"⅕":0.2,"⅖":0.4,"⅗":0.6,"⅘":0.8,"⅙":1/6,"⅚":5/6};
+const RE_CANTIDAD = /(\d+\s*[¼½¾⅓⅔⅛⅜⅝⅞⅕⅖⅗⅘⅙⅚]|\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:[.,]\d+)?|[¼½¾⅓⅔⅛⅜⅝⅞⅕⅖⅗⅘⅙⅚])(\s*(?:de\s+)?(?:kg|g|mg|ml|cl|dl|l|litros?|cucharadas?(?:\s+(?:soperas?|de\s+postre|de\s+café|colmad[ao]s?|rasas?))?|cucharaditas?(?:\s+(?:colmad[ao]s?|rasas?))?|cdas?\.?|cdtas?\.?|tazas?|vasos?|dientes?|ramitas?|hojas?|unidades?|piezas?|lonchas?|filetes?|huevos?|yemas?|claras?|pizcas?|sobres?|latas?|botes?|paquetes?|cabezas?|manojos?)\b)?/gi;
+function valorCantidad(txt){
+  txt=txt.trim();
+  let m=txt.match(/^(\d+)\s*([¼½¾⅓⅔⅛⅜⅝⅞⅕⅖⅗⅘⅙⅚])$/);
+  if(m) return +m[1]+FRACCIONES[m[2]];
+  if(FRACCIONES[txt]!==undefined) return FRACCIONES[txt];
+  m=txt.match(/^(\d+)\s+(\d+)\/(\d+)$/);
+  if(m) return +m[1]+(+m[2]/+m[3]);
+  m=txt.match(/^(\d+)\/(\d+)$/);
+  if(m) return +m[1]/+m[2];
+  return parseFloat(txt.replace(",","."));
+}
+function fmt(n){
+  const r=Math.round(n*100)/100;
+  return (Number.isInteger(r)?String(r):String(r)).replace(".",",");
+}
 function escalar(linea,f){
   if(f===1)return linea;
-  return linea.replace(/(\d+(?:[.,]\d+)?)(\s*(?:g|kg|ml|l|cl|cucharadas?|cucharaditas?|cdas?\.?|cdtas?\.?|tazas?|huevos?|unidades?|pizcas?)\b)?/gi,(m,n,u)=>{
-    const v=parseFloat(n.replace(",","."))*f;
-    const s=(Math.round(v*100)/100).toString().replace(".",",");
-    return s+(u||"");
+  return linea.replace(RE_CANTIDAD,(m,n,u,offset,cadena)=>{
+    const despues=cadena.slice(offset+m.length,offset+m.length+3);
+    if(/^\s*(%|°|cm\b|mm\b)/.test(despues)) return m; // porcentajes, grados y medidas de molde no se escalan
+    const v=valorCantidad(n);
+    if(!isFinite(v)||v===0) return m;
+    return fmt(v*f)+(u||"");
   });
+}
+function cantidadBase(linea){
+  // Primera cantidad de la línea, con su unidad, sea gramos, kilos, tazas, dientes…
+  const re=new RegExp(RE_CANTIDAD.source,"i");
+  const m=linea.match(re);
+  if(!m) return null;
+  const v=valorCantidad(m[1]);
+  if(!isFinite(v)||v===0) return null;
+  return {valor:v, unidad:(m[2]||"").trim().replace(/^de\s+/,"")};
 }
 function pintarIngredientes(){
   $("ing").innerHTML=actual.ing.map(i=>`<li onclick="this.classList.toggle('hecho')">${escalar(i,factor)}</li>`).join("");
@@ -255,22 +341,26 @@ function pintarIngredientes(){
 }
 function ver(id){
   actual=R.find(r=>r.id===id); factor=1;
-  const conGramos=actual.ing.map((i,x)=>[i,x]).filter(([i])=>/\d+(?:[.,]\d+)?\s*g\b/.test(i));
+  registrarVista(id);
+  const modificables=actual.ing.map((i,x)=>[i,x,cantidadBase(i)]).filter(([i,x,c])=>c);
   $("inicio").hidden=true;$("resultados").hidden=true;$("ficha").hidden=false;
   $("ficha").innerHTML=`<a class="volver" onclick="volver()">← Volver</a>
   <div class="ficha">
     <img class="principal" src="${actual.img}" alt="">
     <h2>${actual.t}${estrella(actual)}</h2>
     <p class="meta">${actual.cat}${actual.ap?" · "+actual.ap:""} · Dificultad ${actual.dif}${actual.tiempo?" · "+actual.tiempo:""}${actual.nota?" · "+actual.nota:""}</p>
+    <p><button type="button" class="fav fav-ficha${esFav(actual.id)?" on":""}" data-fav="${actual.id}"
+      onclick="alternarFav('${actual.id}')">${esFav(actual.id)?"♥ En favoritas":"♡ Añadir a favoritas"}</button></p>
     <div class="convertidor"><b>Convertidor de cantidades</b> <span id="factorTxt">× 1</span><br>
       <button class="chip" onclick="factor=0.5;pintarIngredientes()">Mitad</button>
       <button class="chip" onclick="factor=1;pintarIngredientes()">Original</button>
       <button class="chip" onclick="factor=2;pintarIngredientes()">Doble</button>
       <label>Porciones × <input id="fx" type="number" step="0.25" min="0.1" style="width:5rem"></label>
       <button class="accion" onclick="factor=parseFloat(document.getElementById('fx').value)||1;pintarIngredientes()">Aplicar</button>
-      ${conGramos.length?`<br><br><label>Tengo <input id="tengo" type="number" min="1" style="width:6rem"> g de
-      <select id="ingBase">${conGramos.map(([i,x])=>`<option value="${x}">${i}</option>`).join("")}</select></label>
-      <button class="accion" onclick="desdeGramos()">Recalcular todo</button>`:""}
+      ${modificables.length?`<div class="fila"><label>Tengo <input id="tengo" type="number" step="any" min="0" style="width:6rem">
+      <span id="unidadBase"></span> de</label>
+      <select id="ingBase" onchange="actualizarUnidad()">${modificables.map(([i,x,c])=>`<option value="${x}">${i}</option>`).join("")}</select>
+      <button class="accion" onclick="desdeCantidad()">Recalcular todo</button></div>`:""}
     </div>
     <div class="columnas">
       <div><h3>Ingredientes</h3><ul id="ing"></ul></div>
@@ -279,13 +369,18 @@ function ver(id){
     <div class="fuente">Fuente: ${actual.fuente||""}
     ${actual.enlace?` · <a href="${actual.enlace}" target="_blank" rel="noopener">${actual.origen==="instagram"?"Ver vídeo":"Receta original"}</a>`:""}</div>
   </div>`;
-  pintarIngredientes(); window.scrollTo(0,0);
+  pintarIngredientes(); actualizarUnidad(); window.scrollTo(0,0);
 }
-function desdeGramos(){
-  const linea=actual.ing[+$("ingBase").value];
-  const base=parseFloat(linea.match(/(\d+(?:[.,]\d+)?)\s*g\b/)[1].replace(",","."));
-  const tengo=parseFloat($("tengo").value);
-  if(base&&tengo){factor=tengo/base;pintarIngredientes();}
+function actualizarUnidad(){
+  const sel=$("ingBase"); if(!sel) return;
+  const c=cantidadBase(actual.ing[+sel.value]);
+  $("unidadBase").textContent=c&&c.unidad?c.unidad:"";
+  if(c) $("tengo").placeholder=fmt(c.valor);
+}
+function desdeCantidad(){
+  const c=cantidadBase(actual.ing[+$("ingBase").value]);
+  const tengo=parseFloat(($("tengo").value||"").replace(",","."));
+  if(c&&tengo>0){factor=tengo/c.valor;pintarIngredientes();}
 }
 function cerrarMenu(){
   document.body.classList.remove("menu-abierto");
@@ -324,6 +419,8 @@ function construirMenu(){
       <span>${n}</span><span class="n">${R.filter(r=>r.col.includes(k)).length}</span></button>`).join("");
   $("menuContenido").innerHTML=`
     <button class="menu-item" type="button" onclick="irInicio()"><span>Inicio</span><span class="n">${R.length}</span></button>
+    <button class="menu-item" type="button" onclick="cerrarMenu();verFavoritas()"><span>♥ Favoritas</span><span class="n">${listaFavoritas().length}</span></button>
+    <button class="menu-item" type="button" onclick="verRecientes()"><span>Recientes</span><span class="n">${listaVistas().length+listaNuevas().length}</span></button>
     <button class="menu-item" type="button" onclick="irOrigen('propias','Mis recetas')">
       <span>Mis recetas</span><span class="n">${cuentaOrigen("propias")}</span></button>
     <details open><summary>Libros</summary>${libros}</details>
