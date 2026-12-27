@@ -108,6 +108,32 @@ details{padding:.3rem .8rem}
 .meta{font-size:.85rem;line-height:1.4}
 .fav{width:34px;height:34px;top:.5rem;right:.5rem;font-size:.95rem}
 }
+/* Barra de desplazamiento siempre visible */
+html{overflow-y:scroll;scrollbar-width:auto;scrollbar-color:var(--acento) #efe6d8}
+::-webkit-scrollbar{width:14px;height:14px}
+::-webkit-scrollbar-track{background:#efe6d8;border-left:1px solid var(--linea)}
+::-webkit-scrollbar-thumb{background:var(--acento);border:3px solid #efe6d8;border-radius:999px;min-height:56px}
+::-webkit-scrollbar-thumb:hover{background:#86546a}
+.barra-desplazamiento{display:none}
+.barra-desplazamiento[hidden]{display:none!important}
+@media (pointer:coarse),(max-width:720px){
+  /* En móvil el navegador esconde su barra: se usa una propia, fija y arrastrable. */
+  html{scrollbar-width:none}
+  ::-webkit-scrollbar{width:0;height:0}
+  body{padding-right:22px}
+  .barra-desplazamiento{display:block;position:fixed;top:8px;right:max(2px,env(safe-area-inset-right));
+  z-index:45;width:20px;height:calc(100dvh - 16px);cursor:pointer;touch-action:none;
+  user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none}
+  .barra-desplazamiento::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:6px;
+  transform:translateX(-50%);border-radius:999px;background:rgba(231,220,203,.85);
+  box-shadow:inset 0 0 0 1px rgba(147,131,111,.18)}
+  .barra-pulgar{position:absolute;top:0;left:50%;width:11px;min-height:56px;margin-left:-5.5px;
+  border:2px solid var(--papel);border-radius:999px;background:var(--acento);
+  box-shadow:0 2px 8px rgba(70,59,49,.28);cursor:grab;touch-action:none;will-change:transform}
+  .barra-desplazamiento.arrastrando .barra-pulgar{cursor:grabbing;background:#86546a;width:13px;margin-left:-6.5px}
+  .barra-desplazamiento:focus-visible::before{box-shadow:0 0 0 2px var(--acento)}
+  body.menu-abierto .barra-desplazamiento{opacity:0;pointer-events:none}
+}
 </style>
 </head>
 <body>
@@ -115,6 +141,11 @@ details{padding:.3rem .8rem}
   <span></span><span></span><span></span>
 </button>
 <div class="velo" id="veloMenu"></div>
+<div class="barra-desplazamiento" id="barraDesplazamiento" role="scrollbar" tabindex="0"
+  aria-label="Barra de desplazamiento" aria-orientation="vertical"
+  aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <div class="barra-pulgar" id="barraPulgar"></div>
+</div>
 <nav class="menu-lateral" id="menuLateral" aria-label="Navegación de recetas" aria-hidden="true">
   <h2>RECETAS DE <b>CELIA</b></h2>
   <p class="menu-sub">Encuentra tus recetas por origen, libro, categoría o colección.</p>
@@ -568,8 +599,76 @@ function construirMenu(){
 $("botonMenu").onclick=alternarMenu;
 $("veloMenu").onclick=cerrarMenu;
 document.addEventListener("keydown",e=>{if(e.key==="Escape")cerrarMenu();});
+/* Barra de desplazamiento propia para móvil/táctil */
+const barraDesplazamiento=$("barraDesplazamiento");
+const barraPulgar=$("barraPulgar");
+let barraArrastrando=false,barraAgarre=0,barraPendiente=false;
+function maxDesplazamiento(){
+  return Math.max(0,Math.max(document.documentElement.scrollHeight,document.body.scrollHeight)-window.innerHeight);
+}
+function actualizarBarra(){
+  barraPendiente=false;
+  const maximo=maxDesplazamiento(),altoPista=barraDesplazamiento.clientHeight;
+  if(!altoPista) return;
+  barraDesplazamiento.hidden=maximo<=0;
+  if(maximo<=0) return;
+  const altoTotal=maximo+window.innerHeight;
+  const altoPulgar=Math.max(56,Math.round(altoPista*window.innerHeight/altoTotal));
+  const recorrido=Math.max(0,altoPista-altoPulgar);
+  const progreso=Math.min(1,Math.max(0,window.scrollY/maximo));
+  barraPulgar.style.height=altoPulgar+"px";
+  barraPulgar.style.transform=`translateY(${Math.round(recorrido*progreso)}px)`;
+  barraDesplazamiento.setAttribute("aria-valuenow",String(Math.round(progreso*100)));
+}
+function pedirActualizarBarra(){
+  if(!barraPendiente){barraPendiente=true;requestAnimationFrame(actualizarBarra);}
+}
+function desplazarDesdeBarra(clientY){
+  const pista=barraDesplazamiento.getBoundingClientRect();
+  const recorrido=Math.max(0,pista.height-barraPulgar.offsetHeight);
+  const y=Math.min(recorrido,Math.max(0,clientY-pista.top-barraAgarre));
+  window.scrollTo(0,recorrido?y/recorrido*maxDesplazamiento():0);
+}
+barraDesplazamiento.addEventListener("pointerdown",e=>{
+  const pulgar=barraPulgar.getBoundingClientRect();
+  barraAgarre=e.target===barraPulgar?e.clientY-pulgar.top:barraPulgar.offsetHeight/2;
+  barraArrastrando=true;
+  barraDesplazamiento.classList.add("arrastrando");
+  barraDesplazamiento.setPointerCapture(e.pointerId);
+  desplazarDesdeBarra(e.clientY);
+  e.preventDefault();
+});
+barraDesplazamiento.addEventListener("pointermove",e=>{
+  if(barraArrastrando){desplazarDesdeBarra(e.clientY);e.preventDefault();}
+});
+function soltarBarra(e){
+  if(!barraArrastrando) return;
+  barraArrastrando=false;
+  barraDesplazamiento.classList.remove("arrastrando");
+  if(barraDesplazamiento.hasPointerCapture(e.pointerId)) barraDesplazamiento.releasePointerCapture(e.pointerId);
+}
+barraDesplazamiento.addEventListener("pointerup",soltarBarra);
+barraDesplazamiento.addEventListener("pointercancel",soltarBarra);
+barraDesplazamiento.addEventListener("keydown",e=>{
+  const paso=window.innerHeight*.9;
+  if(e.key==="ArrowDown") window.scrollBy(0,80);
+  else if(e.key==="ArrowUp") window.scrollBy(0,-80);
+  else if(e.key==="PageDown") window.scrollBy(0,paso);
+  else if(e.key==="PageUp") window.scrollBy(0,-paso);
+  else if(e.key==="Home") window.scrollTo(0,0);
+  else if(e.key==="End") window.scrollTo(0,maxDesplazamiento());
+  else return;
+  e.preventDefault();
+});
+window.addEventListener("scroll",pedirActualizarBarra,{passive:true});
+window.addEventListener("resize",pedirActualizarBarra);
+window.addEventListener("orientationchange",pedirActualizarBarra);
+if(window.visualViewport) window.visualViewport.addEventListener("resize",pedirActualizarBarra);
+if(window.ResizeObserver) new ResizeObserver(pedirActualizarBarra).observe(document.body);
+document.addEventListener("toggle",pedirActualizarBarra,true);
 construirMenu();
 inicio();
+pedirActualizarBarra();
 </script>
 </body>
 </html>
