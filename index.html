@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Recetas de Celia</title>
+<style>
+:root{--fondo:#faf7f2;--papel:#fffdf9;--texto:#463b31;--suave:#93836f;--linea:#e7dccb;
+--acento:#a06a7e;--amarilla:#e8b91c;--azul:#5b84b8}
+*{box-sizing:border-box}body{margin:0;background:var(--fondo);color:var(--texto);
+font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;line-height:1.5}
+header{padding:2.2rem 1.2rem 1rem;text-align:center}
+h1{font-weight:300;font-size:clamp(2rem,6vw,3.4rem);letter-spacing:.04em;margin:0}
+h1 b{font-weight:800;color:var(--acento)}
+.sub{color:var(--suave);margin:.3rem 0 1.4rem}
+.buscador{max-width:640px;margin:0 auto;display:flex;gap:.5rem}
+.buscador input{flex:1;padding:.85rem 1.1rem;border:1px solid var(--linea);border-radius:999px;
+background:var(--papel);font-size:1rem;color:var(--texto)}
+main{max-width:1180px;margin:0 auto;padding:0 1.2rem 4rem}
+.filtros{display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center;margin:1.1rem 0}
+.chip{border:1px solid var(--linea);background:var(--papel);border-radius:999px;
+padding:.35rem .9rem;cursor:pointer;font-size:.9rem;color:var(--texto)}
+.chip.on{background:var(--acento);color:#fff;border-color:var(--acento)}
+select{padding:.4rem .7rem;border:1px solid var(--linea);border-radius:999px;background:var(--papel);color:var(--texto)}
+details{background:var(--papel);border:1px solid var(--linea);border-radius:16px;margin:.7rem 0;padding:.4rem 1.1rem}
+summary{cursor:pointer;font-size:1.25rem;font-weight:300;padding:.6rem 0}
+summary b{font-weight:800}
+summary .n{color:var(--suave);font-size:.9rem}
+.cats{display:flex;flex-wrap:wrap;gap:.45rem;padding:.4rem 0 1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1rem;margin:1.2rem 0}
+.card{background:var(--papel);border:1px solid var(--linea);border-radius:16px;overflow:hidden;cursor:pointer}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#f3ecdf}
+.card .c{padding:.7rem .9rem 1rem}
+.card h3{margin:.1rem 0 .3rem;font-size:1rem;font-weight:600}
+.meta{color:var(--suave);font-size:.82rem}
+.estrella-amarilla{color:var(--amarilla)} .estrella-azul{color:var(--azul)}
+#resultados h2{font-weight:300} #resultados h2 b{font-weight:800}
+.ficha{max-width:920px;margin:0 auto;background:var(--papel);border:1px solid var(--linea);
+border-radius:20px;padding:1.6rem}
+.ficha img.principal{width:100%;max-height:460px;object-fit:contain;background:#fbf8f1;border-radius:14px}
+.ficha h2{font-weight:300;font-size:2rem;margin:.8rem 0 .2rem}
+.ficha h2 b{font-weight:800;color:var(--acento)}
+.columnas{display:grid;grid-template-columns:1fr 1.4fr;gap:2rem}
+@media(max-width:720px){.columnas{grid-template-columns:1fr}}
+li{margin:.35rem 0} li.hecho{opacity:.45;text-decoration:line-through}
+.convertidor{background:#f6efe3;border-radius:14px;padding:1rem;margin:1.2rem 0}
+.convertidor input,.convertidor select{padding:.35rem .6rem;border:1px solid var(--linea);border-radius:8px;background:#fff}
+button.accion{background:var(--acento);color:#fff;border:0;border-radius:999px;padding:.5rem 1.2rem;cursor:pointer}
+a{color:var(--acento)} .volver{margin:1rem 0;display:inline-block;cursor:pointer}
+.fuente{border-top:1px solid var(--linea);margin-top:1.6rem;padding-top:1rem;color:var(--suave);font-size:.92rem}
+footer{text-align:center;color:var(--suave);padding:2rem;font-size:.9rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>RECETAS DE <b>CELIA</b></h1>
+  <p class="sub" id="total"></p>
+  <div class="buscador"><input id="q" type="search" placeholder="Busca por nombre, ingrediente o autor… (prueba «chantilly»)"></div>
+  <div class="filtros" id="filtros"></div>
+  <div class="filtros">
+    <select id="orden">
+      <option value="libro">Orden: como en el libro</option>
+      <option value="nombre">Nombre A–Z</option>
+      <option value="categoria">Categoría</option>
+      <option value="dificultad">Dificultad</option>
+      <option value="tiempo">Tiempo (cuando consta)</option>
+      <option value="estrella">Estrella</option>
+      <option value="autor">Autor</option>
+    </select>
+    <select id="dificultad">
+      <option value="">Dificultad: todas</option><option>fácil</option><option>media</option><option>difícil</option>
+    </select>
+  </div>
+</header>
+<main>
+  <section id="inicio"></section>
+  <section id="resultados" hidden></section>
+  <section id="ficha" hidden></section>
+</main>
+<footer>Recetas de Celia · Estrella amarilla: su preferida · Estrella azul: hay varias versiones</footer>
+<script src="datos.js"></script>
+<script>
+const R = window.RECETAS;
+const CATS = ["Entrantes y ensaladas","Platos salados","Pasta, arroz y masas saladas","Desayunos y meriendas","Bollería y panadería","Bebidas","Postres","Tartas de queso","Salsas y básicos","Especiales"];
+const ORIGENES = [["propias","Mis recetas","propias"],["libros","De libros","libros"],["instagram","De Instagram","instagram"],["gourmet","Gourmet y blogs","gourmet"]];
+const COLECCIONES = [["clubfou","Club Fou de Pâtisserie y gourmet"],["grandes","Grandes pasteleros"],["hugo","Hugo Desserts"],["arroces","Arroces del libro"],["brooki","Bake with Brooki"],["blogs","Blogs y newsletter"]];
+const SINONIMOS = {chantilly:["nata","nata montada"],nata:["chantilly"],maicena:["almidón de maíz","fécula"],
+"azúcar glas":["azúcar glass","azúcar impalpable","azúcar lustre"],mantequilla:["manteca"],
+nata:["chantilly","crema"],fresa:["frutilla"],aguacate:["palta"],patata:["papa"],judías:["frijoles","alubias"],
+"queso crema":["cream cheese"],levadura:["polvo de hornear","royal"],harina:[""],huevo:["huevos"],
+chocolate:["cacao"],limón:["lima"],calabacín:["zucchini"],berenjena:[""],setas:["champiñones","hongos"],
+gambas:["langostinos","camarones"],cerdo:["puerco"],ternera:["res","vacuno"],pollo:[""],pistacho:[""],
+vainilla:[""],canela:[""],café:[""],matcha:["té verde"],caramelo:["dulce de leche"],merengue:[""],
+brioche:["pan de leche"],cookie:["galleta"],cookies:["galletas"],brownie:[""],mousse:["espuma"],
+flan:["pudín","pudin"],tarta:["pastel","cake","pie"],bizcocho:["cake","queque"],sopa:["crema","caldo"],
+ensalada:[""],croqueta:[""],tortilla:[""],pizza:[""],hamburguesa:["burger"],salsa:["aderezo"],
+mayonesa:["mayo"],helado:["nieve"],pancakes:["tortitas","hotcakes"],tortitas:["pancakes"],
+crepes:["crepas","crêpes"],gofres:["waffles"],donuts:["dónuts","rosquillas"],croissant:["cruasán"],
+magdalenas:["muffins","cupcakes"],cupcakes:["magdalenas"],cheesecake:["tarta de queso"],
+"tarta de queso":["cheesecake"],salmón:[""],atún:[""],bacalao:[""],cordero:[""],panceta:["bacon","tocino"],
+bacon:["panceta","tocino"],jamón:[""],queso:[""],arroz:[""],pasta:[""],pan:[""],manzana:[""],pera:[""],
+plátano:["banana","banano"],mango:[""],coco:[""],almendra:[""],avellana:[""],nuez:["nueces","pecana"]};
+const norm = s => (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const $ = id => document.getElementById(id);
+let filtrosOn = new Set();
+const FILTROS = [["saludable","Saludable"],["rapida","Rápida ≤30 min"],["corta","Corta"],["sinhorno","Sin horno"],
+["singluten","Sin gluten"],["airfryer","Airfryer"],["thermomix","Thermomix / robot"],
+["amarilla","★ Preferidas"],["azul","★ Versiones"]];
+$("total").textContent = R.length + " recetas";
+$("filtros").innerHTML = FILTROS.map(([k,n])=>`<button class="chip" data-f="${k}">${n}</button>`).join("");
+document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{
+  filtrosOn.has(b.dataset.f)?filtrosOn.delete(b.dataset.f):filtrosOn.add(b.dataset.f);
+  b.classList.toggle("on"); buscar();});
+$("q").oninput = buscar; $("orden").onchange = buscar; $("dificultad").onchange = buscar;
+
+function estrella(r){return r.estrella?` <span class="estrella-${r.estrella}">★</span>`:""}
+function card(r){return `<article class="card" onclick="ver('${r.id}')">
+  <img loading="lazy" src="${r.img}" alt="">
+  <div class="c"><h3>${r.t}${estrella(r)}</h3>
+  <div class="meta">${r.cat}${r.ap?" · "+r.ap:""}<br>${r.fuente||""} · ${r.dif}${r.tiempo?" · "+r.tiempo:""}</div></div></article>`}
+
+function seccion(titulo, lista, abierta){
+  const cats = CATS.filter(c=>lista.some(r=>r.cat===c));
+  return `<details ${abierta?"open":""}><summary>${titulo} <span class="n">${lista.length} recetas</span></summary>
+  <div class="cats">${cats.map(c=>`<button class="chip" onclick="filtrarCat('${c}',${JSON.stringify(lista.map(r=>r.id)).replace(/"/g,"&quot;")})">${c} (${lista.filter(r=>r.cat===c).length})</button>`).join("")}
+  <button class="chip" onclick="mostrar(${JSON.stringify(lista.map(r=>r.id)).replace(/"/g,"&quot;")},'${titulo.replace(/<[^>]+>/g,"")}')">Ver todas</button></div></details>`;
+}
+function inicio(){
+  let h = ORIGENES.map(([k,n],i)=>seccion(n.replace(/Mis recetas/,"<b>Mis recetas</b>"), R.filter(r=>r.origen===k), i===0)).join("");
+  h += `<details><summary>Por <b>categoría</b></summary><div class="cats">${
+    CATS.filter(c=>R.some(r=>r.cat===c)).map(c=>`<button class="chip" onclick="filtrarCat('${c}')">${c} (${R.filter(r=>r.cat===c).length})</button>`).join("")}</div></details>`;
+  h += `<details><summary>Colecciones <b>especiales</b></summary><div class="cats">${
+    COLECCIONES.map(([k,n])=>`<button class="chip" onclick="coleccion('${k}','${n}')">${n} (${R.filter(r=>r.col.includes(k)).length})</button>`).join("")}</div></details>`;
+  $("inicio").innerHTML = h;
+}
+function ordenar(lista){
+  const o=$("orden").value, dif={"fácil":0,"media":1,"difícil":2};
+  const l=[...lista];
+  if(o==="nombre")l.sort((a,b)=>a.t.localeCompare(b.t,"es"));
+  else if(o==="categoria")l.sort((a,b)=>CATS.indexOf(a.cat)-CATS.indexOf(b.cat)||a.t.localeCompare(b.t,"es"));
+  else if(o==="dificultad")l.sort((a,b)=>dif[a.dif]-dif[b.dif]);
+  else if(o==="tiempo")l.sort((a,b)=>(a.min??9999)-(b.min??9999));
+  else if(o==="estrella")l.sort((a,b)=>({amarilla:0,azul:1}[a.estrella]??2)-({amarilla:0,azul:1}[b.estrella]??2));
+  else if(o==="autor")l.sort((a,b)=>(a.fuente||"").localeCompare(b.fuente||"","es"));
+  return l;
+}
+function mostrar(ids,titulo){
+  const lista=ordenar(R.filter(r=>ids.includes(r.id)));
+  $("inicio").hidden=true;$("ficha").hidden=true;$("resultados").hidden=false;
+  $("resultados").innerHTML=`<a class="volver" onclick="volver()">← Volver</a>
+  <h2>${titulo} <span class="meta">${lista.length} recetas</span></h2>
+  <div class="grid">${lista.map(card).join("")}</div>`;
+  window.scrollTo(0,0);
+}
+function filtrarCat(c,ids){ mostrar((ids?R.filter(r=>ids.includes(r.id)&&r.cat===c):R.filter(r=>r.cat===c)).map(r=>r.id),c); }
+function coleccion(k,n){ mostrar(R.filter(r=>r.col.includes(k)).map(r=>r.id),n); }
+function volver(){ $("resultados").hidden=true;$("ficha").hidden=true;$("inicio").hidden=false; }
+function buscar(){
+  const q=norm($("q").value.trim());
+  if(!q && !filtrosOn.size && !$("dificultad").value){volver();return;}
+  let terminos=q?[q]:[];
+  if(q) for(const [k,v] of Object.entries(SINONIMOS))
+    if(norm(k)===q||q.includes(norm(k))) terminos.push(...v.filter(Boolean).map(norm));
+  let lista=R.filter(r=>{
+    const texto=norm(r.t+" "+(r.fuente||"")+" "+r.cat+" "+(r.ap||"")+" "+r.ing.join(" "));
+    if(terminos.length && !terminos.some(t=>texto.includes(t))) return false;
+    for(const f of filtrosOn){
+      if(f==="amarilla"&&r.estrella!=="amarilla")return false;
+      if(f==="azul"&&r.estrella!=="azul")return false;
+      if(!["amarilla","azul"].includes(f)&&!r[f])return false;
+    }
+    if($("dificultad").value&&r.dif!==$("dificultad").value)return false;
+    return true;
+  });
+  mostrar(lista.map(r=>r.id), q?`Resultados para «${$("q").value.trim()}»`:"Resultados");
+}
+let actual=null, factor=1;
+function escalar(linea,f){
+  if(f===1)return linea;
+  return linea.replace(/(\d+(?:[.,]\d+)?)(\s*(?:g|kg|ml|l|cl|cucharadas?|cucharaditas?|cdas?\.?|cdtas?\.?|tazas?|huevos?|unidades?|pizcas?)\b)?/gi,(m,n,u)=>{
+    const v=parseFloat(n.replace(",","."))*f;
+    const s=(Math.round(v*100)/100).toString().replace(".",",");
+    return s+(u||"");
+  });
+}
+function pintarIngredientes(){
+  $("ing").innerHTML=actual.ing.map(i=>`<li onclick="this.classList.toggle('hecho')">${escalar(i,factor)}</li>`).join("");
+  $("factorTxt").textContent="× "+(Math.round(factor*100)/100).toString().replace(".",",");
+}
+function ver(id){
+  actual=R.find(r=>r.id===id); factor=1;
+  const conGramos=actual.ing.map((i,x)=>[i,x]).filter(([i])=>/\d+(?:[.,]\d+)?\s*g\b/.test(i));
+  $("inicio").hidden=true;$("resultados").hidden=true;$("ficha").hidden=false;
+  $("ficha").innerHTML=`<a class="volver" onclick="volver()">← Volver</a>
+  <div class="ficha">
+    <img class="principal" src="${actual.img}" alt="">
+    <h2>${actual.t}${estrella(actual)}</h2>
+    <p class="meta">${actual.cat}${actual.ap?" · "+actual.ap:""} · Dificultad ${actual.dif}${actual.tiempo?" · "+actual.tiempo:""}${actual.nota?" · "+actual.nota:""}</p>
+    <div class="convertidor"><b>Convertidor de cantidades</b> <span id="factorTxt">× 1</span><br>
+      <button class="chip" onclick="factor=0.5;pintarIngredientes()">Mitad</button>
+      <button class="chip" onclick="factor=1;pintarIngredientes()">Original</button>
+      <button class="chip" onclick="factor=2;pintarIngredientes()">Doble</button>
+      <label>Porciones × <input id="fx" type="number" step="0.25" min="0.1" style="width:5rem"></label>
+      <button class="accion" onclick="factor=parseFloat(document.getElementById('fx').value)||1;pintarIngredientes()">Aplicar</button>
+      ${conGramos.length?`<br><br><label>Tengo <input id="tengo" type="number" min="1" style="width:6rem"> g de
+      <select id="ingBase">${conGramos.map(([i,x])=>`<option value="${x}">${i}</option>`).join("")}</select></label>
+      <button class="accion" onclick="desdeGramos()">Recalcular todo</button>`:""}
+    </div>
+    <div class="columnas">
+      <div><h3>Ingredientes</h3><ul id="ing"></ul></div>
+      <div><h3>Procedimiento</h3><ol>${actual.proc.map(p=>`<li onclick="this.classList.toggle('hecho')">${p}</li>`).join("")}</ol></div>
+    </div>
+    <div class="fuente">Fuente: ${actual.fuente||""}
+    ${actual.enlace?` · <a href="${actual.enlace}" target="_blank" rel="noopener">${actual.origen==="instagram"?"Ver vídeo":"Receta original"}</a>`:""}</div>
+  </div>`;
+  pintarIngredientes(); window.scrollTo(0,0);
+}
+function desdeGramos(){
+  const linea=actual.ing[+$("ingBase").value];
+  const base=parseFloat(linea.match(/(\d+(?:[.,]\d+)?)\s*g\b/)[1].replace(",","."));
+  const tengo=parseFloat($("tengo").value);
+  if(base&&tengo){factor=tengo/base;pintarIngredientes();}
+}
+inicio();
+</script>
+</body>
+</html>
