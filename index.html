@@ -686,6 +686,11 @@ function verQueCocino(){
         style="padding:.55rem .8rem;min-width:14rem"></label>
       <button type="button" class="microfono" title="Decirlo por voz" aria-label="Decirlo por voz"
         onclick="buscarPorVoz('qcIngrediente')">🎤</button></div>
+    <div class="fila"><label>Hoy no me apetece
+      <input id="qcNo" type="search" placeholder="pescado, queso, picante…"
+        style="padding:.55rem .8rem;min-width:14rem"></label>
+      <button type="button" class="microfono" title="Decirlo por voz" aria-label="Decirlo por voz"
+        onclick="buscarPorVoz('qcNo')">🎤</button></div>
     <div class="fila"><label>Me apetece
       <select id="qcAntojo" style="padding:.55rem">
         <option value="">Lo que salga</option><option value="dulce">Algo dulce</option>
@@ -706,6 +711,11 @@ function proponerRecetas(azar){
     const tiempo=parseInt($("qcTiempo").value)||0;
     const ingrediente=norm($("qcIngrediente").value.trim());
     const antojo=$("qcAntojo").value;
+    const noQuiero=norm($("qcNo").value.trim());
+    if(noQuiero){
+      const fuera=[noQuiero,...(SINONIMOS[noQuiero]||[]).map(norm).filter(Boolean)];
+      lista=lista.filter(r=>!fuera.some(x=>norm(r.t+" "+r.cat+" "+r.ing.join(" ")).includes(x)));
+    }
     if(tiempo&&tiempo<9999) lista=lista.filter(r=>(r.min||999)<=tiempo);
     if(ingrediente){
       const sinonimos=[ingrediente,...(SINONIMOS[ingrediente]||[]).map(norm).filter(Boolean)];
