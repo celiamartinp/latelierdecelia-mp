@@ -213,12 +213,14 @@ plátano:["banana","banano"],mango:[""],coco:[""],almendra:[""],avellana:[""],nu
 const norm = s => (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const $ = id => document.getElementById(id);
 let filtrosOn = new Set();
-const FAV_DEFECTO = ["propia_pollo_mariposa","libro_arroz_16_arroz_meloso_con_alitas_de_pollo_adobada","18005675993320799"];
-const NUEVAS = ["propia_kebab_pollo_fit","propia_pollo_finas_hierbas_fit","hugo_macarons_chocolat","librofr_nougat","librofr_flan","web_madeleines_nina","web_madeleines_perret"];
+const FAV_DEFECTO = ["youtube_cheesecake_turron_jijona_avozmechef","tiktok_lasana_tikka_masala","propia_pollo_mariposa","libro_arroz_16_arroz_meloso_con_alitas_de_pollo_adobada","18005675993320799"];
+const NUEVAS = ["youtube_canelones_rabo_toro_avozmechef","youtube_boeuf_bourguignon_diegodoal","youtube_cheesecake_turron_jijona_avozmechef","tiktok_chili_con_carne_diegodoal","tiktok_lasana_tikka_masala","propia_salsa_blanca_kebab","propia_salsa_blanca_kebab_ligera","propia_alino_cerdo_noodles_v2","propia_marinada_lomo_cerdo_noodles","propia_noodles_cacahuete_cerdo","propia_kebab_pollo_fit","propia_pollo_finas_hierbas_fit","hugo_macarons_chocolat","librofr_nougat","librofr_flan","web_madeleines_nina","web_madeleines_perret"];
 function leerLS(k,def){ try{const v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch(e){return def;} }
 function guardarLS(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch(e){} }
 let favoritas = new Set(leerLS("recetasCeliaFavoritas",null) ?? FAV_DEFECTO);
 if(localStorage.getItem("recetasCeliaFavoritas")===null) guardarLS("recetasCeliaFavoritas",[...favoritas]);
+if(localStorage.getItem("recetasCeliaFavLasanaTikka")===null){favoritas.add("tiktok_lasana_tikka_masala");guardarLS("recetasCeliaFavoritas",[...favoritas]);try{localStorage.setItem("recetasCeliaFavLasanaTikka","1")}catch(e){}}
+if(localStorage.getItem("recetasCeliaFavCheesecakeTurron")===null){favoritas.add("youtube_cheesecake_turron_jijona_avozmechef");guardarLS("recetasCeliaFavoritas",[...favoritas]);try{localStorage.setItem("recetasCeliaFavCheesecakeTurron","1")}catch(e){}}
 let vistas = leerLS("recetasCeliaVistas",[]);
 function esFav(id){return favoritas.has(id)}
 function botonFav(r,clase=""){return `<button type="button" class="fav ${clase}${esFav(r.id)?" on":""}" data-fav="${r.id}"
