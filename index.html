@@ -573,6 +573,86 @@ details.convertidor-plegado[open]>summary::after{content:"▸";transform:rotate(
 @media(prefers-reduced-motion:reduce){
 .animando-desplegable,details.convertidor-plegado>summary::after{transition:none!important}
 }
+
+/* Filtros unificados y compactos + vistas centradas */
+header{padding-bottom:.35rem}
+.chip{transition:background-color .18s ease,color .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+.chip:active{transform:scale(.96)}
+.chip.pulsado{animation:chip-pulso .28s ease}
+@keyframes chip-pulso{0%{transform:scale(1)}40%{transform:scale(.94)}75%{transform:scale(1.035)}100%{transform:scale(1)}}
+#controlesFiltros{max-width:1120px;margin:0 auto;text-align:center}
+#queCocinoHoy{margin:.55rem 0 0}
+#queCocinoHoy .chip{padding:.42rem 1rem;font-size:.92rem}
+#filtrosBusqueda{margin-top:.55rem;background:rgba(255,253,249,.78);border:1px solid var(--linea);
+border-radius:18px;padding:.55rem .65rem;box-shadow:0 6px 22px rgba(80,55,25,.07)}
+#filtrosBusqueda .filtros{margin:0;gap:.35rem;justify-content:center}
+#filtrosBusqueda .fila-selects{margin-top:.4rem;flex-wrap:nowrap}
+#filtrosBusqueda .chip{min-height:34px;padding:.3rem .72rem;font-size:.86rem;line-height:1.25;white-space:nowrap}
+#filtrosBusqueda select{flex:1 1 0;min-width:0;height:34px;padding:.3rem .5rem;font-size:.84rem;line-height:1.25}
+#filtrosBusqueda #orden{flex:1.65 1 0}
+#filtrosBusqueda .chip-limpiar{flex:0 0 auto}
+.panel-filtros{max-width:none;margin:0}
+#resultados .volver,#ficha .volver{margin:.35rem 0 .1rem}
+#resultados h2{margin:.15rem 0 .05rem}
+#resultados .paginacion{margin:.4rem 0;gap:.45rem}
+#resultados .paginacion select{padding:.32rem .6rem;font-size:.88rem}
+#resultados .grid{margin:.65rem 0}
+.ficha{margin-left:auto;margin-right:auto}
+.ficha-ancha{max-width:1180px}
+.tabla-semanal-wrap{width:100%;margin-top:1rem}
+.tabla-semanal{width:100%;min-width:0;table-layout:fixed;font-size:.88rem}
+.tabla-semanal th,.tabla-semanal td{padding:.45rem .32rem;overflow-wrap:anywhere}
+.tabla-semanal th:first-child,.tabla-semanal td:first-child{width:9%}
+.tabla-semanal th:last-child,.tabla-semanal td:last-child{width:15%}
+.celda-semanal{min-width:0}
+.celda-semanal input{min-width:0;padding:.42rem .55rem;font-size:.84rem}
+@media(min-width:721px) and (max-width:1280px){
+header{padding-left:4.6rem;padding-right:4.6rem}
+main{padding-left:4.6rem;padding-right:4.6rem}
+}
+@media(min-width:721px) and (max-width:900px){
+main{padding-left:1rem;padding-right:1rem}
+#resultados .volver{padding-left:3.2rem}
+#resultados h2{padding-left:3.2rem}
+#filtrosBusqueda .fila-selects{flex-wrap:wrap}
+#filtrosBusqueda select{flex:1 1 21%}
+#filtrosBusqueda #orden{flex:1 1 46%}
+.ficha-ancha{padding:1.1rem}
+}
+@media(max-width:720px){
+header{padding-bottom:.35rem}
+#controlesFiltros{max-width:100%}
+#queCocinoHoy{margin-top:.5rem}
+#filtrosBusqueda{margin-top:.5rem;padding:.5rem;border-radius:16px}
+#filtrosBusqueda .filtros{gap:.32rem;justify-content:center}
+#filtrosBusqueda .chip{min-height:37px;padding:.4rem .62rem;font-size:.86rem;white-space:normal}
+#filtrosBusqueda .fila-selects{margin-top:.38rem;flex-wrap:wrap}
+#filtrosBusqueda select{flex:1 1 30%;min-width:0;height:39px;padding:.42rem .45rem;font-size:16px}
+#filtrosBusqueda #orden{flex:1 1 62%}
+#filtrosBusqueda #dificultad{flex:1 1 30%}
+#filtrosBusqueda .chip-limpiar{flex:1 1 30%;min-height:39px}
+#resultados .volver{margin:.25rem 0 0}
+#resultados h2{margin:.1rem 0 0}
+#resultados .paginacion{margin:.35rem 0}
+#resultados .grid{margin:.55rem 0}
+.ficha-ancha{max-width:100%}
+.tabla-semanal{font-size:.92rem}
+}
+@media(max-width:420px){
+#filtrosBusqueda .chip{font-size:.84rem;padding:.38rem .55rem}
+#filtrosBusqueda select{flex-basis:30%}
+#filtrosBusqueda #orden{flex-basis:62%}
+}
+@media(min-width:721px){
+#ficha .volver,#resultados[data-vista="contacto"] .volver,#resultados[data-vista="quecocino"] .volver,
+#resultados[data-vista="contacto"] h2,#resultados[data-vista="quecocino"] h2{
+margin-left:max(0px,calc((100% - 920px)/2))}
+}
+@media(prefers-reduced-motion:reduce){
+.chip{transition:none}
+.chip:active{transform:none}
+.chip.pulsado{animation:none}
+}
 </style>
 </head>
 <body>
@@ -609,12 +689,12 @@ details.convertidor-plegado[open]>summary::after{content:"▸";transform:rotate(
   <div class="buscador"><input id="q" type="search" placeholder="Busca por nombre, ingrediente o autor… (prueba «chantilly»)">
   <button type="button" class="microfono" title="Buscar por voz" aria-label="Buscar por voz" onclick="buscarPorVoz('q')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg></button><button type="button" class="boton-filtros" title="Filtros" aria-label="Filtros" aria-expanded="false" aria-controls="controlesFiltros" onclick="alternarFiltros()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button></div>
   <div id="controlesFiltros">
-  <p style="text-align:center;margin:.8rem 0 0"><button type="button" class="chip" onclick="verQueCocino()">🎲 ¿Qué cocino hoy?</button></p>
+  <p id="queCocinoHoy"><button type="button" class="chip" onclick="verQueCocino()">🎲 ¿Qué cocino hoy?</button></p>
   <div id="filtrosBusqueda" hidden>
-  <div class="filtros" id="filtros"></div>
-  <div class="filtros">
-    <select id="orden">
-      <option value="libro">Orden: por categoría (entrantes → postres)</option>
+  <div class="filtros fila-chips" id="filtros"></div>
+  <div class="panel-filtros filtros fila-selects" id="panelFiltros" hidden>
+    <select id="orden" aria-label="Ordenar por" title="Ordenar por">
+      <option value="libro">Orden: categoría</option>
       <option value="reciente">Reciente</option>
       <option value="nombre">Nombre A–Z</option>
       <option value="nombre-desc">Nombre Z–A</option>
@@ -625,25 +705,21 @@ details.convertidor-plegado[open]>summary::after{content:"▸";transform:rotate(
     <select id="dificultad">
       <option value="">Dificultad: todas</option><option>fácil</option><option>media</option><option>difícil</option>
     </select>
-  </div>
-  <div class="panel-filtros" id="panelFiltros" hidden>
-    <div class="filtros">
       <select id="fCategoria"><option value="">Categoría: todas</option></select>
       <select id="fOrigen"><option value="">Origen: todos</option>
         <option value="propias">Mis recetas</option><option value="libros">De libros</option>
         <option value="instagram">De Instagram</option><option value="gourmet">Gourmet y blogs</option></select>
-      <select id="fTiempo"><option value="">Tiempo: el que sea</option>
+      <select id="fTiempo"><option value="">Tiempo: cualquiera</option>
         <option value="15">≤ 15 min</option><option value="30">≤ 30 min</option>
         <option value="45">≤ 45 min</option><option value="60">≤ 1 hora</option>
         <option value="120">≤ 2 horas</option></select>
-      <select id="fKcal"><option value="">Calorías: las que sean</option>
+      <select id="fKcal"><option value="">Calorías: cualquiera</option>
         <option value="200">≤ 200 kcal/ración</option><option value="400">≤ 400 kcal/ración</option>
         <option value="600">≤ 600 kcal/ración</option></select>
       <select id="fNota"><option value="">Mi valoración: todas</option>
         <option value="5">★★★★★</option><option value="4">★★★★ o más</option>
         <option value="3">★★★ o más</option><option value="1">Con nota</option></select>
-      <button type="button" class="chip" onclick="limpiarFiltros()">Limpiar filtros</button>
-    </div>
+      <button type="button" class="chip chip-limpiar" onclick="limpiarFiltros(this)">Limpiar</button>
   </div>
   </div>
   </div>
@@ -835,6 +911,7 @@ function actualizarFiltros(animar){
   animarFiltrosAlActualizar=false;
   const enPrincipal=!$("inicio").hidden;
   const controles=$("controlesFiltros"), filtros=$("filtrosBusqueda"), panel=$("panelFiltros");
+  const queCocino=$("queCocinoHoy"); if(queCocino) queCocino.hidden=!enPrincipal;
   if(controles&&(enPrincipal||filtrosDesplegados)) controles.hidden=false;
   if(panel&&filtrosDesplegados) panel.hidden=false;
   const terminar=()=>{
@@ -846,8 +923,6 @@ function actualizarFiltros(animar){
   document.querySelectorAll(".boton-filtros").forEach(b=>{
     b.classList.toggle("on",filtrosDesplegados);
     b.setAttribute("aria-expanded",String(filtrosDesplegados));});
-  document.querySelectorAll(".controles-resultados")
-    .forEach(e=>animarDesplegable(e,filtrosDesplegados,null,animarAhora));
 }
 function desplegarFiltros(){ filtrosDesplegados=true; actualizarFiltros(true); }
 function plegarFiltros(){ filtrosDesplegados=false; actualizarFiltros(false);
@@ -942,15 +1017,19 @@ function verRecientes(){
   <div class="fila-recientes">${n.slice(0,8).map(card).join("")}</div></div>`;
   window.scrollTo(0,0);
 }
-const FILTROS = [["fit","Fit · bajo en calorías"],["rapida","Rápida ≤30 min"],["corta","Corta"],["sinhorno","Sin horno"],
-["singluten","Sin gluten"],["airfryer","Airfryer"],["thermomix","Thermomix / robot"],
+const FILTROS = [["fit","Fit · bajas kcal"],["rapida","Rápida ≤30 min"],["corta","Corta"],["sinhorno","Sin horno"],
+["singluten","Sin gluten"],["airfryer","Airfryer"],["thermomix","Thermomix"],
 ["amarilla","★ Preferidas"],["azul","★ Versiones"]];
 $("total").textContent = R.length + " en la colección";
-$("filtros").innerHTML = FILTROS.map(([k,n])=>`<button class="chip chip-${k}" data-f="${k}">${n}</button>`).join("");
+$("filtros").innerHTML = FILTROS.map(([k,n])=>`<button type="button" class="chip chip-${k}" data-f="${k}" aria-pressed="false">${n}</button>`).join("");
+function animarChip(b){ if(!b) return; b.classList.remove("pulsado"); void b.offsetWidth; b.classList.add("pulsado");
+  b.addEventListener("animationend",()=>b.classList.remove("pulsado"),{once:true}); }
 document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{
-  filtrosOn.has(b.dataset.f)?filtrosOn.delete(b.dataset.f):filtrosOn.add(b.dataset.f);
-  b.classList.toggle("on"); buscar();});
-$("q").oninput = buscar; $("dificultad").onchange = buscar;
+  const activo=!filtrosOn.has(b.dataset.f);
+  activo?filtrosOn.add(b.dataset.f):filtrosOn.delete(b.dataset.f);
+  b.classList.toggle("on",activo); b.setAttribute("aria-pressed",String(activo));
+  animarChip(b); buscar(true);});
+$("q").oninput = buscar; $("dificultad").onchange = ()=>buscar(true);
 $("q").addEventListener("focus",actualizarVeloBusqueda);
 $("q").addEventListener("click",actualizarVeloBusqueda);
 $("q").addEventListener("blur",()=>document.body.classList.remove("buscador-enfocado"));
@@ -959,12 +1038,27 @@ $("q").addEventListener("keydown",e=>{
 });
 actualizarFiltros();
 $("fCategoria").innerHTML='<option value="">Categoría: todas</option>'+CATS.map(c=>`<option>${c}</option>`).join("");
-["fCategoria","fOrigen","fTiempo","fKcal","fNota"].forEach(id=>$(id).onchange=buscar);
-function limpiarFiltros(){["fCategoria","fOrigen","fTiempo","fKcal","fNota","dificultad"].forEach(id=>$(id).value="");
-  filtrosOn.clear();document.querySelectorAll("[data-f].on").forEach(b=>b.classList.remove("on"));buscar();}
+["fCategoria","fOrigen","fTiempo","fKcal"].forEach(id=>$(id).onchange=()=>buscar(true));
+$("fNota").onchange=e=>cambiarFiltroNota(e.target.value);
+function cambiarFiltroNota(v){
+  const otros=["fCategoria","fOrigen","fTiempo","fKcal","dificultad"].some(id=>$(id).value);
+  if(!$("resultados").hidden&&vistaActual&&!$("q").value.trim()&&!filtrosOn.size&&!otros){
+    notaMinima=+v; mantenerFiltros=true; filtrosDesplegados=true;
+    mostrar(vistaActual.ids,vistaActual.titulo,true,1);
+  }else{ notaMinima=0; buscar(true); }
+}
+function limpiarFiltros(boton){
+  animarChip(boton);
+  ["fCategoria","fOrigen","fTiempo","fKcal","fNota","dificultad"].forEach(id=>$(id).value="");
+  notaMinima=0; filtrosOn.clear();
+  document.querySelectorAll("[data-f]").forEach(b=>{b.classList.remove("on");b.setAttribute("aria-pressed","false");});
+  if(!$("q").value.trim()&&!$("resultados").hidden&&vistaActual&&!/^Resultados/.test(vistaActual.titulo)){
+    mantenerFiltros=true; filtrosDesplegados=true;
+    mostrar(vistaActual.ids,vistaActual.titulo,true,1);
+  }else buscar(true);
+}
 let vistaActual=null;
-$("orden").onchange = ()=>{ if(!$("resultados").hidden && vistaActual){ mantenerFiltros=true; mostrar(vistaActual.ids,vistaActual.titulo,true); } else buscar(); };
-function cambiarOrden(v){ $("orden").value=v; if(vistaActual){ mantenerFiltros=true; mostrar(vistaActual.ids,vistaActual.titulo,true); } }
+$("orden").onchange = ()=>{ if(!$("resultados").hidden && vistaActual){ mantenerFiltros=true; filtrosDesplegados=true; mostrar(vistaActual.ids,vistaActual.titulo,true); } else buscar(true); };
 
 function estrella(r){return r.estrella?` <span class="estrella-${r.estrella}">★</span>`:""}
 function distintivoFit(r){return r.fit?` <span class="fit">FIT</span>`:""}
@@ -1061,11 +1155,12 @@ function cambiarPorPagina(v){ porPagina=+v; guardarLS("recetasCeliaPorPagina",po
   if(vistaActual){ mantenerFiltros=true; mostrar(vistaActual.ids,vistaActual.titulo,false,1); } }
 function irPagina(n){ if(vistaActual){ mantenerFiltros=true; mostrar(vistaActual.ids,vistaActual.titulo,false,n); } }
 function controlesPagina(pagina,paginas){
+  paginas=Math.max(1,paginas||1); pagina=Math.min(Math.max(1,pagina||1),paginas);
   const sel=[12,24,48,96,0].map(v=>`<option value="${v}"${v===porPagina?" selected":""}>${v?v+" por página":"Todas"}</option>`).join("");
   if(paginas<=1) return `<div class="filtros paginacion"><label>Ver <select onchange="cambiarPorPagina(this.value)">${sel}</select></label></div>`;
   const nums=new Set([1,paginas,pagina-1,pagina,pagina+1].filter(n=>n>=1&&n<=paginas));
-  if(pagina<=3){nums.add(2);nums.add(3);}
-  if(pagina>=paginas-2){nums.add(paginas-1);nums.add(paginas-2);}
+  if(pagina<=3){[2,3].forEach(n=>{if(n>=1&&n<=paginas)nums.add(n);});}
+  if(pagina>=paginas-2){[paginas-1,paginas-2].forEach(n=>{if(n>=1&&n<=paginas)nums.add(n);});}
   const orden=[...nums].sort((a,b)=>a-b);
   let botones="",anterior=0;
   for(const n of orden){
@@ -1090,17 +1185,12 @@ function mostrar(ids,titulo,mantenerScroll,pagina){
   const y=window.scrollY;
   $("resultados").dataset.vista="";
   $("inicio").hidden=true;$("ficha").hidden=true;$("resultados").hidden=false;
-  const o=$("orden").value;
-  const opc=[["libro","Por categoría (entrantes → postres)"],["reciente","Reciente"],["nombre","Nombre A–Z"],["nombre-desc","Nombre Z–A"],["dificultad","Dificultad"],["tiempo","Tiempo"],["valoracion","Mi valoración ★"],["autor","Autor"]]
-    .map(([v,n])=>`<option value="${v}"${v===o?" selected":""}>${n}</option>`).join("");
   const paginas=porPagina?Math.max(1,Math.ceil(lista.length/porPagina)):1;
   pagina=Math.min(Math.max(1,pagina),paginas); vistaActual.pagina=pagina;
   const visibles=porPagina?lista.slice((pagina-1)*porPagina,pagina*porPagina):lista;
   $("resultados").innerHTML=`<a class="volver" onclick="volver()">← Volver</a>
   <h2>${titulo}</h2>${(()=>{const l=LIBROS.find(x=>x.titulo===titulo);return l?`<p class="meta" style="margin:.1rem 0 .6rem;font-size:1.05rem">${l.autor}</p>`:"";})()}
-  <p class="meta" style="margin:.1rem 0 .8rem">${lista.length} recetas</p>
-  <div class="filtros controles-resultados" hidden><label>Ordenar por <select onchange="cambiarOrden(this.value)">${opc}</select></label>
-  <label>Mi valoración <select onchange="cambiarNotaMinima(this.value)">${[[0,"Todas"],[5,"★★★★★"],[4,"★★★★ o más"],[3,"★★★ o más"],[1,"Con nota"]].map(([v,n])=>`<option value="${v}"${v===notaMinima?" selected":""}>${n}</option>`).join("")}</select></label></div>
+  <p class="meta" style="margin:.05rem 0 .35rem">${lista.length} recetas</p>
   ${lista.length?controlesPagina(pagina,paginas):""}
   ${lista.length?`<div class="grid">${visibles.map(card).join("")}</div>`:`<p class="vacio">No hay recetas aquí todavía.</p>`}
   ${paginas>1?controlesPagina(pagina,paginas):""}`;
@@ -1109,11 +1199,17 @@ function mostrar(ids,titulo,mantenerScroll,pagina){
 }
 function filtrarCat(c,ids){ mostrar((ids?R.filter(r=>ids.includes(r.id)&&r.cat===c):R.filter(r=>r.cat===c)).map(r=>r.id),c); }
 function coleccion(k,n){ mostrar(R.filter(r=>(r.col||[]).includes(k)).map(r=>r.id),n); }
-function volver(){ notaMinima=0; $("resultados").hidden=true;$("ficha").hidden=true;$("inicio").hidden=false; plegarFiltros(); }
-function buscar(){
+function volver(mantenerBloqueFiltros){
+  notaMinima=0; $("resultados").hidden=true;$("ficha").hidden=true;$("inicio").hidden=false;
+  if(mantenerBloqueFiltros===true){ filtrosDesplegados=true; actualizarFiltros(false); }
+  else plegarFiltros();
+}
+function buscar(mantenerBloqueFiltros){
   const q=norm($("q").value.trim());
   const hayFiltros=["fCategoria","fOrigen","fTiempo","fKcal","fNota"].some(id=>$(id).value);
-  if(!q && !filtrosOn.size && !$("dificultad").value && !hayFiltros){volver();actualizarVeloBusqueda();return;}
+  if(!q && !filtrosOn.size && !$("dificultad").value && !hayFiltros){
+    volver(mantenerBloqueFiltros===true); actualizarVeloBusqueda(); return;
+  }
   document.body.classList.remove("buscador-enfocado");
   animarFiltrosAlActualizar=!filtrosDesplegados;
   filtrosDesplegados=true;
@@ -1504,6 +1600,7 @@ function verQueCocino(){
   plegarFiltros();
   cerrarMenu();
   $("inicio").hidden=true;$("ficha").hidden=true;$("resultados").hidden=false;
+  $("resultados").dataset.vista="quecocino";
   $("resultados").innerHTML=`<a class="volver" onclick="volver()">← Volver</a>
   <div class="ficha"><h2>🎲 ¿Qué cocino <b>hoy</b>?</h2>
   <p class="meta">Dime lo que tengas: tiempo, algún ingrediente que quieras gastar y qué te apetece. Te propongo recetas que encajen.</p>
@@ -1995,7 +2092,7 @@ function verMenu(){
   const comensales=menuElegido.comensales||4;
   $("resultados").innerHTML=`<a class="volver" onclick="volver()">← Volver</a>
   <h2>Menús <b>especiales</b></h2>
-  <div class="ficha" style="margin:0">
+  <div class="ficha ficha-ancha">
     <p>Elige los entrantes, platos principales y postres que quieras —puedes añadir más de cada uno con <b>+ Añadir otro</b>, o pulsar <b>Sugerir</b>—,
     di cuántos comensales sois y te preparo la lista de la compra con todo lo que necesitas.</p>
     <div class="convertidor">
@@ -2507,7 +2604,7 @@ function chipsSemanal(d,comida){
 function celdaSemanal(d,comida){
   return `<div class="celda-semanal">
     <div class="chips-semanal" id="chips-${d}-${comida}">${chipsSemanal(d,comida)}</div>
-    <input type="search" placeholder="Buscar receta…" autocomplete="off"
+    <input type="search" placeholder="Buscar…" autocomplete="off"
       aria-label="Buscar receta para ${d}, ${comida}"
       oninput="sugerirSemanal(this,'${d}','${comida}')"
       onblur="setTimeout(()=>{const c=this.parentNode.querySelector('.sugerencias-semanal');if(c)c.remove();},180)">
@@ -2562,7 +2659,7 @@ function verSemanal(){
   const personas=semanal.personas||2;
   $("resultados").innerHTML=`<a class="volver" onclick="volver()">← Volver</a>
   <h2>Menú <b>semanal</b></h2>
-  <div class="ficha" style="margin:0">
+  <div class="ficha ficha-ancha">
     <p>Para el día a día: desayuno, comida y cena de cada día, con almuerzo y merienda opcionales, con las calorías aproximadas por día y de la semana,
     y la lista de la compra de toda la semana. Los menús especiales quedan aparte, para ocasiones.
     Busca en cada casilla y toca la receta para añadirla; puedes poner más de una por comida.</p>
@@ -2574,7 +2671,7 @@ function verSemanal(){
       <button class="chip" type="button" onclick="guardarMenuSemanalImagen()">Guardar menú como imagen</button>
       <button class="chip" type="button" onclick="guardarListaSemanalImagen()">Guardar lista de la compra como imagen</button>
       <span class="meta" id="avisoImagenSemana"></span></div>
-      <div style="overflow:visible;margin-top:1rem"><table class="tabla-semanal">
+      <div class="tabla-semanal-wrap"><table class="tabla-semanal">
         <thead><tr><th>Día</th>${COMIDAS_SEMANA.map(([,n])=>`<th>${n}</th>`).join("")}<th>kcal aprox. por persona y día</th></tr></thead>
         <tbody>${DIAS.map(d=>`<tr><td><b>${d}</b></td>
           ${COMIDAS_SEMANA.map(([k,n])=>`<td data-comida="${n}">${celdaSemanal(d,k)}</td>`).join("")}
@@ -2892,7 +2989,7 @@ function verContacto(){
   $("resultados").dataset.vista="contacto";
   $("resultados").innerHTML=`<a class="volver" onclick="volver()">← Volver</a>
   <h2><b>Contacto</b></h2>
-  <div class="ficha" style="margin:0">
+  <div class="ficha">
     <p>¿Quieres usar una receta de esta colección, pedir permiso o preguntar algo?
     Rellena el formulario y tu mensaje llegará a Celia. No se muestra ninguna dirección de correo.</p>
     <div class="convertidor">
