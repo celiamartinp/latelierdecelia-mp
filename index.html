@@ -225,6 +225,11 @@ border-radius:14px;background:var(--papel);font:inherit;color:var(--texto)}
 .notas-chef h3{margin:.1rem 0 .4rem}.notas-chef p{margin:0;line-height:1.55}
 
 .microfono{display:inline-flex;align-items:center;justify-content:center;color:var(--texto)}
+
+.chip-amarilla{border-color:#e3c878;background:#fdf3d7;color:#7a5b12}
+.chip-amarilla.on{background:#e9c766;color:#4a3806}
+.chip-azul{border-color:#a9c3e0;background:#eaf1fa;color:#33597f}
+.chip-azul.on{background:#7fa8cf;color:#fff}
 </style>
 </head>
 <body>
@@ -408,14 +413,14 @@ function verRecientes(){
   <div class="grupo-recientes"><h3>Vistas recientemente</h3>
   ${v.length?`<div class="fila-recientes">${v.slice(0,8).map(card).join("")}</div>`:`<p class="vacio">Todavía no has abierto ninguna receta en este navegador.</p>`}</div>
   <div class="grupo-recientes"><h3>Añadidas recientemente</h3>
-  <div class="grid">${n.slice(0,8).map(card).join("")}</div></div>`;
+  <div class="fila-recientes">${n.slice(0,8).map(card).join("")}</div></div>`;
   window.scrollTo(0,0);
 }
 const FILTROS = [["fit","Fit"],["saludable","Saludable"],["rapida","Rápida ≤30 min"],["corta","Corta"],["sinhorno","Sin horno"],
 ["singluten","Sin gluten"],["airfryer","Airfryer"],["thermomix","Thermomix / robot"],
 ["amarilla","★ Preferidas"],["azul","★ Versiones"]];
 $("total").textContent = R.length + " en la colección";
-$("filtros").innerHTML = FILTROS.map(([k,n])=>`<button class="chip" data-f="${k}">${n}</button>`).join("");
+$("filtros").innerHTML = FILTROS.map(([k,n])=>`<button class="chip chip-${k}" data-f="${k}">${n}</button>`).join("");
 document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{
   filtrosOn.has(b.dataset.f)?filtrosOn.delete(b.dataset.f):filtrosOn.add(b.dataset.f);
   b.classList.toggle("on"); buscar();});
