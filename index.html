@@ -268,7 +268,7 @@ border-radius:14px;background:var(--papel);font:inherit;color:var(--texto)}
       <option value="dificultad">Dificultad</option>
       <option value="tiempo">Tiempo (cuando consta)</option>
       <option value="estrella">Estrella</option>
-      <option value="autor">Autor</option>
+      <option value="autor">Autor</option><option value="valoracion">Mi valoración ★</option>
     </select>
     <select id="dificultad">
       <option value="">Dificultad: todas</option><option>fácil</option><option>media</option><option>difícil</option>
@@ -413,7 +413,7 @@ function distintivoFit(r){return r.fit?` <span class="fit">FIT</span>`:""}
 function card(r){return `<article class="card" onclick="ver('${r.id}')">${botonFav(r)}${botonHecha(r)}${botonPorHacer(r)}
   <img loading="lazy" src="${r.img}" alt="">
   <div class="c"><h3>${r.t}${estrella(r)}${distintivoFit(r)}</h3>
-  <div class="meta">${r.cat}${r.ap?" · "+r.ap:""}<br>${r.fuente||""} · ${r.dif}${r.tiempo?" · "+r.tiempo:r.tiempoAprox?" · "+r.tiempoAprox:""}${kcalRacion(r)?" · ≈ "+kcalRacion(r)+" kcal/ración":""}</div></div></article>`}
+  <div class="meta">${r.cat}${r.ap?" · "+r.ap:""}<br>${r.fuente||""} · ${r.dif}${r.tiempo?" · "+r.tiempo:r.tiempoAprox?" · "+r.tiempoAprox:""}${kcalRacion(r)?" · ≈ "+kcalRacion(r)+" kcal/ración":""}${valoraciones[r.id]?"<br><span style=\"color:#d9a441\">"+"★".repeat(valoraciones[r.id])+"</span>":""}</div></div></article>`}
 
 function fotoCat(lista,c){
   const deCat=lista.filter(r=>r.cat===c);
@@ -480,9 +480,12 @@ function ordenar(lista){
   else if(o==="dificultad")l.sort((a,b)=>dif[a.dif]-dif[b.dif]);
   else if(o==="tiempo")l.sort((a,b)=>(a.min??9999)-(b.min??9999));
   else if(o==="estrella")l.sort((a,b)=>({amarilla:0,azul:1}[a.estrella]??2)-({amarilla:0,azul:1}[b.estrella]??2));
+  else if(o==="valoracion")l.sort((a,b)=>(valoraciones[b.id]||0)-(valoraciones[a.id]||0)||a.t.localeCompare(b.t,"es"));
   else if(o==="autor")l.sort((a,b)=>(a.fuente||"").localeCompare(b.fuente||"","es"));
   return l;
 }
+let notaMinima=0;
+function cambiarNotaMinima(v){notaMinima=+v;if(vistaActual)mostrar(vistaActual.ids,vistaActual.titulo,false,1);}
 let porPagina=+(leerLS("recetasCeliaPorPagina",24))||24;
 function cambiarPorPagina(v){ porPagina=+v; guardarLS("recetasCeliaPorPagina",porPagina);
   if(vistaActual) mostrar(vistaActual.ids,vistaActual.titulo,false,1); }
@@ -497,19 +500,21 @@ function controlesPagina(pagina,paginas){
 function mostrar(ids,titulo,mantenerScroll,pagina){
   pagina=pagina||(vistaActual&&vistaActual.titulo===titulo?vistaActual.pagina||1:1);
   vistaActual={ids:[...ids],titulo,pagina};
-  const lista=ordenar(R.filter(r=>ids.includes(r.id)));
+  let lista=ordenar(R.filter(r=>ids.includes(r.id)));
+  if(notaMinima) lista=lista.filter(r=>(valoraciones[r.id]||0)>=notaMinima);
   const y=window.scrollY;
   $("resultados").dataset.vista="";
   $("inicio").hidden=true;$("ficha").hidden=true;$("resultados").hidden=false;
   const o=$("orden").value;
-  const opc=[["libro","Por categoría (entrantes → postres)"],["nombre","Nombre A–Z"],["nombre-desc","Nombre Z–A"],["categoria","Categoría y nombre A–Z"],["dificultad","Dificultad"],["tiempo","Tiempo (cuando consta)"],["estrella","Estrella"],["autor","Autor"]]
+  const opc=[["libro","Por categoría (entrantes → postres)"],["nombre","Nombre A–Z"],["nombre-desc","Nombre Z–A"],["categoria","Categoría y nombre A–Z"],["dificultad","Dificultad"],["tiempo","Tiempo (cuando consta)"],["estrella","Estrella"],["valoracion","Mi valoración ★"],["autor","Autor"]]
     .map(([v,n])=>`<option value="${v}"${v===o?" selected":""}>${n}</option>`).join("");
   const paginas=porPagina?Math.max(1,Math.ceil(lista.length/porPagina)):1;
   pagina=Math.min(Math.max(1,pagina),paginas); vistaActual.pagina=pagina;
   const visibles=porPagina?lista.slice((pagina-1)*porPagina,pagina*porPagina):lista;
   $("resultados").innerHTML=`<a class="volver" onclick="volver()">← Volver</a>
   <h2>${titulo} <span class="meta">${lista.length} recetas</span></h2>
-  <div class="filtros"><label>Ordenar por <select onchange="cambiarOrden(this.value)">${opc}</select></label></div>
+  <div class="filtros"><label>Ordenar por <select onchange="cambiarOrden(this.value)">${opc}</select></label>
+  <label>Mi valoración <select onchange="cambiarNotaMinima(this.value)">${[[0,"Todas"],[5,"★★★★★"],[4,"★★★★ o más"],[3,"★★★ o más"],[1,"Con nota"]].map(([v,n])=>`<option value="${v}"${v===notaMinima?" selected":""}>${n}</option>`).join("")}</select></label></div>
   ${controlesPagina(pagina,paginas)}
   <div class="grid">${visibles.map(card).join("")}</div>
   ${controlesPagina(pagina,paginas)}`;
