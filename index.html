@@ -744,6 +744,11 @@ function ponerTemporizador(boton,minutos){
   };
   tick();
 }
+function temporizadorPropio(boton){
+  const minutos=parseFloat(document.getElementById("minutosPropios").value);
+  if(!minutos||minutos<=0){ document.getElementById("minutosPropios").focus(); return; }
+  ponerTemporizador(boton,minutos);
+}
 function guardarNota(id,valor){
   const notas=leerLS("recetasCeliaNotas",{});
   if(valor.trim()) notas[id]=valor; else delete notas[id];
@@ -767,6 +772,9 @@ function ver(id){
       onclick="alternarPorHacer('${actual.id}')">${esPorHacer(actual.id)?"🔖 En por hacer":"🔖 Por hacer"}</button>
       <button type="button" class="compartir-ficha" onclick="alternarModoCocina(this)">👩‍🍳 Modo cocina</button>
       <button type="button" class="compartir-ficha" id="botonCompartir" onclick="compartirReceta()">Compartir receta</button>
+      <span class="temporizador-propio"><label>⏱ <input id="minutosPropios" type="number" min="1" max="600" placeholder="min"
+        style="width:4.5rem;padding:.45rem"> minutos</label>
+      <button type="button" class="temporizador" onclick="temporizadorPropio(this)">Poner temporizador</button></span>
       <span class="aviso-compartir" id="avisoCompartir" role="status"></span></p>
     <div class="convertidor"><b>Convertidor de cantidades</b> <span id="factorTxt">× 1</span> <span class="meta">(receta estimada para ≈ ${racionesEstimadas(actual)} raciones${kcalRacion(actual)?" · ≈ "+kcalRacion(actual)+" kcal/ración":""})</span><br>
       <button class="chip" onclick="factor=0.5;pintarIngredientes()">Mitad</button>
