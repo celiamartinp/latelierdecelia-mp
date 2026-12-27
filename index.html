@@ -309,10 +309,8 @@ padding:.3rem .7rem;cursor:pointer;font:inherit;color:var(--texto)}
       <option value="reciente">Reciente</option>
       <option value="nombre">Nombre A–Z</option>
       <option value="nombre-desc">Nombre Z–A</option>
-      <option value="categoria">Categoría y nombre A–Z</option>
       <option value="dificultad">Dificultad</option>
-      <option value="tiempo">Tiempo (cuando consta)</option>
-      <option value="estrella">Estrella</option>
+      <option value="tiempo">Tiempo</option>
       <option value="autor">Autor</option><option value="valoracion">Mi valoración ★</option>
     </select>
     <select id="dificultad">
@@ -631,7 +629,7 @@ function mostrar(ids,titulo,mantenerScroll,pagina){
   $("resultados").dataset.vista="";
   $("inicio").hidden=true;$("ficha").hidden=true;$("resultados").hidden=false;
   const o=$("orden").value;
-  const opc=[["libro","Por categoría (entrantes → postres)"],["reciente","Reciente"],["nombre","Nombre A–Z"],["nombre-desc","Nombre Z–A"],["categoria","Categoría y nombre A–Z"],["dificultad","Dificultad"],["tiempo","Tiempo (cuando consta)"],["estrella","Estrella"],["valoracion","Mi valoración ★"],["autor","Autor"]]
+  const opc=[["libro","Por categoría (entrantes → postres)"],["reciente","Reciente"],["nombre","Nombre A–Z"],["nombre-desc","Nombre Z–A"],["dificultad","Dificultad"],["tiempo","Tiempo"],["valoracion","Mi valoración ★"],["autor","Autor"]]
     .map(([v,n])=>`<option value="${v}"${v===o?" selected":""}>${n}</option>`).join("");
   const paginas=porPagina?Math.max(1,Math.ceil(lista.length/porPagina)):1;
   pagina=Math.min(Math.max(1,pagina),paginas); vistaActual.pagina=pagina;
