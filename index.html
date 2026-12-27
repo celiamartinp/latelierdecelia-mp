@@ -275,6 +275,50 @@ border-radius:999px;min-width:2.2rem;height:2.2rem;padding:0 .55rem;cursor:point
 .pag-num.actual{background:var(--acento);border-color:var(--acento);color:#fff;font-weight:700}
 .pag-flecha:disabled{opacity:.35;cursor:default}
 .pag-puntos{padding:0 .15rem}
+
+/* Móvil: menús usables y principal deslizante horizontal */
+@media(max-width:720px){
+/* Principal: apartados/platos en filas horizontales con el dedo, sin barra */
+#inicio .grid,#inicio .cats-grid,#inicio .libros,#inicio .cats{
+display:flex;flex-wrap:nowrap;overflow-x:auto;gap:.7rem;padding:.4rem .1rem 1rem;
+scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#inicio .grid::-webkit-scrollbar,#inicio .cats-grid::-webkit-scrollbar,
+#inicio .libros::-webkit-scrollbar,#inicio .cats::-webkit-scrollbar{display:none}
+#inicio .grid .card{flex:0 0 88%;scroll-snap-align:start}
+#inicio .cats-grid .cat-card{flex:0 0 76%;scroll-snap-align:start}
+#inicio .libros .libro{flex:0 0 76%;scroll-snap-align:start}
+#inicio .cats .chip{flex:0 0 auto;scroll-snap-align:start;white-space:nowrap}
+/* Semanal: cada día una tarjeta apilada, sin tabla ancha */
+.tabla-semanal{min-width:0;width:100%;display:block}
+.tabla-semanal thead{display:none}
+.tabla-semanal tbody,.tabla-semanal tr,.tabla-semanal td{display:block;width:100%}
+.tabla-semanal tr{background:var(--papel);border:1px solid var(--linea);border-radius:16px;
+padding:.7rem .8rem .4rem;margin:0 0 .9rem}
+.tabla-semanal td{border-bottom:0;padding:.35rem 0}
+.tabla-semanal td:first-child{font-size:1.15rem;padding:.1rem 0 .3rem}
+.tabla-semanal td[data-comida]::before{content:attr(data-comida);display:block;
+font-weight:700;font-size:.85rem;color:var(--acento);margin:.35rem 0 .25rem}
+.celda-semanal{min-width:0}
+.celda-semanal input{font-size:16px;padding:.6rem .8rem}
+.chip-receta{max-width:100%;overflow-wrap:anywhere}
+.sugerencias-semanal{max-height:46vh;overflow-y:auto}
+.sugerencias-semanal button{padding:.65rem .8rem;font-size:.95rem}
+/* Especiales y semanal: controles sin desbordar */
+.convertidor{padding:.8rem}
+.convertidor .fila{gap:.6rem}
+.convertidor .fila label{flex:1 1 100%}
+.convertidor input,.convertidor select{max-width:100%}
+#nombreMenu{width:100%!important}
+#buscadorMenu{min-width:0;font-size:16px}
+.fila-plato{flex-wrap:wrap;align-items:center}
+.fila-plato>label{flex:1 1 100%!important;min-width:0}
+.fila-plato .chip{padding:.5rem 1rem}
+#resultadosMenu ul{padding-left:1.1rem}
+#resultadosMenu .chip{margin:.15rem .1rem}
+.lista-compra-grid{grid-template-columns:1fr}
+.lista-compra-cuadro{padding:.8rem}
+button.accion,.convertidor .chip{white-space:normal;text-align:center}
+}
 </style>
 </head>
 <body>
@@ -1830,8 +1874,8 @@ function verSemanal(){
       <div style="overflow-x:auto;margin-top:1rem"><table class="tabla-semanal">
         <thead><tr><th>Día</th>${COMIDAS_SEMANA.map(([,n])=>`<th>${n}</th>`).join("")}<th>kcal aprox. por persona y día</th></tr></thead>
         <tbody>${DIAS.map(d=>`<tr><td><b>${d}</b></td>
-          ${COMIDAS_SEMANA.map(([k])=>`<td>${celdaSemanal(d,k)}</td>`).join("")}
-          <td id="kcal-${d}">—</td></tr>`).join("")}</tbody>
+          ${COMIDAS_SEMANA.map(([k,n])=>`<td data-comida="${n}">${celdaSemanal(d,k)}</td>`).join("")}
+          <td id="kcal-${d}" data-comida="kcal aprox. por persona y día">—</td></tr>`).join("")}</tbody>
       </table></div>
       <div id="resultadoSemana"></div>
     </div>
