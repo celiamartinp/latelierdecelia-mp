@@ -281,7 +281,21 @@ border-radius:14px;background:var(--papel);font:inherit;color:var(--texto)}
   <section id="ficha" hidden></section>
 </main>
 <footer>© Celia Martín · Todos los derechos reservados<br>Colección personal de recetas de Celia. No copiar ni redistribuir sin permiso de Celia.</footer>
-<script src="datos.js"></script>
+<script src="datos.js">
+function tiemposReceta(r){
+  const texto=(r.proc||[]).join(" ").toLowerCase();
+  let coccion=0;
+  for(const m of texto.matchAll(/(\d+(?:[.,]\d+)?)\s*(horas?|h|minutos?|min)\b/g)){
+    const v=parseFloat(m[1].replace(",",".")); coccion+=/h/.test(m[2])?v*60:v;
+  }
+  const total=r.min||0;
+  if(!coccion) return "";
+  const prep=total>coccion?Math.max(5,total-Math.round(coccion)):Math.max(10,(r.proc||[]).length*4);
+  const fmt=n=>n>=60?Math.floor(n/60)+" h"+(n%60?" "+n%60+" min":""):n+" min";
+  const donde=/horno/.test(texto)?"Horno":/airfryer|freidora/.test(texto)?"Airfryer":"Cocción";
+  return "Preparación ≈ "+fmt(prep)+" · "+donde+" ≈ "+fmt(Math.round(coccion));
+}
+</script>
 <script>
 const R = window.RECETAS;
 const CATS = ["Entrantes y ensaladas","Platos salados","Guisos y carnes","Pasta, arroz y masas saladas","Desayunos y meriendas","Bollería y panadería","Bebidas","Postres","Tartas de queso","Marinadas y aliños","Salsas y básicos","Especiales"];
@@ -801,6 +815,7 @@ function ver(id){
     <img class="principal" src="${actual.img}" alt="">
     <h2>${actual.t}${estrella(actual)}${distintivoFit(actual)}</h2>
     <p class="meta">${actual.cat}${actual.ap?" · "+actual.ap:""} · Dificultad ${actual.dif}${actual.tiempo?" · "+actual.tiempo:actual.tiempoAprox?" · "+actual.tiempoAprox:""}${actual.nota && actual.nota.length<=60?" · "+actual.nota:""}</p>
+    ${tiemposReceta(actual)?`<p class="meta">⏱ ${tiemposReceta(actual)}</p>`:""}
     ${kcalRacion(actual)?`<p class="meta">≈ ${kcalRacion(actual)} kcal por ración · ≈ ${racionesEstimadas(actual)} raciones</p>`:""}
     <p class="acciones-ficha"><button type="button" class="fav fav-ficha${esFav(actual.id)?" on":""}" data-fav="${actual.id}"
       onclick="alternarFav('${actual.id}')">${esFav(actual.id)?"♥ En favoritas":"♡ Añadir a favoritas"}</button>
