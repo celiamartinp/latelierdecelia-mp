@@ -285,6 +285,8 @@ padding:.3rem .7rem;cursor:pointer;font:inherit;color:var(--texto)}
 #panelTemporizador .asa-temporizador{cursor:grab;padding:.2rem .1rem;color:var(--suave);font-size:1.05rem;line-height:1}
 #panelTemporizador.minimizado{right:auto;width:auto;padding:.35rem;border-radius:999px}
 #panelTemporizador .pastilla-temporizador{font-weight:700;font-size:1.05rem;padding:.45rem .95rem;cursor:grab}
+#panelTemporizador .rango-temporizador{color:var(--suave);font-weight:700;white-space:nowrap}
+#panelTemporizador button:disabled{opacity:.4;cursor:default}
 
 .lista-compra-cuadro{border:1px solid var(--linea);border-radius:16px;background:var(--papel);padding:1rem 1.1rem;margin:.6rem 0}
 .lista-compra-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.4rem 1.6rem}
@@ -604,7 +606,13 @@ border-radius:18px;padding:.55rem .65rem;box-shadow:0 6px 22px rgba(80,55,25,.07
 #filtrosBusqueda .fila-selects{margin-top:.4rem;flex-wrap:nowrap}
 #filtrosBusqueda .chip{min-height:34px;padding:.3rem .72rem;font-size:.86rem;line-height:1.25;white-space:nowrap}
 #filtrosBusqueda select{flex:1 1 0;min-width:0;height:34px;padding:.3rem .5rem;font-size:.84rem;line-height:1.25}
-#filtrosBusqueda #orden{flex:1.65 1 0}
+#filtrosBusqueda .chip-limpiar{grid-column:1/-1}
+#resultados .barra-resultados{display:flex;flex-wrap:wrap;gap:.45rem 1rem;align-items:center;justify-content:space-between;margin:.15rem 0 .35rem}
+#resultados .barra-resultados .meta{margin:0}
+.ordenar-por{display:inline-flex;align-items:center;gap:.45rem;color:var(--suave);font-size:.92rem;white-space:nowrap}
+.ordenar-por select{height:36px;padding:.3rem 1.6rem .3rem .7rem;font-size:.92rem}
+#ordenCasa{display:none}
+@media(max-width:720px){.ordenar-por select{height:38px;font-size:16px}}
 #filtrosBusqueda .chip-limpiar{flex:0 0 auto}
 .panel-filtros{max-width:none;margin:0}
 #resultados .volver,#ficha .volver{margin:.35rem 0 .1rem}
@@ -631,7 +639,6 @@ main{padding-left:1rem;padding-right:1rem}
 #resultados h2{padding-left:3.2rem}
 #filtrosBusqueda .fila-selects{flex-wrap:wrap}
 #filtrosBusqueda select{flex:1 1 21%}
-#filtrosBusqueda #orden{flex:1 1 46%}
 .ficha-ancha{padding:1.1rem}
 }
 @media(max-width:720px){
@@ -849,15 +856,6 @@ width:27px;height:27px;top:auto;bottom:.45rem;font-size:.78rem}
   <div id="filtrosBusqueda" hidden>
   <div class="filtros fila-chips" id="filtros"></div>
   <div class="panel-filtros filtros fila-selects" id="panelFiltros" hidden>
-    <select id="orden" aria-label="Ordenar por" title="Ordenar por">
-      <option value="libro">Orden: categoría</option>
-      <option value="reciente">Reciente</option>
-      <option value="nombre">Nombre A–Z</option>
-      <option value="nombre-desc">Nombre Z–A</option>
-      <option value="dificultad">Dificultad</option>
-      <option value="tiempo">Tiempo</option>
-      <option value="autor">Autor</option><option value="valoracion">Mi valoración ★</option>
-    </select>
     <select id="dificultad">
       <option value="">Dificultad: todas</option><option>fácil</option><option>media</option><option>difícil</option>
     </select>
@@ -879,6 +877,31 @@ width:27px;height:27px;top:auto;bottom:.45rem;font-size:.78rem}
   </div>
   </div>
   </div>
+<div id="ordenCasa" hidden><label class="ordenar-por" id="ordenarPor">Ordenar por
+    <select id="orden" aria-label="Ordenar por" title="Ordenar por">
+      <option value="libro">Categoría: entrantes → postres</option>
+      <optgroup label="Nombre">
+        <option value="nombre">Nombre: A → Z</option>
+        <option value="nombre-desc">Nombre: Z → A</option>
+      </optgroup>
+      <optgroup label="Tiempo">
+        <option value="tiempo">Tiempo: más corto primero ↑</option>
+        <option value="tiempo-desc">Tiempo: más largo primero ↓</option>
+      </optgroup>
+      <optgroup label="Fecha">
+        <option value="reciente">Fecha: más nuevo primero</option>
+        <option value="antiguo">Fecha: más viejo primero</option>
+      </optgroup>
+      <optgroup label="Autor">
+        <option value="autor">Autor: A → Z</option>
+        <option value="autor-desc">Autor: Z → A</option>
+      </optgroup>
+      <optgroup label="Dificultad">
+        <option value="dificultad">Dificultad: fácil primero</option>
+        <option value="dificultad-desc">Dificultad: difícil primero</option>
+      </optgroup>
+      <option value="valoracion">Mi valoración: más estrellas primero ★</option>
+    </select></label></div>
 </header>
 <main>
   <section id="inicio"></section>
@@ -1144,7 +1167,11 @@ function actualizarFiltros(animar){
   if(verRes) verRes.hidden=!(filtrosDesplegados&&filtros&&filtros.parentElement&&filtros.parentElement.id==="filtrosMenuSlot");
 }
 function desplegarFiltros(){ filtrosDesplegados=true; actualizarFiltros(true); }
-function plegarFiltros(){ filtrosDesplegados=false; actualizarFiltros(false);
+function aplicarOrden(v){ const o=$("orden"); if(!o) return;
+  o.value=[...o.options].some(x=>x.value===v)?v:"libro"; }
+function guardarOrden(){ const o=$("ordenarPor"),casa=$("ordenCasa");
+  if(o&&casa&&o.parentElement!==casa) casa.appendChild(o); }
+function plegarFiltros(){ guardarOrden(); filtrosDesplegados=false; actualizarFiltros(false);
   queueMicrotask(()=>actualizarFiltros(false)); }
 function moverFiltros(alMenu){
   const filtros=$("filtrosBusqueda"), destino=$(alMenu?"filtrosMenuSlot":"controlesFiltros");
@@ -1351,7 +1378,7 @@ const CATS_CORTAS={"Entrantes y ensaladas":"Entrantes","Platos salados":"Salados
 "Tartas de queso":"T. de queso","Marinadas y aliños":"Marinadas","Salsas y básicos":"Salsas"};
 $("fCategoria").innerHTML='<option value="">Categoría: todas</option>'+CATS.map(c=>`<option value="${c}">${CATS_CORTAS[c]||c}</option>`).join("");
 /* En móvil, etiquetas cortas para que quepan en dos columnas sin cortarse */
-const ETIQUETAS_FILTROS={orden:["Orden: categoría","Orden: cat."],dificultad:["Dificultad: todas","Dificultad"],
+const ETIQUETAS_FILTROS={dificultad:["Dificultad: todas","Dificultad"],
 fCategoria:["Categoría: todas","Categoría"],fOrigen:["Origen: todos","Origen"],
 fTiempo:["Tiempo: cualquiera","Tiempo"],fKcal:["Calorías: cualquiera","Calorías"],
 fNota:["Mi valoración: todas","Valoración"]};
@@ -1388,7 +1415,7 @@ function limpiarFiltros(boton){
   }else buscar(true);
 }
 let vistaActual=null, busquedaRelevancia=false;
-$("orden").onchange = ()=>{ if(!$("resultados").hidden && vistaActual && !["menu","semanal","contacto","quecocino","recientes"].includes($("resultados").dataset.vista)){ mantenerFiltros=true; filtrosDesplegados=true; mostrar(vistaActual.ids,vistaActual.titulo,true); } else buscar(true); };
+$("orden").onchange = ()=>{ if(!$("resultados").hidden && vistaActual && !["menu","semanal","contacto","quecocino","recientes"].includes($("resultados").dataset.vista)){ mantenerFiltros=true; mostrar(vistaActual.ids,vistaActual.titulo,true); const o=$("orden"); if(o) o.focus({preventScroll:true}); } else buscar(true); };
 
 function estrella(r){return r.estrella?` <span class="estrella-${r.estrella}">★</span>`:""}
 function distintivoFit(r){return r.fit?` <span class="fit">FIT</span>`:""}
@@ -1494,20 +1521,25 @@ function ordenar(lista){
   else if(o==="nombre-desc")l.sort((a,b)=>b.t.localeCompare(a.t,"es"));
   else if(o==="categoria")l.sort((a,b)=>CATS.indexOf(a.cat)-CATS.indexOf(b.cat)||a.t.localeCompare(b.t,"es"));
   else if(o==="libro")l.sort((a,b)=>CATS.indexOf(a.cat)-CATS.indexOf(b.cat));
-  else if(o==="dificultad")l.sort((a,b)=>dif[a.dif]-dif[b.dif]);
-  else if(o==="tiempo")l.sort((a,b)=>minutosReceta(a)-minutosReceta(b));
+  else if(o==="dificultad")l.sort((a,b)=>(dif[a.dif]??1)-(dif[b.dif]??1)||a.t.localeCompare(b.t,"es"));
+  else if(o==="dificultad-desc")l.sort((a,b)=>(dif[b.dif]??1)-(dif[a.dif]??1)||a.t.localeCompare(b.t,"es"));
+  else if(o==="tiempo")l.sort((a,b)=>minutosReceta(a)-minutosReceta(b)||a.t.localeCompare(b.t,"es"));
+  else if(o==="tiempo-desc")l.sort((a,b)=>{const ma=minutosReceta(a),mb=minutosReceta(b);
+    return (mb===9999?-1:mb)-(ma===9999?-1:ma)||a.t.localeCompare(b.t,"es");});
   else if(o==="estrella")l.sort((a,b)=>({amarilla:0,azul:1}[a.estrella]??2)-({amarilla:0,azul:1}[b.estrella]??2));
   else if(o==="valoracion")l.sort((a,b)=>(valoraciones[b.id]||0)-(valoraciones[a.id]||0)||a.t.localeCompare(b.t,"es"));
-  else if(o==="autor")l.sort((a,b)=>(a.fuente||"").localeCompare(b.fuente||"","es"));
-  else if(o==="reciente"){
+  else if(o==="autor")l.sort((a,b)=>(a.fuente||"").localeCompare(b.fuente||"","es")||a.t.localeCompare(b.t,"es"));
+  else if(o==="autor-desc")l.sort((a,b)=>(b.fuente||"").localeCompare(a.fuente||"","es")||a.t.localeCompare(b.t,"es"));
+  else if(o==="reciente"||o==="antiguo"){
+    const signo=o==="antiguo"?-1:1;
     const pos=new Map(R.map((r,i)=>[r.id,i]));
     const nuevas=new Map(NUEVAS.map((id,i)=>[id,i]));
     l.sort((a,b)=>{
       const fa=Date.parse(a.fecha||a.anadida||a.added||""), fb=Date.parse(b.fecha||b.anadida||b.added||"");
-      if(fa||fb) return (fb||0)-(fa||0);
+      if(fa||fb) return signo*((fb||0)-(fa||0));
       const na=nuevas.has(a.id)?nuevas.get(a.id):Infinity, nb=nuevas.has(b.id)?nuevas.get(b.id):Infinity;
-      if(na!==nb) return na-nb;
-      return (pos.get(b.id)??0)-(pos.get(a.id)??0);
+      if(na!==nb) return signo*(na-nb);
+      return signo*((pos.get(b.id)??0)-(pos.get(a.id)??0));
     });
   }
   return l;
@@ -1546,8 +1578,13 @@ function mostrar(ids,titulo,mantenerScroll,pagina,ruta){
   mantenerFiltros=false;
   pagina=pagina||(vistaActual&&vistaActual.titulo===titulo?vistaActual.pagina||1:1);
   if(!ruta&&vistaActual&&vistaActual.titulo===titulo
-     &&vistaActual.ids.length===ids.length&&vistaActual.ids.every((id,i)=>id===ids[i]))
+     &&vistaActual.ids.length===ids.length&&vistaActual.ids.every((id,i)=>id===ids[i])){
     ruta=vistaActual.ruta;
+    if(ruta){ const ord=$("orden")?$("orden").value:"libro";
+      const [base,qs=""]=ruta.split("?"), params=new URLSearchParams(qs);
+      if(ord!=="libro") params.set("orden",ord); else params.delete("orden");
+      const q2=params.toString(); ruta=base+(q2?"?"+q2:""); }
+  }
   vistaActual={ids:[...ids],titulo,pagina,ruta:ruta||rutaDeSeccion(ids,titulo)};
   let lista=(busquedaRelevancia&&/^Resultados/.test(titulo)&&$("orden").value==="libro")
     ? ids.map(id=>R.find(r=>r.id===id)).filter(Boolean)
@@ -1559,19 +1596,23 @@ function mostrar(ids,titulo,mantenerScroll,pagina,ruta){
   const paginas=porPagina?Math.max(1,Math.ceil(lista.length/porPagina)):1;
   pagina=Math.min(Math.max(1,pagina),paginas); vistaActual.pagina=pagina;
   const visibles=porPagina?lista.slice((pagina-1)*porPagina,pagina*porPagina):lista;
+  guardarOrden();
   $("resultados").innerHTML=`<a class="volver" role="button" tabindex="0" onclick="volver()">← Volver</a>
   <h2>${titulo}</h2>${(()=>{const l=LIBROS.find(x=>x.titulo===titulo);return l?`<p class="meta" style="margin:.1rem 0 .6rem;font-size:1.05rem">${l.autor}</p>`:"";})()}
-  <p class="meta" style="margin:.05rem 0 .35rem">${lista.length} recetas</p>
+  <div class="barra-resultados"><p class="meta">${lista.length} recetas</p>${lista.length>1?'<span id="ordenSlot"></span>':""}</div>
   ${lista.length?controlesPagina(pagina,paginas):""}
   ${lista.length?`<div class="grid">${visibles.map(card).join("")}</div>`:`<p class="vacio">No hay recetas aquí todavía.</p>`}
   ${paginas>1?controlesPagina(pagina,paginas):""}`;
+  const huecoOrden=$("ordenSlot"); if(huecoOrden&&$("ordenarPor")) huecoOrden.appendChild($("ordenarPor"));
   actualizarFiltros();
   window.scrollTo(0,mantenerScroll?y:0);
   registrarHistorial({tipo:"resultados",ids:[...ids],titulo,pagina,ruta:vistaActual.ruta,
+    orden:$("orden")?$("orden").value:"libro",
     vista:{"♥ Favoritas":"favoritas","✅ Ya cocinadas":"realizadas","📋 Quiero hacerla":"porhacer"}[titulo]||""},anteriorHist);
 }
 function filtrarCat(c,ids){ mostrar((ids?R.filter(r=>ids.includes(r.id)&&r.cat===c):R.filter(r=>r.cat===c)).map(r=>r.id),c); }
-function coleccion(k,n){ mostrar(R.filter(r=>(r.col||[]).includes(k)).map(r=>r.id),n,false,1,"#seccion/coleccion/"+k); }
+function coleccion(k,n){ const ord=$("orden")&&$("orden").value!=="libro"?"?orden="+$("orden").value:"";
+  mostrar(R.filter(r=>(r.col||[]).includes(k)).map(r=>r.id),n,false,1,"#seccion/coleccion/"+k+ord); }
 function limpiarEstadoBusqueda(){
   notaMinima=0;
   if($("q")) $("q").value=""; if($("qMenu")) $("qMenu").value="";
@@ -1591,7 +1632,8 @@ function capturarVistaActual(){
         qc:$("qcIngrediente")?{tiempo:$("qcTiempo").value,ing:$("qcIngrediente").value,no:$("qcNo").value,antojo:$("qcAntojo").value,html:$("qcResultados").innerHTML}:null,
         contacto:$("contactoNombre")?{n:$("contactoNombre").value,c:$("contactoCorreo").value,m:$("contactoMensaje").value}:null};
     if(vistaActual) return {tipo:"resultados",ids:[...vistaActual.ids],titulo:vistaActual.titulo,
-      pagina:vistaActual.pagina||1,scroll:window.scrollY,vista:v||"",ruta:vistaActual.ruta};
+      pagina:vistaActual.pagina||1,scroll:window.scrollY,vista:v||"",ruta:vistaActual.ruta,
+      orden:$("orden")?$("orden").value:"libro"};
   }
   return {tipo:"inicio",scroll:window.scrollY};
 }
@@ -1604,8 +1646,10 @@ const RUTAS_ESPECIALES={menu:"menus-especiales",semanal:"menu-semanal",contacto:
   quecocino:"que-cocino-hoy",recientes:"recientes"};
 function slugRuta(txt){ return norm(txt).replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,""); }
 function rutaDeSeccion(ids,titulo){
+  const ord=$("orden")&&$("orden").value!=="libro"?$("orden").value:"";
+  const conOrden=ruta=>ord?ruta+(ruta.includes("?")?"&":"?")+"orden="+ord:ruta;
   const personal={"♥ Favoritas":"favoritas","✅ Ya cocinadas":"realizadas","📋 Quiero hacerla":"porhacer"}[titulo];
-  if(personal) return "#seccion/"+personal;
+  if(personal) return conOrden("#seccion/"+personal);
   if(/^Resultados/.test(titulo||"")){
     const q=$("q")?$("q").value.trim():"";
     const params=new URLSearchParams();
@@ -1621,15 +1665,15 @@ function rutaDeSeccion(ids,titulo){
     const origenes=[...new Set(lista.map(r=>r.origen))];
     const todas=R.filter(r=>r.cat===titulo).length;
     const sufijo=(origenes.length===1&&ids.length<todas)?"?origen="+origenes[0]:"";
-    return "#seccion/categoria/"+slugRuta(titulo)+sufijo;
+    return conOrden("#seccion/categoria/"+slugRuta(titulo)+sufijo);
   }
   const origen=ORIGENES.find(([,n])=>n===titulo);
-  if(origen) return "#seccion/origen/"+origen[0];
+  if(origen) return conOrden("#seccion/origen/"+origen[0]);
   const libro=LIBROS.find(l=>l.titulo===titulo);
-  if(libro) return "#seccion/libro/"+slugRuta(libro.titulo);
+  if(libro) return conOrden("#seccion/libro/"+slugRuta(libro.titulo));
   const col=COLECCIONES.find(([,n])=>n===titulo);
-  if(col) return "#seccion/coleccion/"+col[0];
-  return "#seccion/"+slugRuta(titulo);
+  if(col) return conOrden("#seccion/coleccion/"+col[0]);
+  return conOrden("#seccion/"+slugRuta(titulo));
 }
 function hashDeEstado(e){
   if(!e||e.tipo==="inicio") return location.pathname+location.search;
@@ -1654,27 +1698,27 @@ function destinoDesdeHash(){
     realizadas:["✅ Ya cocinadas",()=>listaRealizadas()],
     porhacer:["📋 Quiero hacerla",()=>listaPorHacer()]};
   if(personales[seccion]){ const [titulo,lista]=personales[seccion];
-    return {tipo:"resultados",ids:lista().map(r=>r.id),titulo,pagina:1,vista:seccion,ruta:hash}; }
+    return {tipo:"resultados",ids:lista().map(r=>r.id),titulo,pagina:1,vista:seccion,ruta:hash,orden:params.get("orden")}; }
   if(seccion==="categoria"){
     const cat=CATS.find(c=>slugRuta(c)===resto); if(!cat) return null;
     const origen=params.get("origen");
     const lista=R.filter(r=>r.cat===cat&&(!origen||r.origen===origen));
-    return {tipo:"resultados",ids:lista.map(r=>r.id),titulo:cat,pagina:1,vista:"",ruta:hash};
+    return {tipo:"resultados",ids:lista.map(r=>r.id),titulo:cat,pagina:1,vista:"",ruta:hash,orden:params.get("orden")};
   }
   if(seccion==="origen"){
     const o=ORIGENES.find(([k])=>k===resto); if(!o) return null;
     return {tipo:"resultados",ids:R.filter(r=>r.origen===o[0]).map(r=>r.id),
-      titulo:o[1],pagina:1,vista:"",ruta:hash};
+      titulo:o[1],pagina:1,vista:"",ruta:hash,orden:params.get("orden")};
   }
   if(seccion==="libro"){
     const libro=LIBROS.find(l=>slugRuta(l.titulo)===resto); if(!libro) return null;
     return {tipo:"resultados",ids:libro.lista().map(r=>r.id),titulo:libro.titulo,
-      pagina:1,vista:"",ruta:hash};
+      pagina:1,vista:"",ruta:hash,orden:params.get("orden")};
   }
   if(seccion==="coleccion"){
     const col=COLECCIONES.find(([k])=>k===resto); if(!col) return null;
     return {tipo:"resultados",ids:R.filter(r=>(r.col||[]).includes(col[0])).map(r=>r.id),
-      titulo:col[1],pagina:1,vista:"",ruta:hash};
+      titulo:col[1],pagina:1,vista:"",ruta:hash,orden:params.get("orden")};
   }
   if(seccion==="buscar"){
     return {tipo:"buscar",q:resto,params,ruta:hash};
@@ -1750,6 +1794,7 @@ function restaurarDestino(destino){
   if(!destino||destino.tipo==="inicio"){ volver(false,true); if(destino) window.scrollTo(0,destino.scroll||0); return; }
   if(destino.tipo==="ficha"){ ver(destino.id,true); return; }
   if(destino.tipo==="resultados"){
+    if(destino.orden!==undefined) aplicarOrden(destino.orden);
     mantenerFiltros=true; filtrosDesplegados=!!($("q").value.trim()||filtrosOn.size);
     mostrar(destino.ids,destino.titulo,true,destino.pagina,destino.ruta);
     $("resultados").dataset.vista=destino.vista||"";
@@ -2470,11 +2515,34 @@ async function alternarModoCocina(boton){
   }catch(e){}
 }
 const ICONO_TEMPORIZADOR='<svg class="icono-temporizador" viewBox="0 0 24 24" fill="none" stroke="#b07a5b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.8h5"/><path d="M12 2.8v2.7"/><circle cx="12" cy="13.5" r="7.8" fill="#f7e6da" fill-opacity=".65"/><path d="M12 9.8v3.7l2.6 1.6" stroke="#a85f63"/><circle cx="12" cy="13.5" r=".9" fill="#a85f63" stroke="none"/></svg>';
+function minutosDeCantidad(n,u){
+  const v=parseFloat(String(n).replace(",","."));
+  return /^h/i.test(u)?v*60:v;
+}
+function textoMinutosRango(v){
+  if(v>=60&&v%30===0) return String(v/60).replace(".",",")+" h";
+  return String(v).replace(".",",")+" min";
+}
 function conTemporizadores(texto){
-  return texto.replace(/(\d+(?:[.,]\d+)?)\s*(?:horas?|h)\s+y\s+(\d+(?:[.,]\d+)?)\s*(?:minutos?|min)\b|(\d+(?:[.,]\d+)?)\s*(minutos|min|horas|hora|h)\b/gi,(m,h,mi,n,u)=>{
-    const minutos=h!==undefined?parseFloat(h.replace(",","."))*60+parseFloat(mi.replace(",","."))
-      :/^h/i.test(u)?parseFloat(n.replace(",","."))*60:parseFloat(n.replace(",","."));
+  /* Rangos primero, enteros dentro del recuadro: «5-10 minutos»,
+     «25 a 30 minutos», «entre 5 y 8 minutos», «2 o 3 minutos» y
+     «30 minutos a 1 hora». Al tocarlos el temporizador se abre en el
+     mínimo del rango, sin arrancar, para poder regularlo antes. */
+  return texto.replace(/(\d+(?:[.,]\d+)?)\s*(minutos?|min|horas?|h)\s*(?:-|–|—|a)\s*(\d+(?:[.,]\d+)?)\s*(minutos?|min|horas?|h)\b|entre\s+(\d+(?:[.,]\d+)?)\s+y\s+(\d+(?:[.,]\d+)?)\s*(minutos?|min|horas?|h)\b|(\d+(?:[.,]\d+)?)\s*(?:-|–|—|a|o)\s*(\d+(?:[.,]\d+)?)\s*(minutos?|min|horas?|h)\b|(\d+(?:[.,]\d+)?)\s*(?:horas?|h)\s+y\s+(\d+(?:[.,]\d+)?)\s*(?:minutos?|min)\b|(\d+(?:[.,]\d+)?)\s*(minutos|min|horas|hora|h)\b/gi,
+  (m,a1n,a1u,a2n,a2u,e1n,e2n,eu,r1n,r2n,ru,h,mi,n,u)=>{
+    let minutos,maximo=null;
+    if(a1n!==undefined){ minutos=minutosDeCantidad(a1n,a1u); maximo=minutosDeCantidad(a2n,a2u); }
+    else if(e1n!==undefined){ minutos=minutosDeCantidad(e1n,eu); maximo=minutosDeCantidad(e2n,eu); }
+    else if(r1n!==undefined){ minutos=minutosDeCantidad(r1n,ru); maximo=minutosDeCantidad(r2n,ru); }
+    else if(h!==undefined) minutos=parseFloat(h.replace(",","."))*60+parseFloat(mi.replace(",","."));
+    else minutos=minutosDeCantidad(n,u);
+    if(maximo!==null&&maximo<minutos){ const tmp=minutos; minutos=maximo; maximo=tmp; }
     if(!minutos||minutos>600) return m;
+    if(maximo!==null&&maximo>minutos){
+      const tope=Math.min(600,maximo);
+      const titulo=`Poner temporizador de ${textoMinutosRango(minutos)} a ${textoMinutosRango(maximo)}: se abre en ${textoMinutosRango(minutos)} y puedes regularlo antes de iniciar`;
+      return `<button type="button" class="temporizador temporizador-rango" data-minutos-min="${minutos}" data-minutos-max="${tope}" title="${titulo}" aria-label="${titulo}" onclick="event.stopPropagation();ponerTemporizador(this,${minutos},${tope})">${ICONO_TEMPORIZADOR} ${m}</button>`;
+    }
     return `<button type="button" class="temporizador" title="Poner temporizador" onclick="event.stopPropagation();ponerTemporizador(this,${minutos})">${ICONO_TEMPORIZADOR} ${m}</button>`;
   });
 }
@@ -2541,21 +2609,27 @@ function pintarTemporizador(){
   const t=temporizadorActivo, q=Math.max(0,t.quedan);
   if(temporizadorMinimizado){
     panel.innerHTML=`<button type="button" class="pastilla-temporizador" title="Abrir temporizador (arrastra para moverlo)"
-      onclick="alternarMinimizarTemporizador(false)">${ICONO_TEMPORIZADOR} <span class="tiempo-temporizador">${textoTiempoTemporizador(q)}</span>${t.pausado?" ⏸":""}</button>`;
+      onclick="alternarMinimizarTemporizador(false)">${ICONO_TEMPORIZADOR} <span class="tiempo-temporizador">${textoTiempoTemporizador(q)}</span>${t.pendiente?" ▶":t.pausado?" ⏸":""}</button>`;
     return;
   }
+  const paso=t.paso||60, pasoMin=paso/60;
+  const enMinimo=t.pendiente&&q<=(t.rangoMin||0), enMaximo=t.pendiente&&q>=(t.rangoMax||0);
   panel.innerHTML=`<span class="asa-temporizador" title="Arrastra para mover el temporizador">⠿</span>
     <b>${ICONO_TEMPORIZADOR} <span class="tiempo-temporizador">${textoTiempoTemporizador(q)}</span></b>
-    <button type="button" onclick="pausarTemporizador()">${t.pausado?"▶ Seguir":"⏸ Pausar"}</button>
-    <button type="button" onclick="ajustarTemporizador(-60)">−1 min</button>
-    <button type="button" onclick="ajustarTemporizador(60)">+1 min</button>
-    <button type="button" onclick="reiniciarTemporizador()">↺ Reiniciar</button>
-    <label><input id="cambiarMinutos" type="number" min="1" max="600" placeholder="min" style="width:4.2rem">
+    ${t.rangoMin?`<span class="rango-temporizador">${textoMinutosRango(t.rangoMin/60)}–${textoMinutosRango(t.rangoMax/60)}</span>`:""}
+    ${t.pendiente
+      ?`<button type="button" onclick="iniciarTemporizador()">▶ Iniciar</button>`
+      :`<button type="button" onclick="pausarTemporizador()">${t.pausado?"▶ Seguir":"⏸ Pausar"}</button>`}
+    <button type="button" onclick="ajustarTemporizador(${-paso})"${enMinimo?" disabled":""}>−${pasoMin} min</button>
+    <button type="button" onclick="ajustarTemporizador(${paso})"${enMaximo?" disabled":""}>+${pasoMin} min</button>
+    <button type="button" onclick="reiniciarTemporizador()">${t.pendiente?"↺ Al mínimo":"↺ Reiniciar"}</button>
+    <label><input id="cambiarMinutos" type="number" step="any" min="${t.pendiente?t.rangoMin/60:1}" max="${t.pendiente?t.rangoMax/60:600}" placeholder="min" style="width:4.2rem"${t.pendiente?` onchange="cambiarTemporizador()"`:""}>
     <button type="button" onclick="cambiarTemporizador()">Cambiar</button></label>
     <button type="button" onclick="alternarMinimizarTemporizador(true)" title="Minimizar">▁ Minimizar</button>
     <button type="button" onclick="cancelarTemporizador()">✕ Desactivar</button>`;
   const cambiar=document.getElementById("cambiarMinutos");
-  if(cambiar&&valorCambiar) cambiar.value=valorCambiar;
+  if(cambiar&&t.pendiente) cambiar.value=q/60;
+  else if(cambiar&&valorCambiar) cambiar.value=valorCambiar;
   requestAnimationFrame(()=>limitarPanelTemporizador(panel));
 }
 function tickTemporizador(){
@@ -2573,22 +2647,42 @@ function tickTemporizador(){
   else pintarTemporizador();
   t.timeout=setTimeout(tickTemporizador,250);
 }
-function ponerTemporizador(boton,minutos){
+function ponerTemporizador(boton,minutos,maximo){
   if(temporizadorActivo&&temporizadorActivo.timeout) clearTimeout(temporizadorActivo.timeout);
   const segundos=Math.min(600*60,Math.max(1,Math.round(minutos*60)));
-  temporizadorActivo={total:segundos,quedan:segundos,pausado:false,timeout:null,fin:Date.now()+segundos*1000};
+  /* Con rango (p. ej. 5-10 minutos) se abre en el mínimo y NO arranca:
+     queda pendiente para regularlo con −/+ o escribiendo los minutos
+     dentro del rango, y arranca solo al darle a «▶ Iniciar». */
+  const esRango=maximo!==undefined&&maximo!==null&&maximo>minutos;
+  const rangoMax=esRango?Math.min(600*60,Math.round(maximo*60)):null;
+  const anchoMin=esRango?(rangoMax-segundos)/60:0;
+  temporizadorActivo={total:segundos,quedan:segundos,pausado:esRango,pendiente:esRango,
+    rangoMin:esRango?segundos:null,rangoMax:rangoMax,
+    paso:anchoMin>=120?900:anchoMin>=30?300:60,
+    timeout:null,fin:esRango?null:Date.now()+segundos*1000};
   temporizadorMinimizado=false;
   const panelPrevio=document.getElementById("panelTemporizador"); if(panelPrevio) panelPrevio.style.width="";
   const aviso=document.getElementById("avisoTemporizador");
-  if(aviso) aviso.textContent="🔊 Temporizador en marcha: ten el volumen encendido para oír el aviso.";
-  pintarTemporizador(); tickTemporizador();
+  if(aviso) aviso.textContent=esRango
+    ?`Temporizador listo en ${textoMinutosRango(minutos)}: regúlalo si quieres y dale a ▶ Iniciar.`
+    :"🔊 Temporizador en marcha: ten el volumen encendido para oír el aviso.";
+  pintarTemporizador(); if(!esRango) tickTemporizador();
 }
+function iniciarTemporizador(){ const t=temporizadorActivo; if(!t||!t.pendiente)return;
+  t.pendiente=false; t.pausado=false; t.total=t.quedan; t.fin=Date.now()+t.quedan*1000;
+  const aviso=document.getElementById("avisoTemporizador");
+  if(aviso) aviso.textContent="🔊 Temporizador en marcha: ten el volumen encendido para oír el aviso.";
+  pintarTemporizador(); tickTemporizador(); }
 function pausarTemporizador(){ const t=temporizadorActivo; if(!t)return;
+  if(t.pendiente){ iniciarTemporizador(); return; }
   if(!t.pausado&&t.fin) t.quedan=Math.max(0,Math.ceil((t.fin-Date.now())/1000));
   t.pausado=!t.pausado; if(t.pausado&&t.timeout)clearTimeout(t.timeout);
   if(!t.pausado) t.fin=Date.now()+t.quedan*1000;
   pintarTemporizador(); if(!t.pausado) tickTemporizador(); }
 function ajustarTemporizador(seg){ const t=temporizadorActivo; if(!t)return;
+  if(t.pendiente){ /* regular antes de iniciar: dentro del rango y sin arrancar */
+    t.quedan=Math.min(t.rangoMax,Math.max(t.rangoMin,t.quedan+seg)); t.total=t.quedan;
+    pintarTemporizador(); return; }
   if(!t.pausado&&t.fin) t.quedan=Math.max(0,Math.ceil((t.fin-Date.now())/1000));
   const terminado=t.quedan<=0;
   t.quedan=Math.min(600*60,Math.max(1,t.quedan+seg)); t.total=Math.max(t.total,t.quedan);
@@ -2596,9 +2690,16 @@ function ajustarTemporizador(seg){ const t=temporizadorActivo; if(!t)return;
   if(terminado&&t.timeout) clearTimeout(t.timeout);
   pintarTemporizador(); if(terminado) tickTemporizador(); }
 function reiniciarTemporizador(){ const t=temporizadorActivo; if(!t)return;
-  if(t.timeout)clearTimeout(t.timeout); t.quedan=t.total; t.pausado=false; t.fin=Date.now()+t.quedan*1000; pintarTemporizador(); tickTemporizador(); }
-function cambiarTemporizador(){ const v=parseFloat(document.getElementById("cambiarMinutos").value);
-  if(!v||v<=0)return; ponerTemporizador(null,Math.min(600,v)); }
+  if(t.timeout)clearTimeout(t.timeout);
+  if(t.pendiente){ t.quedan=t.rangoMin; t.total=t.quedan; pintarTemporizador(); return; }
+  t.quedan=t.total; t.pausado=false; t.fin=Date.now()+t.quedan*1000; pintarTemporizador(); tickTemporizador(); }
+function cambiarTemporizador(){ const t=temporizadorActivo;
+  const v=parseFloat(document.getElementById("cambiarMinutos").value);
+  if(!v||v<=0){ if(t&&t.pendiente) pintarTemporizador(); return; }
+  if(t&&t.pendiente){ /* fijar minutos dentro del rango, todavía sin arrancar */
+    t.quedan=Math.round(Math.min(t.rangoMax/60,Math.max(t.rangoMin/60,v))*60); t.total=t.quedan;
+    pintarTemporizador(); return; }
+  ponerTemporizador(null,Math.min(600,v)); }
 function cancelarTemporizador(){ const t=temporizadorActivo;
   if(t&&t.timeout)clearTimeout(t.timeout); temporizadorActivo=null; pintarTemporizador();
   const aviso=document.getElementById("avisoTemporizador"); if(aviso)aviso.textContent=""; }
