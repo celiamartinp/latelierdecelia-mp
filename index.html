@@ -255,6 +255,30 @@ border-radius:14px;background:var(--papel);font:inherit;color:var(--texto)}
 
 .notas-chef{background:#fdf6e3;border:1px solid #ead9a8;border-radius:14px;padding:.9rem 1.1rem;margin:1.2rem 0}
 .notas-chef h3{margin:.1rem 0 .4rem}.notas-chef p{margin:0;line-height:1.55}
+/* Notas largas plegadas: título, principio del texto y «Ver» dejan claro
+   que dentro hay más; al abrir se ve entero, sin quitar información. */
+.ficha details.notas-desplegable>summary{list-style:none;cursor:pointer;display:grid;
+grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"titulo ver flecha" "resumen resumen resumen";
+column-gap:.6rem;row-gap:.15rem;align-items:baseline;padding:0}
+.ficha details.notas-desplegable>summary::-webkit-details-marker{display:none}
+.ficha details.notas-desplegable>summary::after{grid-area:flecha;content:"▸";color:var(--acento);
+font-weight:700;transition:transform .25s ease}
+.ficha details.notas-desplegable[open]>summary::after{transform:rotate(90deg)}
+.ficha details.notas-desplegable>summary:focus-visible{outline:2px solid var(--acento);
+outline-offset:3px;border-radius:6px}
+.titulo-nota{grid-area:titulo;font-size:1.08rem;font-weight:800;line-height:1.3}
+.resumen-nota{grid-area:resumen;color:var(--suave);font-size:.93rem;line-height:1.45;font-weight:400;
+display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.ver-nota{grid-area:ver;color:var(--acento);font-size:.88rem;font-weight:700;white-space:nowrap}
+.ficha details.notas-desplegable[open] .resumen-nota,
+.ficha details.notas-desplegable[open] .ver-nota{display:none}
+details.notas-chef.notas-desplegable>p{margin-top:.55rem}
+details.notas-receta.notas-desplegable{background:transparent;border:0;border-top:1px solid var(--linea);
+border-radius:0;margin:1.4rem 0 0;padding:1rem 0 0}
+details.notas-receta.notas-desplegable textarea{margin-top:.6rem}
+@media(prefers-reduced-motion:reduce){
+.ficha details.notas-desplegable>summary::after{transition:none}
+}
 
 .microfono{display:inline-flex;align-items:center;justify-content:center;color:var(--texto)}
 
@@ -1190,10 +1214,18 @@ function animarDetails(detalle){
     detalle.style.height="auto";
     alturaFinal=detalle.getBoundingClientRect().height;
   }else{
-    const estilo=getComputedStyle(detalle);
-    alturaFinal=summary.getBoundingClientRect().height
-      +(parseFloat(estilo.paddingTop)||0)+(parseFloat(estilo.paddingBottom)||0)
-      +(parseFloat(estilo.borderTopWidth)||0)+(parseFloat(estilo.borderBottomWidth)||0);
+    /* Medir ya cerrado: en las notas el resumen reaparece al cerrar y
+       el summary cerrado es más alto que el abierto; sin esto, salto. */
+    detalle.open=false;
+    detalle.style.height="auto";
+    alturaFinal=detalle.getBoundingClientRect().height;
+    detalle.open=true;
+    if(!alturaFinal){
+      const estilo=getComputedStyle(detalle);
+      alturaFinal=summary.getBoundingClientRect().height
+        +(parseFloat(estilo.paddingTop)||0)+(parseFloat(estilo.paddingBottom)||0)
+        +(parseFloat(estilo.borderTopWidth)||0)+(parseFloat(estilo.borderBottomWidth)||0);
+    }
   }
   animarAlturaDesplegable(detalle,abrir,alturaInicial,alturaFinal,()=>{
     if(!abrir) detalle.open=false;
@@ -1541,7 +1573,7 @@ function seccionLibros(){
       <div class="c"><h3>${libro.titulo}</h3>
       <div class="meta">${libro.autor}<br>${lista.length} recetas</div></div></article>`;
   }).join("");
-  return `<details><summary>De <b>libros</b> <span class="n">${totalLibros} recetas · y Club Fou de Pâtisserie aparte</span></summary>
+  return `<details><summary>De <b>libros</b> <span class="n">${totalLibros} recetas</span></summary>
   <div class="libros${claseDensidad(LIBROS.length)}">${tarjetas}</div></details>`;
 }
 function conDetailsPreservados(idContenedor,fn){
@@ -2806,10 +2838,44 @@ function temporizadorPropio(boton){
   if(!minutos||minutos<=0){ document.getElementById("minutosPropios").focus(); return; }
   ponerTemporizador(boton,Math.min(600,minutos));
 }
-function guardarNota(id,valor){
+/* Notas plegadas sin perder texto: las largas de la receta y «Tus notas»
+   cuando ya hay algo escrito salen cerradas, con el principio visible y
+   «Ver» para que se entienda que dentro hay texto. Al abrir, entero. */
+const UMBRAL_NOTA_LARGA=180;
+function esNotaTruco(nota){
+  return !!nota&&(nota.length>60||/\b(si |truco|consejo|puedes|mejor|añade|chorro|espes)/i.test(nota));
+}
+function resumenNota(texto){
+  const limpio=String(texto||"").replace(/\s+/g," ").trim();
+  if(limpio.length<=120) return limpio;
+  let corte=limpio.slice(0,117), espacio=corte.lastIndexOf(" ");
+  if(espacio>70) corte=corte.slice(0,espacio);
+  return corte.replace(/[\s,;:]+$/,"")+"…";
+}
+function htmlNotasTrucos(r){
+  if(!esNotaTruco(r.nota)) return "";
+  const nota=String(r.nota).trim();
+  if(nota.length<=UMBRAL_NOTA_LARGA)
+    return `<div class="notas-chef"><h3>💡 Notas y trucos</h3><p>${escaparHtml(nota)}</p></div>`;
+  return `<details class="notas-chef notas-desplegable"><summary><span class="titulo-nota">💡 Notas y trucos</span><span class="ver-nota">Ver notas</span><span class="resumen-nota">${escaparHtml(resumenNota(nota))}</span></summary><p>${escaparHtml(nota)}</p></details>`;
+}
+function htmlTusNotas(r){
+  const nota=leerLSObjeto("recetasCeliaNotas",{})[r.id]||"";
+  const campo=`<textarea placeholder="Apunta lo tuyo: con menos sal, a 180 mejor…" oninput="guardarNota('${r.id}',this.value,this)">${escaparHtml(nota)}</textarea>
+      <p class="meta">Se guarda en este navegador.</p>`;
+  if(!nota.trim()) return `<div class="notas-receta"><h3>Tus notas</h3>${campo}</div>`;
+  return `<details class="notas-receta notas-desplegable"><summary><span class="titulo-nota">Tus notas</span><span class="ver-nota">Ver/editar</span><span class="resumen-nota">«${escaparHtml(resumenNota(nota))}»</span></summary>${campo}</details>`;
+}
+function guardarNota(id,valor,campo){
   const notas=leerLSObjeto("recetasCeliaNotas",{});
   if(valor.trim()) notas[id]=valor; else delete notas[id];
   guardarLS("recetasCeliaNotas",notas);
+  const detalle=campo&&campo.closest?campo.closest("details.notas-desplegable"):null;
+  if(detalle){
+    const resumen=detalle.querySelector(".resumen-nota"), ver=detalle.querySelector(".ver-nota");
+    if(resumen) resumen.textContent=valor.trim()?"«"+resumenNota(valor)+"»":"Sin nota todavía.";
+    if(ver) ver.textContent=valor.trim()?"Ver/editar":"Escribir";
+  }
 }
 
 /* Recetas relacionadas: se lee `relacionadas` (lista de ids; también se
@@ -2928,7 +2994,7 @@ function ver(id,desdeVolver){
   <div class="ficha" style="--fondo-plato:url('${actual.img}')">
     <img class="principal" src="${actual.img}" alt="${actual.t.replace(/"/g,"&quot;")}" onerror="this.style.display='none'">
     <h2>${actual.t}${estrella(actual)}${distintivoFit(actual)}</h2>
-    <p class="meta">${actual.cat}${actual.ap?" · "+actual.ap:""} · Dificultad ${actual.dif}${actual.tiempo?" · "+actual.tiempo:actual.tiempoAprox?" · "+actual.tiempoAprox:""}${actual.nota && actual.nota.length<=60 && !/\b(si |truco|consejo|puedes|mejor|añade|chorro|espes)/i.test(actual.nota)?" · "+actual.nota:""}</p>
+    <p class="meta">${actual.cat}${actual.ap?" · "+actual.ap:""} · Dificultad ${actual.dif}${actual.tiempo?" · "+actual.tiempo:actual.tiempoAprox?" · "+actual.tiempoAprox:""}${actual.nota && !esNotaTruco(actual.nota)?" · "+escaparHtml(actual.nota):""}</p>
     ${tiemposReceta(actual)?`<p class="meta">${ICONO_TEMPORIZADOR} ${tiemposReceta(actual)}</p>`:""}
     ${kcalRacion(actual)?`<p class="meta">≈ ${kcalRacion(actual)} kcal por ración · ≈ ${racionesEstimadas(actual)} raciones</p>`:""}
     <p class="aviso-cantidades" id="avisoCantidades" role="status" hidden></p>
@@ -2960,16 +3026,14 @@ function ver(id,desdeVolver){
       <div id="bloqueIngredientes"><h3>Ingredientes</h3><ul id="ing"></ul></div>
       ${actual.proc.length?`<div id="bloqueProcedimiento" class="bloque-procedimiento${procLargo?" proc-largo":""}"><h3>Procedimiento</h3><ol id="proc">${htmlPasosProcedimiento()}</ol>${procLargo?`<button type="button" class="boton-ver-mas-proc" data-restantes="${pasosRestantes}" aria-expanded="false" aria-controls="proc" onclick="alternarProcedimientoLargo(this)">Ver los ${pasosRestantes} pasos restantes</button>`:""}</div>`:""}
     </div>
-    ${actual.nota && (actual.nota.length>60 || /\b(si |truco|consejo|puedes|mejor|añade|chorro|espes)/i.test(actual.nota))?`<div class="notas-chef"><h3>💡 Notas y trucos</h3><p>${actual.nota}</p></div>`:""}
+    ${htmlNotasTrucos(actual)}
     ${(actual.fuente||actual.enlace)?`<div class="fuente">${actual.fuente?"Fuente: "+actual.fuente:""}
     ${actual.enlace?`${actual.fuente?" · ":""}<a href="${actual.enlace}" target="_blank" rel="noopener">${actual.origen==="instagram"?"Ver vídeo":"Receta original"}</a>`:""}</div>`:""}
     <div class="valoracion"><h3>Tu valoración</h3>
       <div class="estrellas" data-valoracion="${actual.id}">${[1,2,3,4,5].map(n=>`<button type="button" class="${n<=(valoraciones[actual.id]||0)?"on":""}" aria-label="Valorar con ${n} de 5" onclick="valorar('${actual.id}',${n})">★</button>`).join("")}</div>
       <p class="meta" data-valoracion-nota="${actual.id}">${valoraciones[actual.id]?("Tu valoración: "+valoraciones[actual.id]+" de 5"):"Toca una estrella para valorar esta receta."}</p>
     </div>
-    <div class="notas-receta"><h3>Tus notas</h3>
-      <textarea placeholder="Apunta lo tuyo: con menos sal, a 180 mejor…" oninput="guardarNota('${actual.id}',this.value)">${(leerLSObjeto("recetasCeliaNotas",{})[actual.id]||"").replace(/</g,"&lt;")}</textarea>
-      <p class="meta">Se guarda en este navegador.</p></div>
+    ${htmlTusNotas(actual)}
     ${htmlRelacionadas(actual)}
     ${htmlAvisoReceta(actual)}
   </div>`;
