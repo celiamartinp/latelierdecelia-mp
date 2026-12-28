@@ -597,7 +597,7 @@ header{padding-bottom:.35rem}
 .chip.pulsado{animation:chip-pulso .28s ease}
 @keyframes chip-pulso{0%{transform:scale(1)}40%{transform:scale(.94)}75%{transform:scale(1.035)}100%{transform:scale(1)}}
 #controlesFiltros{max-width:1120px;margin:0 auto;text-align:center}
-#queCocinoHoy{margin:.55rem 0 0;display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center;align-items:center}
+#queCocinoHoy{margin:.55rem auto 0;max-width:820px;display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center;align-items:center}
 #queCocinoHoy .chip{padding:.42rem 1rem;font-size:.92rem;white-space:nowrap}
 #queCocinoHoy .acceso-rapido{background:rgba(255,253,249,.85)}
 #filtrosBusqueda{margin-top:.55rem;background:rgba(255,253,249,.78);border:1px solid var(--linea);
@@ -912,7 +912,7 @@ border-radius:999px;font:inherit;font-weight:700;cursor:pointer;padding:.5rem .8
   <div class="buscador"><span class="campo-busqueda"><input id="q" type="search" placeholder="Busca por nombre, ingrediente o autor… (prueba «chantilly»)"><button type="button" class="limpiar-busqueda" hidden title="Borrar búsqueda" aria-label="Borrar búsqueda" onclick="limpiarBuscador('q')">✕</button></span>
   <button type="button" class="microfono" title="Buscar por voz" aria-label="Buscar por voz" onclick="buscarPorVoz('q')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg></button><button type="button" class="boton-filtros" title="Filtros" aria-label="Filtros" aria-expanded="false" aria-controls="filtrosBusqueda" onclick="alternarFiltros()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button></div>
   <div id="controlesFiltros">
-  <p id="queCocinoHoy"><button type="button" class="chip" onclick="verQueCocino()">🎲 ¿Qué cocino hoy?</button><button type="button" class="chip acceso-rapido" onclick="accesoRapido('rapida')">⏱ Menos de 30 min</button><button type="button" class="chip acceso-rapido" onclick="accesoRapido('airfryer')">Airfryer</button><button type="button" class="chip acceso-rapido" onclick="recetaAlAzar()">🔀 Al azar</button></p>
+  <p id="queCocinoHoy"><button type="button" class="chip" id="botonQueCocino" onclick="verQueCocino()">🎲 ¿Qué cocino hoy?</button><button type="button" class="chip acceso-rapido chip-fit" data-acceso="fit" aria-pressed="false" title="Fit · bajas en calorías" onclick="accesoRapido('fit',this)">Fit</button><button type="button" class="chip acceso-rapido chip-rapida" data-acceso="rapida" aria-pressed="false" title="Rápida, 30 minutos o menos" onclick="accesoRapido('rapida',this)">≤30 min</button><button type="button" class="chip acceso-rapido chip-corta" data-acceso="corta" aria-pressed="false" onclick="accesoRapido('corta',this)">Corta</button><button type="button" class="chip acceso-rapido chip-sinhorno" data-acceso="sinhorno" aria-pressed="false" onclick="accesoRapido('sinhorno',this)">Sin horno</button><button type="button" class="chip acceso-rapido chip-singluten" data-acceso="singluten" aria-pressed="false" onclick="accesoRapido('singluten',this)">Sin gluten</button><button type="button" class="chip acceso-rapido chip-airfryer" data-acceso="airfryer" aria-pressed="false" onclick="accesoRapido('airfryer',this)">Airfryer</button><button type="button" class="chip acceso-rapido chip-thermomix" data-acceso="thermomix" aria-pressed="false" onclick="accesoRapido('thermomix',this)">Thermomix</button></p>
   <div id="filtrosBusqueda" hidden>
   <div class="filtros fila-chips" id="filtros"></div>
   <div class="panel-filtros filtros fila-selects" id="panelFiltros" hidden>
@@ -1210,13 +1210,17 @@ function actualizarFiltros(animar){
   const animarAhora=animar===undefined?animarFiltrosAlActualizar:animar;
   animarFiltrosAlActualizar=false;
   const enPrincipal=!$("inicio").hidden;
+  /* Los chips de la principal siguen visibles en resultados de búsqueda
+     para poder combinarlos o apagarlos; «¿Qué cocino hoy?» solo en principal. */
+  const enResultados=()=>!$("resultados").hidden&&vistaActual&&/^Resultados/.test(vistaActual.titulo);
   const controles=$("controlesFiltros"), filtros=$("filtrosBusqueda"), panel=$("panelFiltros");
-  const queCocino=$("queCocinoHoy"); if(queCocino) queCocino.hidden=!enPrincipal;
-  if(controles&&(enPrincipal||filtrosDesplegados)) controles.hidden=false;
+  const queCocino=$("queCocinoHoy"); if(queCocino) queCocino.hidden=!(enPrincipal||enResultados());
+  const botonQue=$("botonQueCocino"); if(botonQue) botonQue.hidden=!enPrincipal;
+  if(controles&&(enPrincipal||filtrosDesplegados||enResultados())) controles.hidden=false;
   if(panel&&filtrosDesplegados) panel.hidden=false;
   const terminar=()=>{
     if(panel) panel.hidden=!filtrosDesplegados;
-    if(controles) controles.hidden=$("inicio").hidden&&!filtrosDesplegados;
+    if(controles) controles.hidden=$("inicio").hidden&&!filtrosDesplegados&&!enResultados();
   };
   if(filtros) animarDesplegable(filtros,filtrosDesplegados,terminar,animarAhora);
   else terminar();
@@ -1408,9 +1412,18 @@ function verRecientes(){
   <div class="fila-recientes">${n.slice(0,8).map(card).join("")}</div></div>`;
   window.scrollTo(0,0);
 }
-const FILTROS = [["fit","Fit","Fit · bajas en calorías"],["rapida","≤30 min","Rápida, 30 minutos o menos"],
-["corta","Corta"],["sinhorno","Sin horno"],["singluten","Sin gluten"],["airfryer","Airfryer"],
-["thermomix","Thermomix"],["amarilla","★ Preferidas"],["azul","★ Versiones"]];
+/* Fit, ≤30 min, Corta, Sin horno, Sin gluten, Airfryer y Thermomix viven
+   como accesos directos en la principal; en el panel quedan solo las
+   estrellas y los desplegables, sin duplicar chips. */
+const FILTROS = [["amarilla","★ Preferidas"],["azul","★ Versiones"]];
+function sincronizarChipsFiltro(){
+  document.querySelectorAll("[data-f]").forEach(b=>{
+    const on=filtrosOn.has(b.dataset.f);
+    b.classList.toggle("on",on); b.setAttribute("aria-pressed",String(on)); });
+  document.querySelectorAll("[data-acceso]").forEach(b=>{
+    const on=filtrosOn.has(b.dataset.acceso);
+    b.classList.toggle("on",on); b.setAttribute("aria-pressed",String(on)); });
+}
 $("total").textContent = R.length + " en la colección";
 $("filtros").innerHTML = FILTROS.map(([k,n,t])=>`<button type="button" class="chip chip-${k}" data-f="${k}" aria-pressed="false" title="${t||n}">${n}</button>`).join("");
 function animarChip(b){ if(!b) return; b.classList.remove("pulsado"); void b.offsetWidth; b.classList.add("pulsado");
@@ -1418,7 +1431,7 @@ function animarChip(b){ if(!b) return; b.classList.remove("pulsado"); void b.off
 document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{
   const activo=!filtrosOn.has(b.dataset.f);
   activo?filtrosOn.add(b.dataset.f):filtrosOn.delete(b.dataset.f);
-  b.classList.toggle("on",activo); b.setAttribute("aria-pressed",String(activo));
+  sincronizarChipsFiltro();
   animarChip(b); buscar(true);});
 $("q").oninput = buscar; $("dificultad").onchange = ()=>buscar(true);
 $("q").addEventListener("focus",actualizarVeloBusqueda);
@@ -1465,7 +1478,7 @@ function limpiarFiltros(boton){
   animarChip(boton);
   ["fCategoria","fOrigen","fTiempo","fKcal","fNota","dificultad"].forEach(id=>$(id).value="");
   notaMinima=0; filtrosOn.clear();
-  document.querySelectorAll("[data-f]").forEach(b=>{b.classList.remove("on");b.setAttribute("aria-pressed","false");});
+  sincronizarChipsFiltro();
   if(!$("ficha").hidden||["menu","semanal","contacto","quecocino","recientes"].includes($("resultados").dataset.vista)){
     actualizarFiltros(false); return;
   }
@@ -1678,7 +1691,7 @@ function limpiarEstadoBusqueda(){
   if($("q")) $("q").value=""; if($("qMenu")) $("qMenu").value="";
   ["fCategoria","fOrigen","fTiempo","fKcal","fNota","dificultad"].forEach(id=>{if($(id))$(id).value="";});
   filtrosOn.clear();
-  document.querySelectorAll("[data-f]").forEach(b=>{b.classList.remove("on");b.setAttribute("aria-pressed","false");});
+  sincronizarChipsFiltro();
   document.body.classList.remove("buscador-enfocado");
   sincronizarCrucesBusqueda();
 }
@@ -1804,9 +1817,7 @@ function abrirDesdeHash(esEntradaNueva){
       $("q").value=destino.q; if($("qMenu")) $("qMenu").value=destino.q;
       filtrosOn.clear();
       (destino.params.get("f")||"").split(",").filter(Boolean).forEach(f=>filtrosOn.add(f));
-      document.querySelectorAll("[data-f]").forEach(b=>{
-        const on=filtrosOn.has(b.dataset.f);
-        b.classList.toggle("on",on); b.setAttribute("aria-pressed",String(on)); });
+      sincronizarChipsFiltro();
       [["dif","dificultad"],["cat","fCategoria"],["origen","fOrigen"],["tiempo","fTiempo"],
        ["kcal","fKcal"],["nota","fNota"],["orden","orden"]].forEach(([k,id])=>{
         if($(id)) $(id).value=destino.params.get(k)||(id==="orden"?"libro":""); });
@@ -2097,23 +2108,17 @@ function buscar(mantenerBloqueFiltros){
   mantenerFiltros=true;
   mostrar(lista.map(r=>r.id), q?`Resultados para «${$("q").value.trim().replace(/</g,"&lt;")}»`:"Resultados");
 }
-/* Accesos rápidos de la principal, en fila junto a «¿Qué cocino hoy?»,
-   sin desplegar los filtros (que van aparte, tras su icono). */
-function accesoRapido(filtro){
-  $("q").value=""; if($("qMenu")) $("qMenu").value="";
-  ["fCategoria","fOrigen","fTiempo","fKcal","fNota","dificultad"].forEach(id=>{if($(id))$(id).value="";});
-  notaMinima=0;
-  filtrosOn.clear(); filtrosOn.add(filtro);
-  document.querySelectorAll("[data-f]").forEach(b=>{
-    const on=b.dataset.f===filtro;
-    b.classList.toggle("on",on); b.setAttribute("aria-pressed",String(on)); });
-  sincronizarCrucesBusqueda();
-  buscar(true);
+/* Chips de la principal, en fila junto a «¿Qué cocino hoy?»: son los
+   mismos filtros de antes, combinables entre sí, sin desplegar el panel
+   (que va aparte, tras su icono, con estrellas y desplegables). */
+function accesoRapido(filtro,boton){
+  const activo=!filtrosOn.has(filtro);
+  activo?filtrosOn.add(filtro):filtrosOn.delete(filtro);
+  sincronizarChipsFiltro(); animarChip(boton);
+  const sinNada=!filtrosOn.size&&!$("q").value.trim()&&
+    !["fCategoria","fOrigen","fTiempo","fKcal","fNota","dificultad"].some(id=>$(id)&&$(id).value);
+  if(sinNada) volver(false,true); else buscar(true);
   filtrosDesplegados=false; actualizarFiltros(false);
-}
-function recetaAlAzar(){
-  if(!R.length) return;
-  ver(R[Math.floor(Math.random()*R.length)].id);
 }
 let actual=null, factor=1, modificablesActual=[], origenFactor="";
 const FRACCIONES = {"¼":0.25,"½":0.5,"¾":0.75,"⅓":1/3,"⅔":2/3,"⅛":0.125,"⅜":0.375,"⅝":0.625,"⅞":0.875,"⅕":0.2,"⅖":0.4,"⅗":0.6,"⅘":0.8,"⅙":1/6,"⅚":5/6};
