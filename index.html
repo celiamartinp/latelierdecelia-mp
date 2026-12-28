@@ -198,6 +198,16 @@ html{overflow-y:scroll;scrollbar-width:auto;scrollbar-color:var(--acento) #efe6d
 ::-webkit-scrollbar-thumb:hover{background:#86546a}
 .barra-desplazamiento{display:none}
 .barra-desplazamiento[hidden]{display:none!important}
+/* Cruz para borrar toda la búsqueda de una vez, dentro del propio buscador */
+.campo-busqueda{position:relative;flex:1 1 auto;min-width:0;display:flex}
+.campo-busqueda>input{flex:1 1 auto;min-width:0;width:100%;padding-right:2.7rem!important}
+.campo-busqueda-en-linea{display:inline-flex;max-width:100%;vertical-align:middle}
+.celda-semanal .campo-busqueda{display:block}
+.limpiar-busqueda{position:absolute;right:.35rem;top:50%;transform:translateY(-50%);z-index:2;
+width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--suave);
+cursor:pointer;font-size:1rem;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
+.limpiar-busqueda:hover,.limpiar-busqueda:focus-visible{background:#f3ecdf;color:var(--acento);outline:none}
+input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
 .velo-busqueda{position:fixed;inset:0;background:rgba(70,59,49,.30);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
 body.buscador-enfocado .velo-busqueda{opacity:1}
 body.buscador-enfocado header .buscador{position:relative;z-index:41}
@@ -750,6 +760,19 @@ width:27px;height:27px;top:auto;bottom:.45rem;font-size:.78rem}
 .card{min-height:108px}
 .card img{min-height:108px}
 }
+/* Autor visible en la tarjeta antes de abrir, PC y móvil: título + dificultad · autor */
+.card .meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.card .autor-card{color:var(--suave)}
+@media(min-width:721px){
+.card .meta{font-size:.84rem}
+.grid.muy-compacto .card{min-height:104px}
+.grid.muy-compacto .card img{width:104px;height:104px;flex:0 0 104px}
+}
+@media(max-width:720px){
+.card .meta{font-size:.8rem;margin-right:6.1rem}
+.grid.muy-compacto .card{min-height:104px}
+.grid.muy-compacto .card img{min-height:104px}
+}
 </style>
 </head>
 <body>
@@ -766,8 +789,8 @@ width:27px;height:27px;top:auto;bottom:.45rem;font-size:.78rem}
 <nav class="menu-lateral" id="menuLateral" aria-label="Navegación de recetas" aria-hidden="true">
 <h2>L’atelier de <b>Celia</b></h2>
   <p class="menu-sub">Encuentra tus recetas por origen, libro, categoría o colección.</p>
-  <div class="buscador-menu" style="display:flex;gap:.5rem"><input id="qMenu" type="search" placeholder="Busca por nombre, ingrediente o autor…"
-    oninput="buscarDesdeMenu(this.value)" style="flex:1">
+  <div class="buscador-menu" style="display:flex;gap:.5rem"><span class="campo-busqueda"><input id="qMenu" type="search" placeholder="Busca por nombre, ingrediente o autor…"
+    oninput="buscarDesdeMenu(this.value)" style="flex:1"><button type="button" class="limpiar-busqueda" hidden title="Borrar búsqueda" aria-label="Borrar búsqueda" onclick="limpiarBuscador('qMenu')">✕</button></span>
     <button type="button" class="microfono" title="Buscar por voz" aria-label="Buscar por voz" onclick="buscarPorVoz('qMenu')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg></button><button type="button" class="boton-filtros" title="Filtros" aria-label="Filtros" aria-expanded="false" aria-controls="filtrosBusqueda" onclick="alternarFiltrosDesdeMenu()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button></div>
     <div id="filtrosMenuSlot"></div>
     <button type="button" class="chip" id="verResultadosMenu" hidden onclick="cerrarMenu()">Ver resultados</button>
@@ -785,7 +808,7 @@ width:27px;height:27px;top:auto;bottom:.45rem;font-size:.78rem}
   <p class="titulo-sub">Recetas</p>
   <p class="sub" id="total"></p>
   <p class="leyenda"><span class="estrella-amarilla">★</span> mi favorita · <span class="estrella-azul">★</span> hay varias versiones</p>
-  <div class="buscador"><input id="q" type="search" placeholder="Busca por nombre, ingrediente o autor… (prueba «chantilly»)">
+  <div class="buscador"><span class="campo-busqueda"><input id="q" type="search" placeholder="Busca por nombre, ingrediente o autor… (prueba «chantilly»)"><button type="button" class="limpiar-busqueda" hidden title="Borrar búsqueda" aria-label="Borrar búsqueda" onclick="limpiarBuscador('q')">✕</button></span>
   <button type="button" class="microfono" title="Buscar por voz" aria-label="Buscar por voz" onclick="buscarPorVoz('q')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg></button><button type="button" class="boton-filtros" title="Filtros" aria-label="Filtros" aria-expanded="false" aria-controls="filtrosBusqueda" onclick="alternarFiltros()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button></div>
   <div id="controlesFiltros">
   <p id="queCocinoHoy"><button type="button" class="chip" onclick="verQueCocino()">🎲 ¿Qué cocino hoy?</button></p>
@@ -890,7 +913,9 @@ frijoles:["judías"],alubias:["judías"],zucchini:["calabacín"],palta:["aguacat
 banana:["plátano"],banano:["plátano"],"cream cheese":["queso crema"],langostinos:["gambas"],
 camarones:["gambas"],champiñones:["setas"],hongos:["setas"],papa:["patata"],lima:["limón"],
 cacao:["chocolate"],manteca:["mantequilla"],royal:["levadura"],fécula:["maicena"],tocino:["panceta","bacon"],
-pecana:["nuez"],"dulce de leche":["caramelo"],"té verde":["matcha"],espuma:["mousse"],pudín:["flan"],
+pecana:["nuez","pecan","pécan"],pecan:["pecana","pécan"],"fruta de la pasión":["maracuyá","passion"],
+maracuyá:["fruta de la pasión"],passion:["fruta de la pasión"],anglaise:["inglesa"],inglesa:["anglaise"],
+"dulce de leche":["caramelo"],"té verde":["matcha"],espuma:["mousse"],pudín:["flan"],
 queque:["bizcocho"],burger:["hamburguesa"],mayo:["mayonesa"],hotcakes:["pancakes","tortitas"],
 crepas:["crepes"],rosquillas:["donuts"],galleta:["cookie"],galletas:["cookies"],puerco:["cerdo"],
 res:["ternera"],vacuno:["ternera"],aderezo:["salsa"],chantilli:["chantilly"],browni:["brownie"],
@@ -906,7 +931,7 @@ egg:["huevo"],eggs:["huevos"],milk:["leche"],chicken:["pollo"],cheese:["queso"],
 butter:["mantequilla"],flour:["harina"],cream:["nata"],apple:["manzana"],pear:["pera"],
 avocado:["aguacate"],potato:["patata"],carrot:["zanahoria"],mushroom:["setas","champiñones"],
 tuna:["atún"],rice:["arroz"],bread:["pan"],honey:["miel"],almond:["almendra"],hazelnut:["avellana"],
-walnut:["nuez"],peanut:["cacahuete"]};
+walnut:["nuez"],peanut:["cacahuete"],jeffrey:["vendemiaire"],quetin:["vendemiaire"],sal:[],crema:[]};
 const norm = s => (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
   .replace(/œ/g,"oe").replace(/æ/g,"ae").replace(/ß/g,"ss");
 /* Las claves con acento (limón, judías…) deben casar con la búsqueda ya normalizada sin acentos */
@@ -1072,8 +1097,33 @@ function alternarFiltrosDesdeMenu(){
   filtrosDesplegados=!filtrosDesplegados;
   actualizarFiltros(true);
 }
+function sincronizarCrucesBusqueda(){
+  document.querySelectorAll(".campo-busqueda").forEach(c=>{
+    const i=c.querySelector("input"), b=c.querySelector(".limpiar-busqueda");
+    if(i&&b) b.hidden=!i.value;
+  });
+}
+function limpiarBuscador(ref){
+  const input=typeof ref==="string"?$(ref):ref.closest(".campo-busqueda").querySelector("input");
+  if(!input) return;
+  if(input.id==="q"||input.id==="qMenu"){
+    $("q").value=""; $("qMenu").value="";
+    sincronizarCrucesBusqueda();
+    if(input.id==="qMenu") buscarDesdeMenu(""); else buscar();
+  }else{
+    input.value="";
+    const celda=input.closest(".celda-semanal");
+    const caja=celda?celda.querySelector(".sugerencias-semanal"):null;
+    if(caja){ caja.hidden=true; caja.innerHTML=""; }
+    sincronizarCrucesBusqueda();
+    if(input.id==="buscadorMenu") buscarParaMenu("");
+    else if((input.id==="qcIngrediente"||input.id==="qcNo")&&$("qcResultados")&&$("qcResultados").innerHTML) proponerRecetas();
+  }
+  sincronizarCrucesBusqueda();
+  input.focus();
+}
 const FAV_DEFECTO = ["youtube_cheesecake_turron_jijona_avozmechef","tiktok_lasana_tikka_masala","propia_pollo_mariposa","libro_arroz_16_arroz_meloso_con_alitas_de_pollo_adobada","18005675993320799"];
-const NUEVAS = ["youtube_canelones_rabo_toro_avozmechef","youtube_boeuf_bourguignon_diegodoal","youtube_cheesecake_turron_jijona_avozmechef","tiktok_chili_con_carne_diegodoal","tiktok_lasana_tikka_masala","propia_salsa_blanca_kebab","propia_salsa_blanca_kebab_ligera","propia_alino_cerdo_noodles_v2","propia_marinada_lomo_cerdo_noodles","propia_noodles_cacahuete_cerdo","propia_kebab_pollo_fit","propia_pollo_finas_hierbas_fit","hugo_macarons_chocolat","librofr_nougat","librofr_flan","web_madeleines_nina","web_madeleines_perret"];
+const NUEVAS = ["luna_tarte_pecan_dulcey_vainilla","chiara_caramelo_fruta_pasion","chiara_creme_anglaise_vainilla","chiara_fondant_chocolate","youtube_canelones_rabo_toro_avozmechef","youtube_boeuf_bourguignon_diegodoal","youtube_cheesecake_turron_jijona_avozmechef","tiktok_chili_con_carne_diegodoal","tiktok_lasana_tikka_masala","propia_salsa_blanca_kebab","propia_salsa_blanca_kebab_ligera","propia_alino_cerdo_noodles_v2","propia_marinada_lomo_cerdo_noodles","propia_noodles_cacahuete_cerdo","propia_kebab_pollo_fit","propia_pollo_finas_hierbas_fit","hugo_macarons_chocolat","librofr_nougat","librofr_flan","web_madeleines_nina","web_madeleines_perret"];
 function leerLS(k,def){ try{const v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch(e){return def;} }
 function guardarLS(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch(e){} }
 const leerLSLista=(k,def)=>{const v=leerLS(k,null);return Array.isArray(v)?v:def;};
@@ -1181,7 +1231,12 @@ $("q").addEventListener("focus",actualizarVeloBusqueda);
 $("q").addEventListener("click",actualizarVeloBusqueda);
 $("q").addEventListener("blur",()=>document.body.classList.remove("buscador-enfocado"));
 $("q").addEventListener("keydown",e=>{
-  if(e.key==="Escape"||e.key==="Enter"){ document.body.classList.remove("buscador-enfocado"); if(e.key==="Escape") $("q").blur(); }
+  if(e.key==="Escape"||e.key==="Enter"){ document.body.classList.remove("buscador-enfocado");
+    if(e.key==="Escape"){ e.preventDefault(); $("q").blur(); } }
+});
+/* La cruz aparece solo cuando hay texto; borrar con atrás va letra a letra */
+document.addEventListener("input",e=>{
+  if(e.target.closest&&e.target.closest(".campo-busqueda")) sincronizarCrucesBusqueda();
 });
 actualizarFiltros();
 $("fCategoria").innerHTML='<option value="">Categoría: todas</option>'+CATS.map(c=>`<option>${c}</option>`).join("");
@@ -1220,15 +1275,28 @@ function limpiarFiltros(boton){
     mostrar(vistaActual.ids,vistaActual.titulo,true,1);
   }else buscar(true);
 }
-let vistaActual=null;
+let vistaActual=null, busquedaRelevancia=false;
 $("orden").onchange = ()=>{ if(!$("resultados").hidden && vistaActual && !["menu","semanal","contacto","quecocino","recientes"].includes($("resultados").dataset.vista)){ mantenerFiltros=true; filtrosDesplegados=true; mostrar(vistaActual.ids,vistaActual.titulo,true); } else buscar(true); };
 
 function estrella(r){return r.estrella?` <span class="estrella-${r.estrella}">★</span>`:""}
 function distintivoFit(r){return r.fit?` <span class="fit">FIT</span>`:""}
-function card(r){return `<article class="card" tabindex="0" role="button" aria-label="${r.t.replace(/"/g,"&quot;")}" onclick="ver('${r.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ver('${r.id}')}">${botonFav(r)}${botonHecha(r)}${botonPorHacer(r)}
+function autorTarjeta(r){
+  let f=(r.fuente||"").trim();
+  if(!f)return "";
+  if(r.origen==="propias")return "Celia";
+  f=f.replace(/^De\s+/,"");
+  if(r.origen==="libros"){
+    if(/Hugo Desserts/.test(f))return "Hugo Desserts";
+    const partes=f.split(","); if(partes.length>1)return partes[partes.length-1].trim();
+  }
+  f=f.replace(/,?\s*(páginas?|pag\.?)\s*[\d-]+$/i,"").trim();
+  if(!/^Tasty/.test(f))f=f.replace(/,\s*(TikTok|YouTube|newsletter|Club Fou de Pâtisserie|en\s.+)$/i,"").trim();
+  return f;
+}
+function card(r){const autor=autorTarjeta(r);return `<article class="card" tabindex="0" role="button" aria-label="${r.t.replace(/"/g,"&quot;")}" onclick="ver('${r.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ver('${r.id}')}">${botonFav(r)}${botonHecha(r)}${botonPorHacer(r)}
   <img loading="lazy" src="${r.img}" alt="" onerror="this.style.visibility='hidden'">
   <div class="c"><h3>${r.t}</h3>
-  <div class="meta">${r.dif}${valoraciones[r.id]?"<br><span style=\"color:#d9a441\">"+"★".repeat(valoraciones[r.id])+"</span>":""}</div></div></article>`}
+  <div class="meta"><span class="dif-card">${r.dif}</span>${autor?` · <span class="autor-card">${autor}</span>`:""}${valoraciones[r.id]?" · <span style=\"color:#d9a441\">"+"★".repeat(valoraciones[r.id])+"</span>":""}</div></div></article>`}
 
 function fotoCat(lista,c){
   const deCat=lista.filter(r=>r.cat===c);
@@ -1354,7 +1422,9 @@ function mostrar(ids,titulo,mantenerScroll,pagina){
   mantenerFiltros=false;
   pagina=pagina||(vistaActual&&vistaActual.titulo===titulo?vistaActual.pagina||1:1);
   vistaActual={ids:[...ids],titulo,pagina};
-  let lista=ordenar(R.filter(r=>ids.includes(r.id)));
+  let lista=(busquedaRelevancia&&/^Resultados/.test(titulo)&&$("orden").value==="libro")
+    ? ids.map(id=>R.find(r=>r.id===id)).filter(Boolean)
+    : ordenar(R.filter(r=>ids.includes(r.id)));
   if(notaMinima) lista=lista.filter(r=>(valoraciones[r.id]||0)>=notaMinima);
   const y=window.scrollY;
   $("resultados").dataset.vista="";
@@ -1382,6 +1452,7 @@ function limpiarEstadoBusqueda(){
   filtrosOn.clear();
   document.querySelectorAll("[data-f]").forEach(b=>{b.classList.remove("on");b.setAttribute("aria-pressed","false");});
   document.body.classList.remove("buscador-enfocado");
+  sincronizarCrucesBusqueda();
 }
 let volverFichaA=null;
 function capturarVistaActual(){
@@ -1435,7 +1506,8 @@ function restaurarDestino(destino){
   else if(destino.tipo==="recientes") verRecientes();
   else if(destino.tipo==="quecocino"){ verQueCocino();
     if(destino.qc){$("qcTiempo").value=destino.qc.tiempo;$("qcIngrediente").value=destino.qc.ing;
-      $("qcNo").value=destino.qc.no;$("qcAntojo").value=destino.qc.antojo;$("qcResultados").innerHTML=destino.qc.html;} }
+      $("qcNo").value=destino.qc.no;$("qcAntojo").value=destino.qc.antojo;$("qcResultados").innerHTML=destino.qc.html;
+      sincronizarCrucesBusqueda();} }
   else if(destino.tipo==="contacto"){ verContacto();
     if(destino.contacto){$("contactoNombre").value=destino.contacto.n;$("contactoCorreo").value=destino.contacto.c;$("contactoMensaje").value=destino.contacto.m;} }
   window.scrollTo(0,destino.scroll||0);
@@ -1466,6 +1538,7 @@ function volver(mantenerBloqueFiltros,directo){
 try{ history.replaceState({tipo:"inicio",latelier:1,nivel:0},""); }catch(e){}
 window.addEventListener("popstate",e=>{
   const estado=e.state;
+  const textoBusqueda=$("q")?$("q").value:"";
   navegandoHistorial=true;
   try{
     cerrarMenu();
@@ -1478,24 +1551,111 @@ window.addEventListener("popstate",e=>{
       estadoHistorialActual={tipo:"inicio"};
       restaurarDestino({tipo:"inicio"});
     }
+    /* Dar para atrás no borra lo escrito: para eso está la cruz ✕ */
+    if((!estado||estado.tipo==="inicio")&&textoBusqueda){
+      $("q").value=textoBusqueda; if($("qMenu")) $("qMenu").value=textoBusqueda;
+      sincronizarCrucesBusqueda();
+    }
   }finally{ navegandoHistorial=false; }
 });
-function contieneTermino(texto,termino){
+function contieneTermino(texto,termino,prefijo){
   if(!termino) return false;
   const esc=termino.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
-  return new RegExp("(^|[^a-zñ0-9])"+esc+"(e?s)?($|[^a-zñ0-9])").test(texto);
+  const sufijo=prefijo?"[a-zñ0-9]*":"(e?s)?";
+  return new RegExp("(^|[^a-zñ0-9])"+esc+sufijo+"($|[^a-zñ0-9])").test(texto);
 }
-function coincideBusqueda(texto,q){
+/* Una letra de más, de menos, cambiada o transpuesta */
+function distanciaUna(a,b){
+  if(a===b) return true;
+  const la=a.length, lb=b.length;
+  if(Math.abs(la-lb)>1) return false;
+  if(la===lb){
+    let dif=[];
+    for(let i=0;i<la;i++) if(a[i]!==b[i]) dif.push(i);
+    if(dif.length===1) return true;
+    return dif.length===2&&dif[1]===dif[0]+1&&a[dif[0]]===b[dif[1]]&&a[dif[1]]===b[dif[0]];
+  }
+  const corta=la<lb?a:b, larga=la<lb?b:a;
+  let i=0,j=0,salto=false;
+  while(i<corta.length&&j<larga.length){
+    if(corta[i]===larga[j]){ i++; j++; }
+    else if(!salto){ salto=true; j++; }
+    else return false;
+  }
+  return true;
+}
+const cacheAlternativas=new Map();
+function alternativasPalabra(w){
+  if(cacheAlternativas.has(w)) return cacheAlternativas.get(w);
+  const alts=new Set([w,...(SINONIMOS[w]||[])]);
+  if(w.length>=4){
+    for(const k of Object.keys(SINONIMOS)){
+      if(k.includes(" ")) continue;
+      /* «magda» hereda los sinónimos de «magdalenas»; «jeoffrey» casa con «jeffrey» */
+      if(k.startsWith(w)||(w.length>=5&&!Object.prototype.hasOwnProperty.call(SINONIMOS,w)&&distanciaUna(w,k))){
+        alts.add(k); (SINONIMOS[k]||[]).forEach(x=>alts.add(x));
+      }
+    }
+  }
+  const lista=[...alts].filter(Boolean).map(norm);
+  cacheAlternativas.set(w,lista);
+  return lista;
+}
+function coincidePalabra(texto,w,textoTituloAutor){
+  const esClave=Object.prototype.hasOwnProperty.call(SINONIMOS,w);
+  for(const t of alternativasPalabra(w)){
+    /* Prefijo en vivo desde 3 letras, salvo palabra completa conocida («pan» no trae «panceta») */
+    if(contieneTermino(texto,t,t===w&&w.length>=3&&!esClave)) return true;
+  }
+  if(textoTituloAutor){
+    const tokens=textoTituloAutor.split(/[^a-zñ0-9]+/).filter(Boolean);
+    /* Desde la primera letra ya salen recetas por título/autor;
+       con palabra completa conocida («pan») no se ensancha a «panceta» */
+    if((w.length<3||!esClave)&&tokens.some(t=>t.startsWith(w))) return true;
+    if(w.length>=5&&!esClave&&tokens.some(t=>t.length>=4&&distanciaUna(w,t))) return true;
+  }
+  return false;
+}
+function coincideBusqueda(texto,q,textoTituloAutor){
   if(!q) return true;
-  const frase=SINONIMOS[q];
-  if(frase!==undefined) return [q,...frase].filter(Boolean).map(norm).some(t=>contieneTermino(texto,t));
+  if(q.includes(" ")&&SINONIMOS[q]!==undefined)
+    return [q,...SINONIMOS[q]].filter(Boolean).map(norm).some(t=>contieneTermino(texto,t,false));
   const palabras=q.split(/\s+/).filter(w=>w.length>1&&!["de","la","el","los","las","con","sin","en","y","o","a","al","del"].includes(w));
-  if(!palabras.length) return contieneTermino(texto,q);
-  return palabras.every(w=>[w,...(SINONIMOS[w]||[])].filter(Boolean).map(norm)
-    .some(t=>contieneTermino(texto,t)));
+  if(!palabras.length) return coincidePalabra(texto,q,textoTituloAutor);
+  return palabras.every(w=>coincidePalabra(texto,w,textoTituloAutor));
+}
+/* Textos de búsqueda precalculados: teclear no debe recalcular las 991 fichas */
+const CACHE_BUSQUEDA=new Map(R.map(r=>[r.id,{
+  texto:norm(r.t+" "+(r.fuente||"")+" "+r.cat+" "+(r.ap||"")+" "+r.ing.join(" ")),
+  tituloAutor:norm(r.t+" "+(r.fuente||"")),
+  titulo:norm(r.t), autor:norm(r.fuente||"")
+}]));
+function relevanciaBusqueda(r,q){
+  const c=CACHE_BUSQUEDA.get(r.id)||{texto:"",tituloAutor:"",titulo:"",autor:""};
+  const palabras=q.split(/\s+/).filter(w=>w.length>1&&!["de","la","el","los","las","con","sin","en","y","o","a","al","del"].includes(w));
+  const terminos=palabras.length?palabras:[q];
+  const tokTitulo=c.titulo.split(/[^a-zñ0-9]+/).filter(Boolean);
+  const tokAutor=c.autor.split(/[^a-zñ0-9]+/).filter(Boolean);
+  let puntos=0;
+  for(const w of terminos){
+    const alts=alternativasPalabra(w);
+    if(c.titulo.startsWith(w)) puntos+=0;
+    else if(tokTitulo.some(t=>t.startsWith(w))) puntos+=1;
+    else if(tokAutor.some(t=>t.startsWith(w))) puntos+=2;
+    else if(w.length>=5&&tokTitulo.length&&distanciaUna(w,tokTitulo[0])) puntos+=2.2;
+    else if(w.length>=5&&tokTitulo.concat(tokAutor).some(t=>t.length>=4&&distanciaUna(w,t))) puntos+=2.5;
+    else{
+      const idx=alts.findIndex(t=>contieneTermino(c.titulo,t,false));
+      if(idx>=0) puntos+=3+Math.min(.9,idx*.05);
+      else if(alts.some(t=>contieneTermino(c.texto,t,false))) puntos+=5;
+      else puntos+=6;
+    }
+  }
+  return puntos;
 }
 function buscar(mantenerBloqueFiltros){
   if($("qMenu")&&document.activeElement!==$("qMenu")) $("qMenu").value=$("q").value;
+  sincronizarCrucesBusqueda();
   const q=norm($("q").value.trim());
   const hayFiltros=["fCategoria","fOrigen","fTiempo","fKcal","fNota"].some(id=>$(id).value);
   if(!q && !filtrosOn.size && !$("dificultad").value && !hayFiltros){
@@ -1510,8 +1670,8 @@ function buscar(mantenerBloqueFiltros){
   animarFiltrosAlActualizar=!filtrosDesplegados;
   filtrosDesplegados=true;
   let lista=R.filter(r=>{
-    const texto=norm(r.t+" "+(r.fuente||"")+" "+r.cat+" "+(r.ap||"")+" "+r.ing.join(" "));
-    if(q && !coincideBusqueda(texto,q)) return false;
+    const cache=CACHE_BUSQUEDA.get(r.id);
+    if(q && !coincideBusqueda(cache.texto,q,cache.tituloAutor)) return false;
     for(const f of filtrosOn){
       if(f==="amarilla"&&r.estrella!=="amarilla")return false;
       if(f==="azul"&&r.estrella!=="azul")return false;
@@ -1527,6 +1687,8 @@ function buscar(mantenerBloqueFiltros){
     if($("fNota").value&&(valoraciones[r.id]||0)<+$("fNota").value)return false;
     return true;
   });
+  if(q) lista.sort((a,b)=>relevanciaBusqueda(a,q)-relevanciaBusqueda(b,q)||a.t.localeCompare(b.t,"es"));
+  busquedaRelevancia=!!q;
   mantenerFiltros=true;
   mostrar(lista.map(r=>r.id), q?`Resultados para «${$("q").value.trim().replace(/</g,"&lt;")}»`:"Resultados");
 }
@@ -1908,13 +2070,13 @@ function verQueCocino(){
         <option value="60">1 hora</option><option value="120">2 horas</option>
         <option value="9999">Sin prisa</option></select></label></div>
     <div class="fila"><label>Ingrediente que tengo
-      <input id="qcIngrediente" type="search" placeholder="pollo, limón, chocolate…"
-        style="padding:.55rem .8rem;min-width:14rem"></label>
+      <span class="campo-busqueda campo-busqueda-en-linea"><input id="qcIngrediente" type="search" placeholder="pollo, limón, chocolate…"
+        style="padding:.55rem .8rem;min-width:14rem"><button type="button" class="limpiar-busqueda" hidden title="Borrar búsqueda" aria-label="Borrar búsqueda" onclick="limpiarBuscador(this)">✕</button></span></label>
       <button type="button" class="microfono" title="Decirlo por voz" aria-label="Decirlo por voz"
         onclick="buscarPorVoz('qcIngrediente')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg></button></div>
     <div class="fila"><label>Hoy no me apetece
-      <input id="qcNo" type="search" placeholder="pescado, queso, picante…"
-        style="padding:.55rem .8rem;min-width:14rem"></label>
+      <span class="campo-busqueda campo-busqueda-en-linea"><input id="qcNo" type="search" placeholder="pescado, queso, picante…"
+        style="padding:.55rem .8rem;min-width:14rem"><button type="button" class="limpiar-busqueda" hidden title="Borrar búsqueda" aria-label="Borrar búsqueda" onclick="limpiarBuscador(this)">✕</button></span></label>
       <button type="button" class="microfono" title="Decirlo por voz" aria-label="Decirlo por voz"
         onclick="buscarPorVoz('qcNo')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg></button></div>
     <div class="fila"><label>Me apetece
@@ -1938,9 +2100,9 @@ function proponerRecetas(azar){
     const ingrediente=norm($("qcIngrediente").value.trim());
     const antojo=$("qcAntojo").value;
     const noQuiero=norm($("qcNo").value.trim());
-    if(noQuiero) lista=lista.filter(r=>!coincideBusqueda(norm(r.t+" "+r.cat+" "+r.ing.join(" ")),noQuiero));
+    if(noQuiero) lista=lista.filter(r=>!coincideBusqueda(CACHE_BUSQUEDA.get(r.id).texto,noQuiero,CACHE_BUSQUEDA.get(r.id).tituloAutor));
     if(tiempo&&tiempo<9999) lista=lista.filter(r=>minutosReceta(r)<=tiempo);
-    if(ingrediente) lista=lista.filter(r=>coincideBusqueda(norm(r.t+" "+r.ing.join(" ")),ingrediente));
+    if(ingrediente) lista=lista.filter(r=>coincideBusqueda(CACHE_BUSQUEDA.get(r.id).texto,ingrediente,CACHE_BUSQUEDA.get(r.id).tituloAutor));
     if(antojo==="dulce") lista=lista.filter(r=>["Postres","Tartas de queso","Bollería y panadería"].includes(r.cat));
     if(antojo==="salado") lista=lista.filter(r=>["Entrantes y ensaladas","Platos salados","Guisos y carnes","Pasta, arroz y masas saladas"].includes(r.cat));
     if(antojo==="ligero") lista=lista.filter(r=>r.fit||(kcalRacion(r)&&kcalRacion(r)<=400));
@@ -2372,9 +2534,9 @@ function filaPlato(k,n,cats,fila,comensales){
     <span class="celda-semanal" style="display:block">
       <span class="chips-semanal">${r?`<span class="chip-receta">${r.t}</span>`:""}</span>
       <input type="hidden" class="sel-plato" value="${fila.id||""}">
-      <input type="search" class="buscador-plato" placeholder="Buscar receta…" autocomplete="off"
+      <span class="campo-busqueda"><input type="search" class="buscador-plato" placeholder="Buscar receta…" autocomplete="off"
         oninput="sugerirPlatoBuscador(this,'${k}')"
-        onblur="setTimeout(()=>{const c=this.parentNode.querySelector('.sugerencias-semanal');if(c)c.remove();},180)">
+        onblur="setTimeout(()=>{const c=this.closest('.celda-semanal').querySelector('.sugerencias-semanal');if(c){c.hidden=true;c.innerHTML='';}},180)"><button type="button" class="limpiar-busqueda" hidden title="Borrar búsqueda" aria-label="Borrar búsqueda" onclick="limpiarBuscador(this)">✕</button></span>
       <div class="sugerencias-semanal" hidden></div>
     </span></label>
     <button class="chip" type="button" onclick="sugerirEnFila(this,'${k}')">Sugerir</button>
@@ -2390,21 +2552,22 @@ function ponerRecetaEnFila(fila,id){
   fila.querySelector(".sel-plato").value=id;
   fila.querySelector(".chips-semanal").innerHTML=`<span class="chip-receta">${r.t}</span>`;
   const input=fila.querySelector(".buscador-plato"); if(input) input.value="";
+  sincronizarCrucesBusqueda();
   const caja=fila.querySelector(".sugerencias-semanal"); if(caja){caja.hidden=true;caja.innerHTML="";}
   persistirMenuActual();
 }
 function sugerirPlatoBuscador(input,k){
   const cats=PLATOS_MENU.find(x=>x[0]===k)[2];
   const q=norm(input.value.trim());
-  const caja=input.parentNode.querySelector(".sugerencias-semanal");
+  const caja=input.closest(".celda-semanal").querySelector(".sugerencias-semanal");
   if(q.length<2){ caja.hidden=true; caja.innerHTML=""; return; }
   const lista=R.filter(r=>cats.includes(r.cat))
     .map(r=>{
-      const titulo=norm(r.t), texto=norm(r.t+" "+(r.fuente||"")+" "+r.ing.join(" "));
-      return {r,puntos:coincideBusqueda(titulo,q)?0:(coincideBusqueda(texto,q)?1:2)};
+      const cache=CACHE_BUSQUEDA.get(r.id);
+      return {r,puntos:coincideBusqueda(cache.tituloAutor,q,cache.tituloAutor)?0:(coincideBusqueda(cache.texto,q,cache.tituloAutor)?1:2)};
     })
     .filter(x=>x.puntos<2)
-    .sort((a,b)=>a.puntos-b.puntos||a.r.t.localeCompare(b.r.t,"es"))
+    .sort((a,b)=>a.puntos-b.puntos||relevanciaBusqueda(a.r,q)-relevanciaBusqueda(b.r,q)||a.r.t.localeCompare(b.r.t,"es"))
     .slice(0,8);
   if(!lista.length){ caja.hidden=true; caja.innerHTML=""; return; }
   caja.innerHTML=lista.map(({r})=>
@@ -2429,7 +2592,7 @@ function verMenu(){
       <div class="fila"><label>Nombre del menú <input id="nombreMenu" type="text" placeholder="Ej.: Cumpleaños, Nochevieja…" value="${(menuElegido.nombre||"").replace(/"/g,"&quot;")}" style="width:16rem"></label>
       <label>Para cuántas personas <input id="menuComensales" type="number" min="1" max="50" value="${comensales}" style="width:5rem"></label></div>
       <div class="fila" style="margin-top:.8rem"><label style="flex:1">Buscar receta<br>
-        <span style="display:flex;gap:.5rem"><input id="buscadorMenu" type="search" placeholder="Busca por nombre, ingrediente o autor…" oninput="buscarParaMenu(this.value)" style="flex:1;padding:.65rem .9rem">
+        <span style="display:flex;gap:.5rem"><span class="campo-busqueda"><input id="buscadorMenu" type="search" placeholder="Busca por nombre, ingrediente o autor…" oninput="buscarParaMenu(this.value)" style="flex:1;padding:.65rem .9rem"><button type="button" class="limpiar-busqueda" hidden title="Borrar búsqueda" aria-label="Borrar búsqueda" onclick="limpiarBuscador(this)">✕</button></span>
         <button type="button" class="microfono" title="Buscar por voz" aria-label="Buscar por voz" onclick="buscarPorVoz('buscadorMenu')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg></button></span></label></div>
       <div id="resultadosMenu"></div>
       ${PLATOS_MENU.map(([k,n,cats])=>`
@@ -2528,7 +2691,8 @@ function borrarMenu(i){
 function buscarParaMenu(q){
   const caja=$("resultadosMenu"); q=norm(q.trim());
   if(q.length<2){caja.innerHTML="";return;}
-  const res=R.filter(r=>coincideBusqueda(norm(r.t+" "+r.cat+" "+(r.ap||"")+" "+(r.fuente||"")+" "+r.ing.join(" ")),q)).slice(0,12);
+  const res=R.filter(r=>coincideBusqueda(CACHE_BUSQUEDA.get(r.id).texto,q,CACHE_BUSQUEDA.get(r.id).tituloAutor))
+    .sort((a,b)=>relevanciaBusqueda(a,q)-relevanciaBusqueda(b,q)||a.t.localeCompare(b.t,"es")).slice(0,12);
   caja.innerHTML=res.length?`<ul>${res.map(r=>`<li><b>${r.t}</b> <span class="meta">${r.cat}</span><br>
     ${PLATOS_MENU.map(([k,n])=>`<button class="chip" type="button" onclick="asignarAlMenu('${k}','${r.id}')">Como ${n.replace(" (opcional)","").toLowerCase()}</button>`).join(" ")}</li>`).join("")}</ul>`
     :`<p class="vacio">Sin resultados para esa búsqueda.</p>`;
@@ -2946,25 +3110,25 @@ function chipsSemanal(d,comida){
 function celdaSemanal(d,comida){
   return `<div class="celda-semanal">
     <div class="chips-semanal" id="chips-${d}-${comida}">${chipsSemanal(d,comida)}</div>
-    <input type="search" placeholder="Buscar…" autocomplete="off"
+    <span class="campo-busqueda"><input type="search" placeholder="Buscar…" autocomplete="off"
       aria-label="Buscar receta para ${d}, ${comida}"
       oninput="sugerirSemanal(this,'${d}','${comida}')"
-      onblur="setTimeout(()=>{const c=this.parentNode.querySelector('.sugerencias-semanal');if(c)c.remove();},180)">
+      onblur="setTimeout(()=>{const c=this.closest('.celda-semanal').querySelector('.sugerencias-semanal');if(c){c.hidden=true;c.innerHTML='';}},180)"><button type="button" class="limpiar-busqueda" hidden title="Borrar búsqueda" aria-label="Borrar búsqueda" onclick="limpiarBuscador(this)">✕</button></span>
     <div class="sugerencias-semanal" hidden></div>
   </div>`;
 }
 function sugerirSemanal(input,d,comida){
   const q=norm(input.value.trim());
-  const caja=input.parentNode.querySelector(".sugerencias-semanal");
+  const caja=input.closest(".celda-semanal").querySelector(".sugerencias-semanal");
   if(q.length<2){ caja.hidden=true; caja.innerHTML=""; return; }
   const ya=idsSemanal(d,comida);
   const lista=R.filter(r=>!ya.includes(r.id))
     .map(r=>{
-      const titulo=norm(r.t), texto=norm(r.t+" "+(r.fuente||"")+" "+r.ing.join(" "));
-      return {r,puntos:coincideBusqueda(titulo,q)?0:(coincideBusqueda(texto,q)?1:2)};
+      const cache=CACHE_BUSQUEDA.get(r.id);
+      return {r,puntos:coincideBusqueda(cache.tituloAutor,q,cache.tituloAutor)?0:(coincideBusqueda(cache.texto,q,cache.tituloAutor)?1:2)};
     })
     .filter(x=>x.puntos<2)
-    .sort((a,b)=>a.puntos-b.puntos||a.r.t.localeCompare(b.r.t,"es"))
+    .sort((a,b)=>a.puntos-b.puntos||relevanciaBusqueda(a.r,q)-relevanciaBusqueda(b.r,q)||a.r.t.localeCompare(b.r.t,"es"))
     .slice(0,8);
   if(!lista.length){ caja.hidden=true; caja.innerHTML=""; return; }
   caja.innerHTML=lista.map(({r})=>
@@ -2980,7 +3144,7 @@ function anadirSemanal(d,comida,id,boton){
     const celda=boton.closest(".celda-semanal");
     const input=celda?celda.querySelector("input"):null;
     const caja=celda?celda.querySelector(".sugerencias-semanal"):null;
-    if(input){ input.value=""; input.focus(); }
+    if(input){ input.value=""; sincronizarCrucesBusqueda(); input.focus(); }
     if(caja){ caja.hidden=true; caja.innerHTML=""; }
   }
 }
@@ -3399,12 +3563,14 @@ function buscarPorVoz(idInput){
   const input=$(idInput);
   if(!Rec){ input.placeholder="Tu navegador no permite buscar por voz; escribe la búsqueda"; input.focus(); return; }
   const rec=new Rec(); rec.lang="es-ES"; rec.interimResults=false; rec.maxAlternatives=1;
-  const boton=input.parentElement?input.parentElement.querySelector(".microfono"):null;
+  const contenedor=input.closest(".buscador,.buscador-menu,.fila")||input.parentElement;
+  const boton=contenedor?contenedor.querySelector(".microfono"):null;
   if(boton) boton.classList.add("escuchando");
   const placeholderOriginal=input.placeholder;
   input.placeholder="Escuchando… di qué buscas";
   rec.onresult=e=>{
     input.value=e.results[0][0].transcript;
+    sincronizarCrucesBusqueda();
     if(idInput==="q") buscar();
     else if(idInput==="qMenu") buscarDesdeMenu(input.value);
     else if(idInput==="buscadorMenu") buscarParaMenu(input.value);
