@@ -851,6 +851,29 @@ header h1{font-size:1.5rem}
 .buscador input::placeholder,.buscador-menu input::placeholder{font-size:.85rem}
 #queCocinoHoy .chip{font-size:.8rem;padding:.3rem .55rem}
 }
+/* Móvil: procedimiento muy largo desplegable (solo presentación, contenido
+   entero accesible con «ver más»; en PC y en modo cocina se ve todo) */
+.saltos-receta,.boton-ver-mas-proc{display:none}
+@media(max-width:720px){
+.saltos-receta{display:flex;gap:.45rem;margin:.55rem 0 .1rem}
+.saltos-receta button{flex:1;min-height:38px;border:1px solid var(--linea);
+background:#f6efe3;color:var(--acento);border-radius:999px;font:inherit;
+font-weight:700;cursor:pointer;padding:.4rem .6rem}
+.saltos-receta button:focus-visible,.boton-ver-mas-proc:focus-visible{
+outline:2px solid var(--acento);outline-offset:2px}
+#bloqueIngredientes,#bloqueProcedimiento{scroll-margin-top:4.2rem}
+.bloque-procedimiento.proc-largo:not(.proc-expandido) li.paso-extra{display:none}
+.boton-ver-mas-proc{display:block;width:100%;min-height:42px;margin:.55rem 0 .2rem;
+border:1px solid var(--acento);background:transparent;color:var(--acento);
+border-radius:999px;font:inherit;font-weight:700;cursor:pointer;padding:.5rem .8rem}
+.ficha.modo-cocina .bloque-procedimiento.proc-largo li.paso-extra{display:list-item}
+.ficha.modo-cocina .boton-ver-mas-proc{display:none}
+@keyframes aparecerPaso{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.bloque-procedimiento.proc-recien-expandido li.paso-extra{animation:aparecerPaso .25s ease both}
+}
+@media(prefers-reduced-motion:reduce){
+.bloque-procedimiento.proc-recien-expandido li.paso-extra{animation:none}
+}
 </style>
 </head>
 <body>
@@ -2436,12 +2459,45 @@ function ingredientesOrdenados(r){
     .map((o,x,arr)=>{if(o.p===null){const sig=arr.slice(x+1).find(y=>y.p!==null);o.p=sig?sig.p-0.5:Infinity;}return o;})
     .sort((a,b)=>(a.p-b.p)||(a.x-b.x)).map(o=>o.i);
 }
+/* Procedimiento muy largo: en móvil se despliega con «ver más» (solo
+   presentación; el contenido entero sigue en la ficha y en PC/modo cocina
+   se ve completo). Largo = más de 12 pasos o más de 2.000 caracteres. */
+function esProcedimientoLargo(r){
+  return !!(r&&r.proc&&r.proc.length&&(r.proc.length>12||r.proc.join(" ").length>2000));
+}
+function pasosVisiblesProcedimiento(r){
+  if(!esProcedimientoLargo(r)) return r.proc.length;
+  let n=0,chars=0;
+  while(n<r.proc.length&&n<8&&(n<5||chars<1100)){ chars+=r.proc[n].length; n++; }
+  return Math.min(n,Math.max(3,r.proc.length-2));
+}
+function htmlPasosProcedimiento(){
+  const visibles=pasosVisiblesProcedimiento(actual);
+  return actual.proc.map((p,i)=>`<li${i>=visibles?' class="paso-extra"':""} onclick="this.classList.toggle('hecho')">${conTemporizadores(escalarProcedimiento(p,factor))}</li>`).join("");
+}
+function alternarProcedimientoLargo(boton){
+  const bloque=$("bloqueProcedimiento"); if(!bloque||!boton) return;
+  const expandir=!bloque.classList.contains("proc-expandido");
+  bloque.classList.toggle("proc-expandido",expandir);
+  boton.setAttribute("aria-expanded",String(expandir));
+  boton.textContent=expandir?"Ver menos pasos":"Ver los "+boton.dataset.restantes+" pasos restantes";
+  if(expandir){
+    bloque.classList.add("proc-recien-expandido");
+    setTimeout(()=>bloque.classList.remove("proc-recien-expandido"),400);
+  }else{
+    bloque.scrollIntoView({behavior:movimientoReducido()?"auto":"smooth",block:"start"});
+  }
+}
+function saltarAReceta(id){
+  const el=$(id); if(!el) return;
+  el.scrollIntoView({behavior:movimientoReducido()?"auto":"smooth",block:"start"});
+}
 function pintarIngredientes(){
   $("ing").innerHTML=ingredientesOrdenados(actual).map(i=>i.trim().endsWith(":")
     ?`<li class="ing-seccion">${i}</li>`
     :`<li onclick="this.classList.toggle('hecho')">${escalar(i,factor)}</li>`).join("");
   const procEl=$("proc");
-  if(procEl&&actual) procEl.innerHTML=actual.proc.map(p=>`<li onclick="this.classList.toggle('hecho')">${conTemporizadores(escalarProcedimiento(p,factor))}</li>`).join("");
+  if(procEl&&actual) procEl.innerHTML=htmlPasosProcedimiento();
   $("factorTxt").textContent="× "+(Math.round(factor*100)/100).toString().replace(".",",");
   const avisoCant=$("avisoCantidades");
   if(avisoCant){const txt=textoCantidadesModificadas();avisoCant.textContent=txt;avisoCant.hidden=!txt;}
@@ -2860,6 +2916,8 @@ function ver(id,desdeVolver){
   plegarFiltros();
   registrarVista(id);
   modificablesActual=modificablesDe(actual); const modificables=modificablesActual;
+  const procLargo=esProcedimientoLargo(actual);
+  const pasosRestantes=procLargo?actual.proc.length-pasosVisiblesProcedimiento(actual):0;
   $("inicio").hidden=true;$("resultados").hidden=true;$("ficha").hidden=false;
   $("ficha").innerHTML=`<a class="volver" role="button" tabindex="0" onclick="volverDesdeFicha()">← Volver</a>
   <div class="ficha" style="--fondo-plato:url('${actual.img}')">
@@ -2892,9 +2950,10 @@ function ver(id,desdeVolver){
       <select id="ingBase" onchange="actualizarUnidad()">${modificables.map((o,x)=>`<option value="${x}">${o.etiqueta}</option>`).join("")}</select>
       <button class="accion" onclick="desdeCantidad()">Recalcular todo</button></div>`:""}
     </details>
+    ${procLargo?`<div class="saltos-receta"><button type="button" onclick="saltarAReceta('bloqueIngredientes')">↓ Ingredientes</button><button type="button" onclick="saltarAReceta('bloqueProcedimiento')">↓ Procedimiento</button></div>`:""}
     <div class="columnas">
-      <div><h3>Ingredientes</h3><ul id="ing"></ul></div>
-      ${actual.proc.length?`<div><h3>Procedimiento</h3><ol id="proc">${actual.proc.map(p=>`<li onclick="this.classList.toggle('hecho')">${conTemporizadores(escalarProcedimiento(p,factor))}</li>`).join("")}</ol></div>`:""}
+      <div id="bloqueIngredientes"><h3>Ingredientes</h3><ul id="ing"></ul></div>
+      ${actual.proc.length?`<div id="bloqueProcedimiento" class="bloque-procedimiento${procLargo?" proc-largo":""}"><h3>Procedimiento</h3><ol id="proc">${htmlPasosProcedimiento()}</ol>${procLargo?`<button type="button" class="boton-ver-mas-proc" data-restantes="${pasosRestantes}" aria-expanded="false" aria-controls="proc" onclick="alternarProcedimientoLargo(this)">Ver los ${pasosRestantes} pasos restantes</button>`:""}</div>`:""}
     </div>
     ${actual.nota && (actual.nota.length>60 || /\b(si |truco|consejo|puedes|mejor|añade|chorro|espes)/i.test(actual.nota))?`<div class="notas-chef"><h3>💡 Notas y trucos</h3><p>${actual.nota}</p></div>`:""}
     ${(actual.fuente||actual.enlace)?`<div class="fuente">${actual.fuente?"Fuente: "+actual.fuente:""}
