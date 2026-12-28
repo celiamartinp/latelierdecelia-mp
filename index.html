@@ -773,6 +773,38 @@ width:27px;height:27px;top:auto;bottom:.45rem;font-size:.78rem}
 .grid.muy-compacto .card{min-height:104px}
 .grid.muy-compacto .card img{min-height:104px}
 }
+
+/* Filtros compactos en el menú lateral y en móvil: etiquetas cortas, dos columnas */
+.menu-lateral #filtrosBusqueda{padding:.45rem}
+.menu-lateral #filtrosBusqueda .fila-chips{gap:.3rem}
+.menu-lateral #filtrosBusqueda .fila-chips .chip{min-height:30px;padding:.22rem .55rem;font-size:.8rem}
+.menu-lateral #filtrosBusqueda .fila-selects{grid-template-columns:1fr 1fr;gap:.3rem;margin-top:.35rem}
+.menu-lateral #filtrosBusqueda select{height:34px;padding:.25rem 1.2rem .25rem .5rem;font-size:.85rem}
+.menu-lateral #filtrosBusqueda .chip-limpiar{min-height:34px;padding:.25rem .5rem;font-size:.85rem}
+@media(max-width:720px){
+#filtrosBusqueda{padding:.4rem}
+#filtrosBusqueda .fila-chips .chip{min-height:32px;padding:.28rem .6rem;font-size:.84rem}
+#filtrosBusqueda .fila-selects{gap:.3rem;margin-top:.35rem}
+#filtrosBusqueda select{height:36px;padding:.3rem 1.2rem .3rem .55rem}
+#filtrosBusqueda .chip-limpiar{min-height:36px;padding:.3rem .5rem}
+.menu-lateral #filtrosBusqueda select{height:36px;font-size:16px}
+.menu-lateral #filtrosBusqueda .fila-chips .chip{min-height:32px;font-size:.84rem}
+}
+/* Recetas relacionadas y aviso de problema/duda al final de la ficha */
+.relacionadas{border-top:1px solid var(--linea);margin-top:1.6rem;padding-top:1rem}
+.relacionadas h3{margin:.1rem 0 .4rem}
+.relacionadas .grid{margin:.6rem 0}
+.conjunto-nota{background:#f6efe3;border-radius:12px;padding:.7rem .9rem;margin:.5rem 0;line-height:1.55}
+.problema-receta{margin-top:1.2rem;padding:.6rem .9rem}
+.problema-receta summary{font-size:1rem;font-weight:700}
+.problema-receta label{display:block;margin:.6rem 0}
+.problema-receta input,.problema-receta select,.problema-receta textarea{width:100%;padding:.6rem .8rem;margin-top:.25rem;border:1px solid var(--linea);border-radius:10px;background:var(--papel);color:var(--texto);font:inherit}
+.problema-receta .fila-problema{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.ver-todas{margin:.2rem 0 1rem}
+@media(max-width:720px){
+.problema-receta .fila-problema{grid-template-columns:1fr}
+.problema-receta input,.problema-receta select,.problema-receta textarea{font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -836,8 +868,8 @@ width:27px;height:27px;top:auto;bottom:.45rem;font-size:.78rem}
         <option value="45">≤ 45 min</option><option value="60">≤ 1 hora</option>
         <option value="120">≤ 2 horas</option></select>
       <select id="fKcal"><option value="">Calorías: cualquiera</option>
-        <option value="200">≤ 200 kcal/ración</option><option value="400">≤ 400 kcal/ración</option>
-        <option value="600">≤ 600 kcal/ración</option></select>
+        <option value="200">≤ 200 kcal</option><option value="400">≤ 400 kcal</option>
+        <option value="600">≤ 600 kcal</option></select>
       <select id="fNota"><option value="">Mi valoración: todas</option>
         <option value="5">★★★★★</option><option value="4">★★★★ o más</option>
         <option value="3">★★★ o más</option><option value="1">Con nota</option></select>
@@ -931,9 +963,39 @@ egg:["huevo"],eggs:["huevos"],milk:["leche"],chicken:["pollo"],cheese:["queso"],
 butter:["mantequilla"],flour:["harina"],cream:["nata"],apple:["manzana"],pear:["pera"],
 avocado:["aguacate"],potato:["patata"],carrot:["zanahoria"],mushroom:["setas","champiñones"],
 tuna:["atún"],rice:["arroz"],bread:["pan"],honey:["miel"],almond:["almendra"],hazelnut:["avellana"],
-walnut:["nuez"],peanut:["cacahuete"],jeffrey:["vendemiaire"],quetin:["vendemiaire"],sal:[],crema:[]};
+walnut:["nuez"],peanut:["cacahuete"],jeffrey:["vendemiaire"],geoffrey:["vendemiaire"],quetin:["vendemiaire"],sal:[],crema:[]};
 const norm = s => (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
   .replace(/œ/g,"oe").replace(/æ/g,"ae").replace(/ß/g,"ss");
+
+/* Pares francés/español en ambos sentidos (repostería y cocina básica).
+   Se fusionan con SINONIMOS sin borrar los sinónimos ya existentes. */
+const PARES_FR_ES=[
+["caramel","caramelo"],["beurre","mantequilla"],["sale","salada"],["sale","salado"],["salada","salado"],
+["creme","crema"],["anglaise","inglesa"],["patissiere","pastelera"],["vanille","vainilla"],
+["chocolat","chocolate"],["sucre","azucar"],["farine","harina"],["lait","leche"],["oeuf","huevo"],
+["oeufs","huevos"],["fromage","queso"],["tarte","tarta"],["gateau","pastel"],["gateau","bizcocho"],
+["gateaux","pastel"],["genoise","bizcocho"],["feuilletee","hojaldre"],["feuillete","hojaldre"],
+["meringue","merengue"],["pistache","pistacho"],["framboise","frambuesa"],["noisette","avellana"],
+["amande","almendra"],["noix","nuez"],["arachide","cacahuete"],["confiture","mermelada"],
+["compote","compota"],["glace","helado"],["sorbet","sorbete"],["sirop","sirope"],["sirop","almibar"],
+["nougat","turron"],["moelleux","esponjoso"],["moelleux","esponjosa"],["croustillant","crujiente"],
+["fondant","fundente"],["coulant","fundente"],["cremeux","cremoso"],["cremeux","cremosa"],
+["cannelle","canela"],["gingembre","jengibre"],["menthe","menta"],["basilic","albahaca"],
+["persil","perejil"],["echalote","chalota"],["champignon","champinon"],["champignon","setas"],
+["courgette","calabacin"],["aubergine","berenjena"],["carotte","zanahoria"],["orange","naranja"],
+["banane","platano"],["ananas","pina"],["mangue","mango"],["cerise","cereza"],["peche","melocoton"],
+["abricot","albaricoque"],["figue","higo"],["myrtille","arandano"],["fraise","fresa"],
+["citron","limon"],["pomme","manzana"],["poire","pera"],["poulet","pollo"],["boeuf","ternera"],
+["porc","cerdo"],["saumon","salmon"],["thon","atun"],["ail","ajo"],["oignon","cebolla"],
+["sel","sal"],["poivre","pimienta"],["levure","levadura"],["pain","pan"],["rhum","ron"],
+["sucre glace","azucar glas"],["creme fraiche","crema agria"],["creme fraiche","nata agria"],
+["fruit de la passion","fruta de la pasion"],["pomme de terre","patata"],["lait de coco","leche de coco"]
+];
+PARES_FR_ES.forEach(([a,b])=>{
+  const na=norm(a), nb=norm(b);
+  SINONIMOS[na]=[...new Set([...(SINONIMOS[na]||[]),nb])];
+  SINONIMOS[nb]=[...new Set([...(SINONIMOS[nb]||[]),na])];
+});
 /* Las claves con acento (limón, judías…) deben casar con la búsqueda ya normalizada sin acentos */
 Object.keys(SINONIMOS).forEach(k=>{const nk=norm(k);if(nk!==k){SINONIMOS[nk]=[...new Set([...(SINONIMOS[nk]||[]),...SINONIMOS[k]])];delete SINONIMOS[k];}});
 const $ = id => document.getElementById(id);
@@ -1085,6 +1147,8 @@ function plegarFiltros(){ filtrosDesplegados=false; actualizarFiltros(false);
 function moverFiltros(alMenu){
   const filtros=$("filtrosBusqueda"), destino=$(alMenu?"filtrosMenuSlot":"controlesFiltros");
   if(filtros&&destino&&filtros.parentElement!==destino) destino.appendChild(filtros);
+  /* En el lateral las etiquetas van cortas aunque la pantalla sea ancha */
+  etiquetasFiltrosSegunPantalla();
 }
 function alternarFiltros(){ moverFiltros(false); filtrosDesplegados=!filtrosDesplegados; actualizarFiltros(true); }
 function actualizarVeloBusqueda(){
@@ -1123,7 +1187,7 @@ function limpiarBuscador(ref){
   input.focus();
 }
 const FAV_DEFECTO = ["youtube_cheesecake_turron_jijona_avozmechef","tiktok_lasana_tikka_masala","propia_pollo_mariposa","libro_arroz_16_arroz_meloso_con_alitas_de_pollo_adobada","18005675993320799"];
-const NUEVAS = ["luna_tarte_pecan_dulcey_vainilla","chiara_caramelo_fruta_pasion","chiara_creme_anglaise_vainilla","chiara_fondant_chocolate","youtube_canelones_rabo_toro_avozmechef","youtube_boeuf_bourguignon_diegodoal","youtube_cheesecake_turron_jijona_avozmechef","tiktok_chili_con_carne_diegodoal","tiktok_lasana_tikka_masala","propia_salsa_blanca_kebab","propia_salsa_blanca_kebab_ligera","propia_alino_cerdo_noodles_v2","propia_marinada_lomo_cerdo_noodles","propia_noodles_cacahuete_cerdo","propia_kebab_pollo_fit","propia_pollo_finas_hierbas_fit","hugo_macarons_chocolat","librofr_nougat","librofr_flan","web_madeleines_nina","web_madeleines_perret"];
+const NUEVAS = ["17948866032395913","17901687048416052","18116183522340139","17910924102347676","18104645417406883","propia_chocolate_chip_cookies_airfryer","brownie_pudding_ina_garten","luna_tarte_pecan_dulcey_vainilla","chiara_caramelo_fruta_pasion","chiara_creme_anglaise_vainilla","chiara_fondant_chocolate","youtube_canelones_rabo_toro_avozmechef","youtube_boeuf_bourguignon_diegodoal","youtube_cheesecake_turron_jijona_avozmechef","tiktok_chili_con_carne_diegodoal","tiktok_lasana_tikka_masala","propia_salsa_blanca_kebab","propia_salsa_blanca_kebab_ligera","propia_alino_cerdo_noodles_v2","propia_marinada_lomo_cerdo_noodles","propia_noodles_cacahuete_cerdo","propia_kebab_pollo_fit","propia_pollo_finas_hierbas_fit","hugo_macarons_chocolat","librofr_nougat","librofr_flan","web_madeleines_nina","web_madeleines_perret"];
 function leerLS(k,def){ try{const v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch(e){return def;} }
 function guardarLS(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch(e){} }
 const leerLSLista=(k,def)=>{const v=leerLS(k,null);return Array.isArray(v)?v:def;};
@@ -1139,56 +1203,93 @@ let vistas = leerLSLista("recetasCeliaVistas",[]);
 let realizadas = new Set(leerLSLista("recetasCeliaRealizadas",[]));
 let valoraciones = leerLSObjeto("recetasCeliaValoraciones",{});
 let porHacer = new Set(leerLSLista("recetasCeliaPorHacer",[]));
+
+/* Marcar ♥/✅/📋 o valorar re-renderiza la principal (y a veces la lista):
+   se guarda y se restaura el desplazamiento de la página, el de cada fila
+   deslizable/rejilla y el del menú lateral, y el foco vuelve al botón
+   equivalente sin desplazar. Nada se mueve. */
+const SEL_FILAS=".fila-recientes,#inicio .grid,#inicio .cats-grid,#inicio .libros,#inicio .cats";
+function capturarFilas(){
+  return [...document.querySelectorAll(SEL_FILAS)].map(el=>({left:el.scrollLeft,top:el.scrollTop}));
+}
+function restaurarFilas(filas){
+  document.querySelectorAll(SEL_FILAS).forEach((el,i)=>{
+    const f=filas&&filas[i]; if(f){ el.scrollLeft=f.left; el.scrollTop=f.top; }
+  });
+}
+function conScrollPreservado(fn){
+  const filas=capturarFilas();
+  const menu=$("menuLateral"), menuTop=menu?menu.scrollTop:0;
+  const x=window.scrollX, y=window.scrollY;
+  const activo=document.activeElement;
+  const attr=activo&&activo.dataset?["fav","hecha","porhacer"].find(k=>activo.dataset[k]):null;
+  const foco=attr?{attr:"data-"+attr,id:activo.dataset[attr]}:null;
+  const resultado=fn();
+  const aplicar=()=>{
+    restaurarFilas(filas);
+    const m=$("menuLateral"); if(m) m.scrollTop=menuTop;
+    window.scrollTo(x,y);
+  };
+  aplicar();
+  if(foco){
+    const boton=[...document.querySelectorAll(`[${foco.attr}="${foco.id}"]`)]
+      .find(b=>b.getClientRects().length);
+    if(boton&&document.activeElement!==boton) boton.focus({preventScroll:true});
+    aplicar();
+  }
+  requestAnimationFrame(aplicar);
+  return resultado;
+}
 function esFav(id){return favoritas.has(id)}
 function botonFav(r,clase=""){return `<button type="button" class="fav ${clase}${esFav(r.id)?" on":""}" data-fav="${r.id}"
   aria-label="${esFav(r.id)?"Quitar de favoritas":"Añadir a favoritas"}" title="Favorita"
   onclick="event.stopPropagation();alternarFav('${r.id}')">${esFav(r.id)?"♥":"♡"}</button>`}
-function alternarFav(id){
+function alternarFav(id){ conScrollPreservado(()=>{
   esFav(id)?favoritas.delete(id):favoritas.add(id);
   guardarLS("recetasCeliaFavoritas",[...favoritas]);
   document.querySelectorAll(`[data-fav="${id}"]`).forEach(b=>{
     b.classList.toggle("on",esFav(id)); b.textContent=b.classList.contains("fav-ficha")?(esFav(id)?"♥ En favoritas":"♡ Añadir a favoritas"):(esFav(id)?"♥":"♡");});
   construirMenu(); inicio();
-  if(!$("resultados").hidden && $("resultados").dataset.vista==="favoritas"){const p=vistaActual?vistaActual.pagina:1;verFavoritas();if(p>1){mantenerFiltros=true;mostrar(vistaActual.ids,vistaActual.titulo,true,p);$("resultados").dataset.vista="favoritas";}}
-}
+  if(!$("resultados").hidden && $("resultados").dataset.vista==="favoritas"){const p=vistaActual?vistaActual.pagina:1;verFavoritas(true);if(p>1){mantenerFiltros=true;mostrar(vistaActual.ids,vistaActual.titulo,true,p);$("resultados").dataset.vista="favoritas";}}
+}); }
 function esHecha(id){return realizadas.has(id)}
 function botonHecha(r){return `<button type="button" class="hecha${esHecha(r.id)?" on":""}" data-hecha="${r.id}"
   aria-label="${esHecha(r.id)?"Quitar de ya cocinadas":"Ya la he cocinado"}" title="Ya la he cocinado"
   onclick="event.stopPropagation();alternarHecha('${r.id}')">✅</button>`}
-function alternarHecha(id){
+function alternarHecha(id){ conScrollPreservado(()=>{
   esHecha(id)?realizadas.delete(id):realizadas.add(id);
   guardarLS("recetasCeliaRealizadas",[...realizadas]);
   document.querySelectorAll(`[data-hecha="${id}"]`).forEach(b=>{
     b.classList.toggle("on",esHecha(id));
     if(b.classList.contains("hecha-ficha")) b.textContent=esHecha(id)?"✅ ¡Ya la he cocinado!":"✅ Ya la he cocinado";});
   construirMenu(); inicio();
-  if(!$("resultados").hidden && $("resultados").dataset.vista==="realizadas"){const p=vistaActual?vistaActual.pagina:1;verRealizadas();if(p>1){mantenerFiltros=true;mostrar(vistaActual.ids,vistaActual.titulo,true,p);$("resultados").dataset.vista="realizadas";}}
-}
+  if(!$("resultados").hidden && $("resultados").dataset.vista==="realizadas"){const p=vistaActual?vistaActual.pagina:1;verRealizadas(true);if(p>1){mantenerFiltros=true;mostrar(vistaActual.ids,vistaActual.titulo,true,p);$("resultados").dataset.vista="realizadas";}}
+}); }
 function listaRealizadas(){return R.filter(r=>esHecha(r.id))}
-function verRealizadas(){ mostrar(listaRealizadas().map(r=>r.id),"✅ Ya cocinadas"); $("resultados").dataset.vista="realizadas"; }
-function valorar(id,n){
+function verRealizadas(mantenerScroll){ mostrar(listaRealizadas().map(r=>r.id),"✅ Ya cocinadas",!!mantenerScroll); $("resultados").dataset.vista="realizadas"; }
+function valorar(id,n){ conScrollPreservado(()=>{
   if(valoraciones[id]===n) delete valoraciones[id]; else valoraciones[id]=n;
   guardarLS("recetasCeliaValoraciones",valoraciones);
   document.querySelectorAll(`[data-valoracion="${id}"] button`).forEach((b,i)=>b.classList.toggle("on",i<(valoraciones[id]||0)));
   const nota=document.querySelector(`[data-valoracion-nota="${id}"]`);
   if(nota) nota.textContent=valoraciones[id]?("Tu valoración: "+valoraciones[id]+" de 5"):"Toca una estrella para valorar esta receta.";
   inicio();
-}
+}); }
 function esPorHacer(id){return porHacer.has(id)}
 function botonPorHacer(r){return `<button type="button" class="porhacer${esPorHacer(r.id)?" on":""}" data-porhacer="${r.id}"
   aria-label="${esPorHacer(r.id)?"Quitar de quiero hacerla":"Guardar en quiero hacerla"}" title="Quiero hacerla"
   onclick="event.stopPropagation();alternarPorHacer('${r.id}')">📋</button>`}
-function alternarPorHacer(id){
+function alternarPorHacer(id){ conScrollPreservado(()=>{
   esPorHacer(id)?porHacer.delete(id):porHacer.add(id);
   guardarLS("recetasCeliaPorHacer",[...porHacer]);
   document.querySelectorAll(`[data-porhacer="${id}"]`).forEach(b=>{
     b.classList.toggle("on",esPorHacer(id));
     if(b.classList.contains("porhacer-ficha")) b.textContent=esPorHacer(id)?"📋 En quiero hacerla":"📋 Quiero hacerla";});
   construirMenu(); inicio();
-  if(!$("resultados").hidden && $("resultados").dataset.vista==="porhacer"){const p=vistaActual?vistaActual.pagina:1;verPorHacer();if(p>1){mantenerFiltros=true;mostrar(vistaActual.ids,vistaActual.titulo,true,p);$("resultados").dataset.vista="porhacer";}}
-}
+  if(!$("resultados").hidden && $("resultados").dataset.vista==="porhacer"){const p=vistaActual?vistaActual.pagina:1;verPorHacer(true);if(p>1){mantenerFiltros=true;mostrar(vistaActual.ids,vistaActual.titulo,true,p);$("resultados").dataset.vista="porhacer";}}
+}); }
 function listaPorHacer(){return R.filter(r=>esPorHacer(r.id))}
-function verPorHacer(){ mostrar(listaPorHacer().map(r=>r.id),"📋 Quiero hacerla"); $("resultados").dataset.vista="porhacer"; }
+function verPorHacer(mantenerScroll){ mostrar(listaPorHacer().map(r=>r.id),"📋 Quiero hacerla",!!mantenerScroll); $("resultados").dataset.vista="porhacer"; }
 function registrarVista(id){
   vistas=[id,...vistas.filter(x=>x!==id)].slice(0,12);
   guardarLS("recetasCeliaVistas",vistas);
@@ -1196,7 +1297,7 @@ function registrarVista(id){
 function listaFavoritas(){return R.filter(r=>esFav(r.id))}
 function listaVistas(){return vistas.map(id=>R.find(r=>r.id===id)).filter(Boolean)}
 function listaNuevas(){return NUEVAS.map(id=>R.find(r=>r.id===id)).filter(Boolean)}
-function verFavoritas(){ mostrar(listaFavoritas().map(r=>r.id),"♥ Favoritas"); $("resultados").dataset.vista="favoritas"; }
+function verFavoritas(mantenerScroll){ mostrar(listaFavoritas().map(r=>r.id),"♥ Favoritas",!!mantenerScroll); $("resultados").dataset.vista="favoritas"; }
 function verRecientes(){
   const anteriorHist=navegandoHistorial?null:capturarVistaActual();
   apagarModoCocina();
@@ -1214,11 +1315,11 @@ function verRecientes(){
   <div class="fila-recientes">${n.slice(0,8).map(card).join("")}</div></div>`;
   window.scrollTo(0,0);
 }
-const FILTROS = [["fit","Fit · bajas kcal"],["rapida","Rápida ≤30 min"],["corta","Corta"],["sinhorno","Sin horno"],
-["singluten","Sin gluten"],["airfryer","Airfryer"],["thermomix","Thermomix"],
-["amarilla","★ Preferidas"],["azul","★ Versiones"]];
+const FILTROS = [["fit","Fit","Fit · bajas en calorías"],["rapida","≤30 min","Rápida, 30 minutos o menos"],
+["corta","Corta"],["sinhorno","Sin horno"],["singluten","Sin gluten"],["airfryer","Airfryer"],
+["thermomix","Thermomix"],["amarilla","★ Preferidas"],["azul","★ Versiones"]];
 $("total").textContent = R.length + " en la colección";
-$("filtros").innerHTML = FILTROS.map(([k,n])=>`<button type="button" class="chip chip-${k}" data-f="${k}" aria-pressed="false">${n}</button>`).join("");
+$("filtros").innerHTML = FILTROS.map(([k,n,t])=>`<button type="button" class="chip chip-${k}" data-f="${k}" aria-pressed="false" title="${t||n}">${n}</button>`).join("");
 function animarChip(b){ if(!b) return; b.classList.remove("pulsado"); void b.offsetWidth; b.classList.add("pulsado");
   b.addEventListener("animationend",()=>b.classList.remove("pulsado"),{once:true}); }
 document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{
@@ -1239,16 +1340,21 @@ document.addEventListener("input",e=>{
   if(e.target.closest&&e.target.closest(".campo-busqueda")) sincronizarCrucesBusqueda();
 });
 actualizarFiltros();
-$("fCategoria").innerHTML='<option value="">Categoría: todas</option>'+CATS.map(c=>`<option>${c}</option>`).join("");
+const CATS_CORTAS={"Entrantes y ensaladas":"Entrantes","Platos salados":"Salados","Guisos y carnes":"Guisos",
+"Pasta, arroz y masas saladas":"Pasta y arroz","Desayunos y meriendas":"Desayunos","Bollería y panadería":"Bollería",
+"Tartas de queso":"T. de queso","Marinadas y aliños":"Marinadas","Salsas y básicos":"Salsas"};
+$("fCategoria").innerHTML='<option value="">Categoría: todas</option>'+CATS.map(c=>`<option value="${c}">${CATS_CORTAS[c]||c}</option>`).join("");
 /* En móvil, etiquetas cortas para que quepan en dos columnas sin cortarse */
-const ETIQUETAS_FILTROS={dificultad:["Dificultad: todas","Dificultad"],
+const ETIQUETAS_FILTROS={orden:["Orden: categoría","Orden: cat."],dificultad:["Dificultad: todas","Dificultad"],
 fCategoria:["Categoría: todas","Categoría"],fOrigen:["Origen: todos","Origen"],
 fTiempo:["Tiempo: cualquiera","Tiempo"],fKcal:["Calorías: cualquiera","Calorías"],
-fNota:["Mi valoración: todas","Mi valoración"]};
+fNota:["Mi valoración: todas","Valoración"]};
 function etiquetasFiltrosSegunPantalla(){
   const movil=window.matchMedia("(max-width:720px)").matches;
+  const filtros=$("filtrosBusqueda");
+  const enMenu=!!(filtros&&filtros.parentElement&&filtros.parentElement.id==="filtrosMenuSlot");
   for(const [id,[larga,corta]] of Object.entries(ETIQUETAS_FILTROS)){
-    const s=$(id); if(s&&s.options[0]) s.options[0].textContent=movil?corta:larga;
+    const s=$(id); if(s&&s.options[0]) s.options[0].textContent=(movil||enMenu)?corta:larga;
   }
 }
 etiquetasFiltrosSegunPantalla();
@@ -1341,7 +1447,18 @@ function conDetailsPreservados(idContenedor,fn){
   if(cont&&abiertos.length) cont.querySelectorAll("details").forEach(d=>{
     if(abiertos.includes(clave(d))) d.open=true;});
 }
+
+/* En la principal, Favoritas/Ya cocinadas/Quiero hacerla muestran como
+   mucho 8; el resto se ve en su página con «Ver todas». */
+function seccionPersonal(titulo,lista,textoCuenta,vacio,verTodas){
+  const visibles=lista.slice(0,8);
+  return `<details><summary>${titulo} <span class="n">${textoCuenta}</span></summary>
+    ${lista.length?`<div class="grid${claseDensidad(visibles.length)}">${visibles.map(card).join("")}</div>
+    ${lista.length>8?`<p class="ver-todas"><button type="button" class="chip" onclick="${verTodas}">Ver todas (${lista.length})</button></p>`:""}`
+    :`<p class="vacio">${vacio}</p>`}</details>`;
+}
 function inicio(){
+  const filasAntes=capturarFilas();
   const v=listaVistas(), n=listaNuevas(), f=listaFavoritas();
   let h = `<details open><summary><b>Recientes</b> <span class="n">vistas y añadidas nuevas</span></summary>
     <div class="grupo-recientes"><h3>Vistas recientemente</h3>
@@ -1349,19 +1466,20 @@ function inicio(){
     <h3>Añadidas recientemente</h3><div class="fila-recientes">${n.slice(0,8).map(card).join("")}</div></div></details>`;
   h += ORIGENES.map(([k,n],i)=>k==="libros" ? seccionLibros() :
     seccion(n.replace(/Mis recetas/,"<b>Mis recetas</b>"), R.filter(r=>r.origen===k), false)).join("");
-  h += `<details><summary>♥ <b>Favoritas</b> <span class="n">${f.length} recetas</span></summary>
-    ${f.length?`<div class="grid${claseDensidad(f.length)}">${f.map(card).join("")}</div>`:`<p class="vacio">Toca el corazón de una receta para guardarla aquí.</p>`}</details>`;
+  h += seccionPersonal("♥ <b>Favoritas</b>",f,f.length+" recetas",
+    "Toca el corazón de una receta para guardarla aquí.","verFavoritas()");
   const hechas=listaRealizadas();
-  h += `<details><summary>✅ <b>Ya cocinadas</b> <span class="n">${hechas.length} ya hechas</span></summary>
-    ${hechas.length?`<div class="grid${claseDensidad(hechas.length)}">${hechas.map(card).join("")}</div>`:`<p class="vacio">Marca el ✅ de una receta cuando la hagas y aparecerá aquí.</p>`}</details>`;
+  h += seccionPersonal("✅ <b>Ya cocinadas</b>",hechas,hechas.length+" ya hechas",
+    "Marca el ✅ de una receta cuando la hagas y aparecerá aquí.","verRealizadas()");
   const pendientes=listaPorHacer();
-  h += `<details><summary>📋 <b>Quiero hacerla</b> <span class="n">${pendientes.length} recetas</span></summary>
-    ${pendientes.length?`<div class="grid${claseDensidad(pendientes.length)}">${pendientes.map(card).join("")}</div>`:`<p class="vacio">Marca el 📋 de una receta que quieras hacer y aparecerá aquí.</p>`}</details>`;
+  h += seccionPersonal("📋 <b>Quiero hacerla</b>",pendientes,pendientes.length+" recetas",
+    "Marca el 📋 de una receta que quieras hacer y aparecerá aquí.","verPorHacer()");
   h += `<details><summary>Por <b>categoría</b></summary><div class="cats-grid">${
     CATS.filter(c=>R.some(r=>r.cat===c)).map(c=>tarjetaCat(c,R)).join("")}</div></details>`;
   h += `<details><summary>Colecciones <b>especiales</b></summary><div class="cats">${
     COLECCIONES.map(([k,n])=>`<button class="chip" onclick="coleccion('${k}','${n}')">${n} (${R.filter(r=>(r.col||[]).includes(k)).length})</button>`).join("")}</div></details>`;
   conDetailsPreservados("inicio",()=>{ $("inicio").innerHTML=h; });
+  restaurarFilas(filasAntes);
 }
 function ordenar(lista){
   const o=$("orden").value, dif={"fácil":0,"media":1,"difícil":2};
@@ -1585,44 +1703,68 @@ function distanciaUna(a,b){
   return true;
 }
 const cacheAlternativas=new Map();
-function alternativasPalabra(w){
-  if(cacheAlternativas.has(w)) return cacheAlternativas.get(w);
+/* Alternativas de una palabra: ella misma, sus sinónimos y, si se está
+   escribiendo (prefijo de una clave conocida o última palabra de una
+   búsqueda de varias), los sinónimos de la palabra que se está completando.
+   «made» hereda madeleines; «crema in» hereda inglesa/anglaise (única clave
+   que empieza por «in»); «caramel beurre sal» hereda salada/salado.
+   Una letra cambiada/de más/de menos también casa («jeoffrey»→jeffrey→
+   vendemiaire), solo desde 5 letras y con las dos primeras iguales. */
+function alternativasPalabra(w,parcial){
+  const clave=w+(parcial?"|p":"");
+  if(cacheAlternativas.has(clave)) return cacheAlternativas.get(clave);
+  const esClave=Object.prototype.hasOwnProperty.call(SINONIMOS,w);
   const alts=new Set([w,...(SINONIMOS[w]||[])]);
-  if(w.length>=4){
+  const heredar=k=>{
+    /* Si k ya es sinónimo directo no se heredan los suyos (caramel no trae
+       dulce de leche por heredar de caramelo) */
+    if(alts.has(k)) return;
+    alts.add(k); (SINONIMOS[k]||[]).forEach(x=>alts.add(x));
+  };
+  /* «pan» completo no hereda panceta aunque sea la última palabra */
+  if((!esClave||parcial)&&w!=="pan"){
+    const candidatas=Object.keys(SINONIMOS).filter(k=>!k.includes(" ")&&k!==w&&k.startsWith(w));
+    if(w.length>=4||(parcial&&w.length>=3)) candidatas.forEach(heredar);
+    else if(parcial&&w.length===2&&candidatas.length===1) candidatas.forEach(heredar);
+  }
+  if(w.length>=5&&!esClave){
     for(const k of Object.keys(SINONIMOS)){
-      if(k.includes(" ")) continue;
-      /* «magda» hereda los sinónimos de «magdalenas»; «jeoffrey» casa con «jeffrey» */
-      if(k.startsWith(w)||(w.length>=5&&!Object.prototype.hasOwnProperty.call(SINONIMOS,w)&&distanciaUna(w,k))){
-        alts.add(k); (SINONIMOS[k]||[]).forEach(x=>alts.add(x));
-      }
+      if(k.includes(" ")||k.slice(0,2)!==w.slice(0,2)) continue;
+      if(distanciaUna(w,k)) heredar(k);
     }
   }
   const lista=[...alts].filter(Boolean).map(norm);
-  cacheAlternativas.set(w,lista);
+  cacheAlternativas.set(clave,lista);
   return lista;
 }
-function coincidePalabra(texto,w,textoTituloAutor){
+function coincidePalabra(texto,w,textoTituloAutor,parcial){
   const esClave=Object.prototype.hasOwnProperty.call(SINONIMOS,w);
-  for(const t of alternativasPalabra(w)){
-    /* Prefijo en vivo desde 3 letras, salvo palabra completa conocida («pan» no trae «panceta») */
-    if(contieneTermino(texto,t,t===w&&w.length>=3&&!esClave)) return true;
+  for(const t of alternativasPalabra(w,parcial)){
+    /* Prefijo en ingredientes solo desde 5 letras: «made» (4) no trae el vino
+       de Madeira de la salsa de tuétano; «madei» sí. En título/autor el
+       prefijo vale desde la primera letra, salvo palabra completa conocida
+       («pan» no trae «panceta», «sal» no trae «salmón»). */
+    if(contieneTermino(texto,t,t===w&&w.length>=5&&!esClave)) return true;
   }
-  if(textoTituloAutor){
-    const tokens=textoTituloAutor.split(/[^a-zñ0-9]+/).filter(Boolean);
-    /* Desde la primera letra ya salen recetas por título/autor;
-       con palabra completa conocida («pan») no se ensancha a «panceta» */
-    if((w.length<3||!esClave)&&tokens.some(t=>t.startsWith(w))) return true;
-    if(w.length>=5&&!esClave&&tokens.some(t=>t.length>=4&&distanciaUna(w,t))) return true;
-  }
+  const tokens=textoTituloAutor.split(/[^a-zñ0-9]+/).filter(Boolean);
+  if((w.length<3||!esClave||parcial)&&tokens.some(t=>t.startsWith(w))) return true;
+  if(w.length>=5&&!esClave&&tokens.some(t=>t.length>=4&&distanciaUna(w,t))) return true;
   return false;
+}
+const PALABRAS_VACIAS=new Set(["de","la","el","los","las","con","sin","en","y","o","a","al","del",
+  "le","les","des","du","au","aux","et"]);
+function palabrasBusqueda(q){
+  return q.split(/\s+/).filter(w=>w.length>1&&!PALABRAS_VACIAS.has(w));
 }
 function coincideBusqueda(texto,q,textoTituloAutor){
   if(!q) return true;
   if(q.includes(" ")&&SINONIMOS[q]!==undefined)
     return [q,...SINONIMOS[q]].filter(Boolean).map(norm).some(t=>contieneTermino(texto,t,false));
-  const palabras=q.split(/\s+/).filter(w=>w.length>1&&!["de","la","el","los","las","con","sin","en","y","o","a","al","del"].includes(w));
-  if(!palabras.length) return coincidePalabra(texto,q,textoTituloAutor);
-  return palabras.every(w=>coincidePalabra(texto,w,textoTituloAutor));
+  const palabras=palabrasBusqueda(q);
+  if(!palabras.length) return coincidePalabra(texto,q,textoTituloAutor,false);
+  /* La última palabra puede estar a medias: se trata como prefijo */
+  return palabras.every((w,i)=>coincidePalabra(texto,w,textoTituloAutor,
+    palabras.length>1&&i===palabras.length-1));
 }
 /* Textos de búsqueda precalculados: teclear no debe recalcular las 991 fichas */
 const CACHE_BUSQUEDA=new Map(R.map(r=>[r.id,{
@@ -1632,25 +1774,38 @@ const CACHE_BUSQUEDA=new Map(R.map(r=>[r.id,{
 }]));
 function relevanciaBusqueda(r,q){
   const c=CACHE_BUSQUEDA.get(r.id)||{texto:"",tituloAutor:"",titulo:"",autor:""};
-  const palabras=q.split(/\s+/).filter(w=>w.length>1&&!["de","la","el","los","las","con","sin","en","y","o","a","al","del"].includes(w));
+  const palabras=palabrasBusqueda(q);
   const terminos=palabras.length?palabras:[q];
   const tokTitulo=c.titulo.split(/[^a-zñ0-9]+/).filter(Boolean);
   const tokAutor=c.autor.split(/[^a-zñ0-9]+/).filter(Boolean);
   let puntos=0;
-  for(const w of terminos){
-    const alts=alternativasPalabra(w);
-    if(c.titulo.startsWith(w)) puntos+=0;
-    else if(tokTitulo.some(t=>t.startsWith(w))) puntos+=1;
-    else if(tokAutor.some(t=>t.startsWith(w))) puntos+=2;
-    else if(w.length>=5&&tokTitulo.length&&distanciaUna(w,tokTitulo[0])) puntos+=2.2;
-    else if(w.length>=5&&tokTitulo.concat(tokAutor).some(t=>t.length>=4&&distanciaUna(w,t))) puntos+=2.5;
-    else{
-      const idx=alts.findIndex(t=>contieneTermino(c.titulo,t,false));
-      if(idx>=0) puntos+=3+Math.min(.9,idx*.05);
-      else if(alts.some(t=>contieneTermino(c.texto,t,false))) puntos+=5;
-      else puntos+=6;
-    }
+  if(q.includes(" ")){
+    if(c.titulo.startsWith(q)) puntos-=2;
+    else if(c.titulo.includes(q)) puntos-=1;
   }
+  terminos.forEach((w,i)=>{
+    const parcial=terminos.length>1&&i===terminos.length-1;
+    const esClave=Object.prototype.hasOwnProperty.call(SINONIMOS,w);
+    const alts=alternativasPalabra(w,parcial);
+    const exactoTitulo=t=>tokTitulo.some(x=>x===t||x===t+"s"||x===t+"es");
+    if(tokTitulo[0]===w) puntos+=0;
+    /* El título empieza por lo que se está escribiendo o por su corrección
+       de una letra («magda»→Magdalenas…, «briochee»→Brioche…) */
+    else if(tokTitulo[0]&&(((w.length<3||!esClave||parcial)&&tokTitulo[0].startsWith(w))||
+      (alts.includes(tokTitulo[0])&&tokTitulo[0].startsWith(w))||
+      (w.length>=5&&!esClave&&distanciaUna(w,tokTitulo[0])))) puntos+=0.6;
+    else if(esClave&&exactoTitulo(w)) puntos+=0.5;
+    /* Sinónimo exacto en el título (salada para «sale», anglaise para «in»)
+       o palabra del título que es la que se está completando (queso para «que») */
+    else if(alts.slice(1).some(exactoTitulo)||tokTitulo.some(t=>alts.includes(t)&&t.startsWith(w)))
+      puntos+=0.8+Math.max(0,alts.slice(1).findIndex(exactoTitulo))*0.03;
+    else if((w.length<3||!esClave||parcial)&&tokTitulo.some(t=>t.startsWith(w))) puntos+=1;
+    else if(tokAutor.some(t=>t===w||alts.includes(t)||((w.length<3||!esClave||parcial)&&t.startsWith(w)))) puntos+=2;
+    else if(w.length>=5&&!esClave&&tokTitulo.concat(tokAutor).some(t=>t.length>=4&&distanciaUna(w,t))) puntos+=2.5;
+    else if(alts.some(t=>contieneTermino(c.titulo,t,false))) puntos+=3;
+    else if(alts.some(t=>contieneTermino(c.texto,t,false))) puntos+=5;
+    else puntos+=6;
+  });
   return puntos;
 }
 function buscar(mantenerBloqueFiltros){
@@ -2294,6 +2449,96 @@ function guardarNota(id,valor){
   if(valor.trim()) notas[id]=valor; else delete notas[id];
   guardarLS("recetasCeliaNotas",notas);
 }
+
+/* Recetas relacionadas: se lee `relacionadas` (lista de ids; también se
+   aceptan objetos {id}) y la nota de conjunto en `conjunto` o
+   `notaConjunto` (también nota_conjunto/conjuntoNota/sueleIrCon/
+   notaRelacionadas; si conjunto es objeto, su nota/texto/descripcion y
+   sus ids/recetas/relacionadas). Sin relacionadas ni nota, no sale nada. */
+function escaparHtml(s){
+  return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function datosRelacionadas(r){
+  let ids=[], nota="";
+  const anadir=v=>{
+    if(Array.isArray(v)) v.forEach(anadir);
+    else if(v&&typeof v==="object") anadir(v.id||v.receta||v.recetaId);
+    else if(v) ids.push(String(v));
+  };
+  anadir(r.relacionadas); anadir(r.relacionados); anadir(r.recetasRelacionadas);
+  const conjunto=r.conjunto??r.notaConjunto??r.nota_conjunto??r.conjuntoNota??
+    r.sueleIrCon??r.notaRelacionadas;
+  if(typeof conjunto==="string") nota=conjunto;
+  else if(Array.isArray(conjunto)) anadir(conjunto);
+  else if(conjunto&&typeof conjunto==="object"){
+    nota=conjunto.nota||conjunto.texto||conjunto.descripcion||conjunto.descripción||"";
+    anadir(conjunto.ids||conjunto.recetas||conjunto.relacionadas);
+  }
+  ids=[...new Set(ids)].filter(id=>id!==r.id);
+  return {recetas:ids.map(id=>R.find(x=>x.id===id)).filter(Boolean),
+          nota:String(nota||"").trim()};
+}
+function htmlRelacionadas(r){
+  const {recetas,nota}=datosRelacionadas(r);
+  if(!recetas.length&&!nota) return "";
+  return `<section class="relacionadas"><h3>Recetas relacionadas</h3>
+    ${nota?`<p class="conjunto-nota"><b>Suele ir con…</b> ${escaparHtml(nota)}</p>`:""}
+    ${recetas.length?`<div class="grid${claseDensidad(recetas.length)}">${recetas.map(card).join("")}</div>`:""}
+  </section>`;
+}
+/* Aviso de problema/duda o solicitud de corrección/eliminación por receta:
+   mismo formulario de contacto; título, id y autor van incluidos solos.
+   No se aplica nada automáticamente, solo llega el correo. */
+const CLAVE_FORMULARIO="e84c6f1d-2fef-48c0-ae2f-2eb1cf0445e3";
+function htmlProblemaReceta(r){
+  return `<details class="problema-receta"><summary>¿Un problema o una duda con esta receta?</summary>
+    <p class="meta">Cuéntalo y llegará por correo. No se cambia ni se borra nada automáticamente.</p>
+    <label>Tipo
+      <select id="problemaTipo">
+        <option>Problema</option><option>Duda</option>
+        <option>Solicitar corrección</option><option>Solicitar eliminación</option>
+      </select></label>
+    <div class="fila-problema">
+      <label>Tu nombre (opcional)
+        <input id="problemaNombre" type="text" autocomplete="name" placeholder="Nombre"></label>
+      <label>Tu correo (opcional, para responderte)
+        <input id="problemaCorreo" type="email" autocomplete="email" placeholder="tucorreo@ejemplo.com"></label>
+    </div>
+    <label>Mensaje
+      <textarea id="problemaMensaje" rows="4" placeholder="Describe el problema, la duda o qué habría que corregir…"></textarea></label>
+    <button class="accion" type="button" id="botonProblema" onclick="enviarProblemaReceta('${r.id}')">Enviar aviso</button>
+    <p id="avisoProblema" class="meta" role="status"></p>
+  </details>`;
+}
+async function enviarProblemaReceta(id){
+  const r=R.find(x=>x.id===id); if(!r) return;
+  const tipo=$("problemaTipo").value, nombre=$("problemaNombre").value.trim(),
+        correo=$("problemaCorreo").value.trim(), mensaje=$("problemaMensaje").value.trim(),
+        aviso=$("avisoProblema"), boton=$("botonProblema");
+  if(!mensaje){ aviso.textContent="Escribe el mensaje antes de enviarlo."; return; }
+  if(correo&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)){
+    aviso.textContent="Ese correo no parece válido; corrígelo o déjalo vacío."; return; }
+  boton.disabled=true; boton.textContent="Enviando…"; aviso.textContent="";
+  const autor=r.fuente||autorTarjeta(r)||"";
+  try{
+    const resp=await fetch("https://api.web3forms.com/submit",{method:"POST",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({access_key:CLAVE_FORMULARIO,
+        name:nombre||"Aviso desde la ficha", email:correo||undefined,
+        subject:"L’atelier de Celia — "+tipo+": "+r.t,
+        from_name:"L’atelier de Celia",
+        tipo_solicitud:tipo, receta_titulo:r.t, receta_id:r.id, receta_autor:autor,
+        message:"Tipo: "+tipo+"\nReceta: "+r.t+"\nId: "+r.id+"\nAutor/fuente: "+autor+"\n"
+          +(nombre?"Nombre: "+nombre+"\n":"")+(correo?"Correo: "+correo+"\n":"")
+          +"\nMensaje:\n"+mensaje})});
+    const datos=await resp.json().catch(()=>null);
+    if(!resp.ok||(datos&&datos.success===false)) throw new Error("envio");
+    aviso.textContent="Aviso enviado. Gracias; se revisará antes de cambiar nada.";
+    $("problemaMensaje").value="";
+  }catch(e){ aviso.textContent="No se pudo enviar ahora. Inténtalo de nuevo en un rato."; }
+  finally{ boton.disabled=false; boton.textContent="Enviar aviso"; }
+}
 function ver(id,desdeVolver){
   const destino=R.find(r=>r.id===id); if(!destino) return;
   if(!desdeVolver){ volverFichaA=capturarVistaActual(); registrarHistorial({tipo:"ficha",id},volverFichaA); }
@@ -2348,6 +2593,8 @@ function ver(id,desdeVolver){
     <div class="notas-receta"><h3>Tus notas</h3>
       <textarea placeholder="Apunta lo tuyo: con menos sal, a 180 mejor…" oninput="guardarNota('${actual.id}',this.value)">${(leerLSObjeto("recetasCeliaNotas",{})[actual.id]||"").replace(/</g,"&lt;")}</textarea>
       <p class="meta">Se guarda en este navegador.</p></div>
+    ${htmlRelacionadas(actual)}
+    ${htmlProblemaReceta(actual)}
   </div>`;
   pintarIngredientes(); actualizarUnidad(); window.scrollTo(0,0);
 }
@@ -3526,7 +3773,7 @@ async function enviarContacto(){
   try{
     const r=await fetch("https://api.web3forms.com/submit",{method:"POST",
       headers:{"Content-Type":"application/json","Accept":"application/json"},
-      body:JSON.stringify({access_key:"e84c6f1d-2fef-48c0-ae2f-2eb1cf0445e3",
+      body:JSON.stringify({access_key:CLAVE_FORMULARIO,
         name:nombre,email:correo,message:mensaje,
         subject:"Contacto L’atelier de Celia — "+nombre,from_name:"L’atelier de Celia"})});
     const datos=await r.json().catch(()=>null);
