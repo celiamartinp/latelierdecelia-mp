@@ -595,8 +595,9 @@ header{padding-bottom:.35rem}
 .chip.pulsado{animation:chip-pulso .28s ease}
 @keyframes chip-pulso{0%{transform:scale(1)}40%{transform:scale(.94)}75%{transform:scale(1.035)}100%{transform:scale(1)}}
 #controlesFiltros{max-width:1120px;margin:0 auto;text-align:center}
-#queCocinoHoy{margin:.55rem 0 0}
-#queCocinoHoy .chip{padding:.42rem 1rem;font-size:.92rem}
+#queCocinoHoy{margin:.55rem 0 0;display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center;align-items:center}
+#queCocinoHoy .chip{padding:.42rem 1rem;font-size:.92rem;white-space:nowrap}
+#queCocinoHoy .acceso-rapido{background:rgba(255,253,249,.85)}
 #filtrosBusqueda{margin-top:.55rem;background:rgba(255,253,249,.78);border:1px solid var(--linea);
 border-radius:18px;padding:.55rem .65rem;box-shadow:0 6px 22px rgba(80,55,25,.07)}
 #filtrosBusqueda .filtros{margin:0;gap:.35rem;justify-content:center}
@@ -636,7 +637,8 @@ main{padding-left:1rem;padding-right:1rem}
 @media(max-width:720px){
 header{padding-bottom:.35rem}
 #controlesFiltros{max-width:100%}
-#queCocinoHoy{margin-top:.45rem}
+#queCocinoHoy{margin-top:.45rem;gap:.35rem;padding:0 .15rem}
+#queCocinoHoy .chip{min-height:38px;padding:.38rem .68rem;font-size:.85rem}
 /* Filtros móvil unificados: plegados tras el icono; al abrir, bloque bajo */
 #filtrosBusqueda{margin-top:.45rem;padding:.45rem;border-radius:14px}
 #filtrosBusqueda .fila-chips{flex-wrap:nowrap;justify-content:flex-start;gap:.35rem;
@@ -819,7 +821,7 @@ width:27px;height:27px;top:auto;bottom:.45rem;font-size:.78rem}
   <div class="barra-pulgar" id="barraPulgar"></div>
 </div>
 <nav class="menu-lateral" id="menuLateral" aria-label="Navegación de recetas" aria-hidden="true">
-<h2>L’atelier de <b>Celia</b></h2>
+<h2 onclick="irInicio()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();irInicio()}" tabindex="0" role="button" style="cursor:pointer" title="Ir a la página principal" aria-label="Ir a la página principal">L’atelier de <b>Celia</b></h2>
   <p class="menu-sub">Encuentra tus recetas por origen, libro, categoría o colección.</p>
   <div class="buscador-menu" style="display:flex;gap:.5rem"><span class="campo-busqueda"><input id="qMenu" type="search" placeholder="Busca por nombre, ingrediente o autor…"
     oninput="buscarDesdeMenu(this.value)" style="flex:1"><button type="button" class="limpiar-busqueda" hidden title="Borrar búsqueda" aria-label="Borrar búsqueda" onclick="limpiarBuscador('qMenu')">✕</button></span>
@@ -843,7 +845,7 @@ width:27px;height:27px;top:auto;bottom:.45rem;font-size:.78rem}
   <div class="buscador"><span class="campo-busqueda"><input id="q" type="search" placeholder="Busca por nombre, ingrediente o autor… (prueba «chantilly»)"><button type="button" class="limpiar-busqueda" hidden title="Borrar búsqueda" aria-label="Borrar búsqueda" onclick="limpiarBuscador('q')">✕</button></span>
   <button type="button" class="microfono" title="Buscar por voz" aria-label="Buscar por voz" onclick="buscarPorVoz('q')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg></button><button type="button" class="boton-filtros" title="Filtros" aria-label="Filtros" aria-expanded="false" aria-controls="filtrosBusqueda" onclick="alternarFiltros()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button></div>
   <div id="controlesFiltros">
-  <p id="queCocinoHoy"><button type="button" class="chip" onclick="verQueCocino()">🎲 ¿Qué cocino hoy?</button></p>
+  <p id="queCocinoHoy"><button type="button" class="chip" onclick="verQueCocino()">🎲 ¿Qué cocino hoy?</button><button type="button" class="chip acceso-rapido" onclick="accesoRapido('rapida')">⏱ Menos de 30 min</button><button type="button" class="chip acceso-rapido" onclick="accesoRapido('airfryer')">Airfryer</button><button type="button" class="chip acceso-rapido" onclick="recetaAlAzar()">🔀 Al azar</button></p>
   <div id="filtrosBusqueda" hidden>
   <div class="filtros fila-chips" id="filtros"></div>
   <div class="panel-filtros filtros fila-selects" id="panelFiltros" hidden>
@@ -1170,6 +1172,9 @@ function sincronizarCrucesBusqueda(){
 function limpiarBuscador(ref){
   const input=typeof ref==="string"?$(ref):ref.closest(".campo-busqueda").querySelector("input");
   if(!input) return;
+  /* La cruz solo limpia: desenfoca, no deja el buscador listo para buscar */
+  input.blur();
+  document.body.classList.remove("buscador-enfocado");
   if(input.id==="q"||input.id==="qMenu"){
     $("q").value=""; $("qMenu").value="";
     sincronizarCrucesBusqueda();
@@ -1184,7 +1189,8 @@ function limpiarBuscador(ref){
     else if((input.id==="qcIngrediente"||input.id==="qcNo")&&$("qcResultados")&&$("qcResultados").innerHTML) proponerRecetas();
   }
   sincronizarCrucesBusqueda();
-  input.focus();
+  input.blur();
+  document.body.classList.remove("buscador-enfocado");
 }
 const FAV_DEFECTO = ["youtube_cheesecake_turron_jijona_avozmechef","tiktok_lasana_tikka_masala","propia_pollo_mariposa","libro_arroz_16_arroz_meloso_con_alitas_de_pollo_adobada","18005675993320799"];
 const NUEVAS = ["17948866032395913","17901687048416052","18116183522340139","17910924102347676","18104645417406883","propia_chocolate_chip_cookies_airfryer","brownie_pudding_ina_garten","luna_tarte_pecan_dulcey_vainilla","chiara_caramelo_fruta_pasion","chiara_creme_anglaise_vainilla","chiara_fondant_chocolate","youtube_canelones_rabo_toro_avozmechef","youtube_boeuf_bourguignon_diegodoal","youtube_cheesecake_turron_jijona_avozmechef","tiktok_chili_con_carne_diegodoal","tiktok_lasana_tikka_masala","propia_salsa_blanca_kebab","propia_salsa_blanca_kebab_ligera","propia_alino_cerdo_noodles_v2","propia_marinada_lomo_cerdo_noodles","propia_noodles_cacahuete_cerdo","propia_kebab_pollo_fit","propia_pollo_finas_hierbas_fit","hugo_macarons_chocolat","librofr_nougat","librofr_flan","web_madeleines_nina","web_madeleines_perret"];
@@ -1533,13 +1539,16 @@ function controlesPagina(pagina,paginas){
   <button type="button" class="pag-flecha" aria-label="Página siguiente" ${pagina>=paginas?"disabled":""} onclick="irPagina(${pagina+1})">›</button>
   </nav></div>`;
 }
-function mostrar(ids,titulo,mantenerScroll,pagina){
+function mostrar(ids,titulo,mantenerScroll,pagina,ruta){
   const anteriorHist=navegandoHistorial?null:capturarVistaActual();
   apagarModoCocina();
   if(!mantenerFiltros) filtrosDesplegados=false;
   mantenerFiltros=false;
   pagina=pagina||(vistaActual&&vistaActual.titulo===titulo?vistaActual.pagina||1:1);
-  vistaActual={ids:[...ids],titulo,pagina};
+  if(!ruta&&vistaActual&&vistaActual.titulo===titulo
+     &&vistaActual.ids.length===ids.length&&vistaActual.ids.every((id,i)=>id===ids[i]))
+    ruta=vistaActual.ruta;
+  vistaActual={ids:[...ids],titulo,pagina,ruta:ruta||rutaDeSeccion(ids,titulo)};
   let lista=(busquedaRelevancia&&/^Resultados/.test(titulo)&&$("orden").value==="libro")
     ? ids.map(id=>R.find(r=>r.id===id)).filter(Boolean)
     : ordenar(R.filter(r=>ids.includes(r.id)));
@@ -1558,11 +1567,11 @@ function mostrar(ids,titulo,mantenerScroll,pagina){
   ${paginas>1?controlesPagina(pagina,paginas):""}`;
   actualizarFiltros();
   window.scrollTo(0,mantenerScroll?y:0);
-  registrarHistorial({tipo:"resultados",ids:[...ids],titulo,pagina,
+  registrarHistorial({tipo:"resultados",ids:[...ids],titulo,pagina,ruta:vistaActual.ruta,
     vista:{"♥ Favoritas":"favoritas","✅ Ya cocinadas":"realizadas","📋 Quiero hacerla":"porhacer"}[titulo]||""},anteriorHist);
 }
 function filtrarCat(c,ids){ mostrar((ids?R.filter(r=>ids.includes(r.id)&&r.cat===c):R.filter(r=>r.cat===c)).map(r=>r.id),c); }
-function coleccion(k,n){ mostrar(R.filter(r=>(r.col||[]).includes(k)).map(r=>r.id),n); }
+function coleccion(k,n){ mostrar(R.filter(r=>(r.col||[]).includes(k)).map(r=>r.id),n,false,1,"#seccion/coleccion/"+k); }
 function limpiarEstadoBusqueda(){
   notaMinima=0;
   if($("q")) $("q").value=""; if($("qMenu")) $("qMenu").value="";
@@ -1582,29 +1591,156 @@ function capturarVistaActual(){
         qc:$("qcIngrediente")?{tiempo:$("qcTiempo").value,ing:$("qcIngrediente").value,no:$("qcNo").value,antojo:$("qcAntojo").value,html:$("qcResultados").innerHTML}:null,
         contacto:$("contactoNombre")?{n:$("contactoNombre").value,c:$("contactoCorreo").value,m:$("contactoMensaje").value}:null};
     if(vistaActual) return {tipo:"resultados",ids:[...vistaActual.ids],titulo:vistaActual.titulo,
-      pagina:vistaActual.pagina||1,scroll:window.scrollY,vista:v||""};
+      pagina:vistaActual.pagina||1,scroll:window.scrollY,vista:v||"",ruta:vistaActual.ruta};
   }
   return {tipo:"inicio",scroll:window.scrollY};
 }
 /* Historial del navegador: el gesto/botón atrás vuelve a la vista anterior
    dentro de la página y solo sale de la web desde la principal. */
 let nivelHistorial=0, navegandoHistorial=false, estadoHistorialActual={tipo:"inicio"};
+/* Enlaces profundos: copiar el enlace de arriba lleva al sitio donde estés.
+   Principal sin hash; receta #receta/<id>; sección #seccion/<...>. */
+const RUTAS_ESPECIALES={menu:"menus-especiales",semanal:"menu-semanal",contacto:"contacto",
+  quecocino:"que-cocino-hoy",recientes:"recientes"};
+function slugRuta(txt){ return norm(txt).replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,""); }
+function rutaDeSeccion(ids,titulo){
+  const personal={"♥ Favoritas":"favoritas","✅ Ya cocinadas":"realizadas","📋 Quiero hacerla":"porhacer"}[titulo];
+  if(personal) return "#seccion/"+personal;
+  if(/^Resultados/.test(titulo||"")){
+    const q=$("q")?$("q").value.trim():"";
+    const params=new URLSearchParams();
+    if(filtrosOn.size) params.set("f",[...filtrosOn].join(","));
+    [["dif","dificultad"],["cat","fCategoria"],["origen","fOrigen"],["tiempo","fTiempo"],
+     ["kcal","fKcal"],["nota","fNota"]].forEach(([k,id])=>{ if($(id)&&$(id).value) params.set(k,$(id).value); });
+    if($("orden")&&$("orden").value!=="libro") params.set("orden",$("orden").value);
+    const qs=params.toString();
+    return "#seccion/buscar/"+encodeURIComponent(q)+(qs?"?"+qs:"");
+  }
+  if(CATS.includes(titulo)){
+    const lista=R.filter(r=>ids.includes(r.id));
+    const origenes=[...new Set(lista.map(r=>r.origen))];
+    const todas=R.filter(r=>r.cat===titulo).length;
+    const sufijo=(origenes.length===1&&ids.length<todas)?"?origen="+origenes[0]:"";
+    return "#seccion/categoria/"+slugRuta(titulo)+sufijo;
+  }
+  const origen=ORIGENES.find(([,n])=>n===titulo);
+  if(origen) return "#seccion/origen/"+origen[0];
+  const libro=LIBROS.find(l=>l.titulo===titulo);
+  if(libro) return "#seccion/libro/"+slugRuta(libro.titulo);
+  const col=COLECCIONES.find(([,n])=>n===titulo);
+  if(col) return "#seccion/coleccion/"+col[0];
+  return "#seccion/"+slugRuta(titulo);
+}
+function hashDeEstado(e){
+  if(!e||e.tipo==="inicio") return location.pathname+location.search;
+  if(e.tipo==="ficha") return "#receta/"+encodeURIComponent(e.id);
+  if(e.tipo==="resultados") return e.ruta||rutaDeSeccion(e.ids||[],e.titulo||"");
+  if(RUTAS_ESPECIALES[e.tipo]) return "#seccion/"+RUTAS_ESPECIALES[e.tipo];
+  return location.pathname+location.search;
+}
+function destinoDesdeHash(){
+  const hash=location.hash||"";
+  if(!hash||hash==="#") return {tipo:"inicio"};
+  const [camino,consulta=""]=hash.slice(1).split("?");
+  const partes=camino.split("/").map(x=>{try{return decodeURIComponent(x)}catch(e){return x}});
+  const params=new URLSearchParams(consulta);
+  if(partes[0]==="receta"&&partes[1]&&R.some(r=>r.id===partes[1]))
+    return {tipo:"ficha",id:partes[1]};
+  if(partes[0]!=="seccion"||!partes[1]) return null;
+  const seccion=partes[1], resto=partes.slice(2).join("/");
+  const especial=Object.keys(RUTAS_ESPECIALES).find(k=>RUTAS_ESPECIALES[k]===seccion);
+  if(especial) return {tipo:especial};
+  const personales={favoritas:["♥ Favoritas",()=>listaFavoritas()],
+    realizadas:["✅ Ya cocinadas",()=>listaRealizadas()],
+    porhacer:["📋 Quiero hacerla",()=>listaPorHacer()]};
+  if(personales[seccion]){ const [titulo,lista]=personales[seccion];
+    return {tipo:"resultados",ids:lista().map(r=>r.id),titulo,pagina:1,vista:seccion,ruta:hash}; }
+  if(seccion==="categoria"){
+    const cat=CATS.find(c=>slugRuta(c)===resto); if(!cat) return null;
+    const origen=params.get("origen");
+    const lista=R.filter(r=>r.cat===cat&&(!origen||r.origen===origen));
+    return {tipo:"resultados",ids:lista.map(r=>r.id),titulo:cat,pagina:1,vista:"",ruta:hash};
+  }
+  if(seccion==="origen"){
+    const o=ORIGENES.find(([k])=>k===resto); if(!o) return null;
+    return {tipo:"resultados",ids:R.filter(r=>r.origen===o[0]).map(r=>r.id),
+      titulo:o[1],pagina:1,vista:"",ruta:hash};
+  }
+  if(seccion==="libro"){
+    const libro=LIBROS.find(l=>slugRuta(l.titulo)===resto); if(!libro) return null;
+    return {tipo:"resultados",ids:libro.lista().map(r=>r.id),titulo:libro.titulo,
+      pagina:1,vista:"",ruta:hash};
+  }
+  if(seccion==="coleccion"){
+    const col=COLECCIONES.find(([k])=>k===resto); if(!col) return null;
+    return {tipo:"resultados",ids:R.filter(r=>(r.col||[]).includes(col[0])).map(r=>r.id),
+      titulo:col[1],pagina:1,vista:"",ruta:hash};
+  }
+  if(seccion==="buscar"){
+    return {tipo:"buscar",q:resto,params,ruta:hash};
+  }
+  return null;
+}
+function abrirDesdeHash(esEntradaNueva){
+  const destino=destinoDesdeHash();
+  if(!destino){ /* hash desconocido: principal, sin hash */
+    try{ history.replaceState({tipo:"inicio",latelier:1,nivel:nivelHistorial},"",
+      location.pathname+location.search); }catch(e){}
+    estadoHistorialActual={tipo:"inicio"};
+    return;
+  }
+  if(esEntradaNueva) nivelHistorial++;
+  const estado=destino.tipo==="buscar"?{tipo:"resultados",ruta:destino.ruta}:destino;
+  try{ history.replaceState({...estado,latelier:1,nivel:nivelHistorial},"",location.hash||hashDeEstado(estado)); }catch(e){}
+  estadoHistorialActual=estado;
+  navegandoHistorial=true;
+  try{
+    cerrarMenu();
+    if(destino.tipo==="buscar"){
+      $("q").value=destino.q; if($("qMenu")) $("qMenu").value=destino.q;
+      filtrosOn.clear();
+      (destino.params.get("f")||"").split(",").filter(Boolean).forEach(f=>filtrosOn.add(f));
+      document.querySelectorAll("[data-f]").forEach(b=>{
+        const on=filtrosOn.has(b.dataset.f);
+        b.classList.toggle("on",on); b.setAttribute("aria-pressed",String(on)); });
+      [["dif","dificultad"],["cat","fCategoria"],["origen","fOrigen"],["tiempo","fTiempo"],
+       ["kcal","fKcal"],["nota","fNota"],["orden","orden"]].forEach(([k,id])=>{
+        if($(id)) $(id).value=destino.params.get(k)||(id==="orden"?"libro":""); });
+      sincronizarCrucesBusqueda();
+      buscar(true);
+      /* buscar() registra con la ruta ya puesta; se deja el estado exacto */
+      estadoHistorialActual={tipo:"resultados",ids:vistaActual?vistaActual.ids:[],
+        titulo:vistaActual?vistaActual.titulo:"Resultados",pagina:1,ruta:destino.ruta,vista:""};
+      try{ history.replaceState({...estadoHistorialActual,latelier:1,nivel:nivelHistorial},"",destino.ruta); }catch(e){}
+    }else{
+      restaurarDestino(destino);
+    }
+  }finally{ navegandoHistorial=false; }
+}
+window.addEventListener("hashchange",()=>{
+  /* Atrás/adelante ya lo resuelve popstate (el hash coincide con el estado);
+     esto es para pegar/editar un enlace con hash estando ya en la página. */
+  const actual=hashDeEstado(estadoHistorialActual);
+  const esperado=actual.startsWith("#")?actual:"";
+  if((location.hash||"")===esperado) return;
+  abrirDesdeHash(true);
+});
 function claveHistorial(e){
   if(!e) return "";
   if(e.tipo==="ficha") return "ficha:"+e.id;
-  if(e.tipo==="resultados") return "resultados:"+(/^Resultados/.test(e.titulo||"")?"busqueda":e.titulo);
+  if(e.tipo==="resultados") return "resultados:"+(/^Resultados/.test(e.titulo||"")?"busqueda":(e.ruta||e.titulo));
   return e.tipo;
 }
 function registrarHistorial(estado,anterior){
   if(navegandoHistorial||!estado) return;
   try{
     if(claveHistorial(estado)===claveHistorial(estadoHistorialActual)){
-      history.replaceState({...estado,latelier:1,nivel:nivelHistorial},"");
+      history.replaceState({...estado,latelier:1,nivel:nivelHistorial},"",hashDeEstado(estado));
     }else{
       if(anterior&&claveHistorial(anterior)===claveHistorial(estadoHistorialActual))
-        history.replaceState({...anterior,latelier:1,nivel:nivelHistorial},"");
+        history.replaceState({...anterior,latelier:1,nivel:nivelHistorial},"",hashDeEstado(anterior));
       nivelHistorial++;
-      history.pushState({...estado,latelier:1,nivel:nivelHistorial},"");
+      history.pushState({...estado,latelier:1,nivel:nivelHistorial},"",hashDeEstado(estado));
     }
     estadoHistorialActual=estado;
   }catch(e){}
@@ -1615,7 +1751,7 @@ function restaurarDestino(destino){
   if(destino.tipo==="ficha"){ ver(destino.id,true); return; }
   if(destino.tipo==="resultados"){
     mantenerFiltros=true; filtrosDesplegados=!!($("q").value.trim()||filtrosOn.size);
-    mostrar(destino.ids,destino.titulo,true,destino.pagina);
+    mostrar(destino.ids,destino.titulo,true,destino.pagina,destino.ruta);
     $("resultados").dataset.vista=destino.vista||"";
     window.scrollTo(0,destino.scroll||0); return;
   }
@@ -1649,11 +1785,13 @@ function volver(mantenerBloqueFiltros,directo){
   if(mantenerBloqueFiltros===true){ filtrosDesplegados=true; actualizarFiltros(false); }
   else plegarFiltros();
   if(directo&&!navegandoHistorial){
-    try{ history.replaceState({tipo:"inicio",latelier:1,nivel:nivelHistorial},""); }catch(e){}
+    try{ history.replaceState({tipo:"inicio",latelier:1,nivel:nivelHistorial},"",
+      location.pathname+location.search); }catch(e){}
     estadoHistorialActual={tipo:"inicio"};
   }
 }
-try{ history.replaceState({tipo:"inicio",latelier:1,nivel:0},""); }catch(e){}
+try{ history.replaceState({tipo:"inicio",latelier:1,nivel:0},"",
+  location.hash||location.pathname+location.search); }catch(e){}
 window.addEventListener("popstate",e=>{
   const estado=e.state;
   const textoBusqueda=$("q")?$("q").value:"";
@@ -1664,6 +1802,10 @@ window.addEventListener("popstate",e=>{
       nivelHistorial=estado.nivel||0;
       estadoHistorialActual=estado;
       restaurarDestino(estado);
+    }else if(location.hash&&destinoDesdeHash()&&destinoDesdeHash().tipo!=="inicio"){
+      navegandoHistorial=false;
+      abrirDesdeHash(false);
+      navegandoHistorial=true;
     }else{
       nivelHistorial=0;
       estadoHistorialActual={tipo:"inicio"};
@@ -1768,7 +1910,8 @@ function coincideBusqueda(texto,q,textoTituloAutor){
 }
 /* Textos de búsqueda precalculados: teclear no debe recalcular las 991 fichas */
 const CACHE_BUSQUEDA=new Map(R.map(r=>[r.id,{
-  texto:norm(r.t+" "+(r.fuente||"")+" "+r.cat+" "+(r.ap||"")+" "+r.ing.join(" ")),
+  texto:norm(r.t+" "+(r.fuente||"")+" "+r.cat+" "+(r.ap||"")+" "+r.ing.join(" ")
+    +(r.airfryer?" airfryer air fryer freidora de aire":"")),
   tituloAutor:norm(r.t+" "+(r.fuente||"")),
   titulo:norm(r.t), autor:norm(r.fuente||"")
 }]));
@@ -1824,9 +1967,11 @@ function buscar(mantenerBloqueFiltros){
   document.body.classList.remove("buscador-enfocado");
   animarFiltrosAlActualizar=!filtrosDesplegados;
   filtrosDesplegados=true;
+  const esAirfryer=["airfryer","air fryer","freidora de aire","freidora"].includes(q);
   let lista=R.filter(r=>{
     const cache=CACHE_BUSQUEDA.get(r.id);
-    if(q && !coincideBusqueda(cache.texto,q,cache.tituloAutor)) return false;
+    if(esAirfryer){ if(!r.airfryer) return false; }
+    else if(q && !coincideBusqueda(cache.texto,q,cache.tituloAutor)) return false;
     for(const f of filtrosOn){
       if(f==="amarilla"&&r.estrella!=="amarilla")return false;
       if(f==="azul"&&r.estrella!=="azul")return false;
@@ -1846,6 +1991,24 @@ function buscar(mantenerBloqueFiltros){
   busquedaRelevancia=!!q;
   mantenerFiltros=true;
   mostrar(lista.map(r=>r.id), q?`Resultados para «${$("q").value.trim().replace(/</g,"&lt;")}»`:"Resultados");
+}
+/* Accesos rápidos de la principal, en fila junto a «¿Qué cocino hoy?»,
+   sin desplegar los filtros (que van aparte, tras su icono). */
+function accesoRapido(filtro){
+  $("q").value=""; if($("qMenu")) $("qMenu").value="";
+  ["fCategoria","fOrigen","fTiempo","fKcal","fNota","dificultad"].forEach(id=>{if($(id))$(id).value="";});
+  notaMinima=0;
+  filtrosOn.clear(); filtrosOn.add(filtro);
+  document.querySelectorAll("[data-f]").forEach(b=>{
+    const on=b.dataset.f===filtro;
+    b.classList.toggle("on",on); b.setAttribute("aria-pressed",String(on)); });
+  sincronizarCrucesBusqueda();
+  buscar(true);
+  filtrosDesplegados=false; actualizarFiltros(false);
+}
+function recetaAlAzar(){
+  if(!R.length) return;
+  ver(R[Math.floor(Math.random()*R.length)].id);
 }
 let actual=null, factor=1, modificablesActual=[], origenFactor="";
 const FRACCIONES = {"¼":0.25,"½":0.5,"¾":0.75,"⅓":1/3,"⅔":2/3,"⅛":0.125,"⅜":0.375,"⅝":0.625,"⅞":0.875,"⅕":0.2,"⅖":0.4,"⅗":0.6,"⅘":0.8,"⅙":1/6,"⅚":5/6};
@@ -3976,6 +4139,7 @@ document.addEventListener("toggle",pedirActualizarBarra,true);
 if("inert" in $("menuLateral")) $("menuLateral").inert=true;
 construirMenu();
 inicio();
+if(location.hash) abrirDesdeHash(false);
 pedirActualizarBarra();
 </script>
 </body>
