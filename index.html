@@ -218,7 +218,7 @@ cursor:pointer;font-size:1rem;line-height:1;display:flex;align-items:center;just
 .limpiar-busqueda:hover,.limpiar-busqueda:focus-visible{background:#f3ecdf;color:var(--acento);outline:none}
 input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
 .velo-busqueda{position:fixed;inset:0;background:rgba(70,59,49,.30);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
-body.buscador-enfocado .velo-busqueda{opacity:1}
+body.buscador-enfocado .velo-busqueda{opacity:1;pointer-events:auto}
 body.buscador-enfocado header .buscador{position:relative;z-index:41}
 body.buscador-enfocado header .buscador input{border-color:var(--acento);box-shadow:0 8px 28px rgba(80,55,25,.25)}
 @media (pointer:coarse),(max-width:720px){
@@ -1025,7 +1025,7 @@ details.convertidor-plegado>summary{font-size:.88rem}
   <span></span><span></span><span></span>
 </button>
 <div class="velo" id="veloMenu"></div>
-<div class="velo-busqueda" aria-hidden="true"></div>
+<div class="velo-busqueda" id="veloBusqueda" aria-hidden="true"></div>
 <div class="barra-desplazamiento" id="barraDesplazamiento" role="scrollbar" tabindex="0"
   aria-label="Barra de desplazamiento" aria-orientation="vertical"
   aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -1734,6 +1734,29 @@ $("q").addEventListener("search",()=>{
   if($("q").value.trim()) buscar();
   document.body.classList.remove("buscador-enfocado"); $("q").blur();
 });
+/* Primer toque fuera del buscador: solo quita el velo y el teclado,
+   sin activar la categoría que haya debajo; el segundo ya navega */
+let veloBusquedaInicio=null, veloBusquedaCierrePendiente=false;
+document.addEventListener("pointerdown",()=>{ veloBusquedaCierrePendiente=false; },true);
+document.addEventListener("click",e=>{
+  if(!veloBusquedaCierrePendiente) return;
+  veloBusquedaCierrePendiente=false;
+  e.preventDefault(); e.stopPropagation();
+},true);
+$("veloBusqueda").addEventListener("pointerdown",e=>{
+  veloBusquedaInicio={x:e.clientX,y:e.clientY};
+  e.preventDefault();
+});
+$("veloBusqueda").addEventListener("pointerup",e=>{
+  const inicio=veloBusquedaInicio; veloBusquedaInicio=null;
+  if(!inicio||Math.hypot(e.clientX-inicio.x,e.clientY-inicio.y)>12) return;
+  e.preventDefault();
+  veloBusquedaCierrePendiente=true;
+  setTimeout(()=>{ veloBusquedaCierrePendiente=false; },600);
+  document.body.classList.remove("buscador-enfocado");
+  $("q").blur();
+});
+$("veloBusqueda").addEventListener("pointercancel",()=>{ veloBusquedaInicio=null; });
 /* La cruz aparece solo cuando hay texto; borrar con atrás va letra a letra */
 document.addEventListener("input",e=>{
   if(e.target.closest&&e.target.closest(".campo-busqueda")) sincronizarCrucesBusqueda();
