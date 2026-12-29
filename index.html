@@ -120,14 +120,21 @@ mask-image:radial-gradient(ellipse 88% 88% at 50% 50%,#000 68%,transparent 99%)}
 li{margin:.35rem 0} li.hecho{opacity:.45;text-decoration:line-through}
 .convertidor{background:#f6efe3;border-radius:14px;padding:1rem;margin:1.2rem 0}
 .convertidor input,.convertidor select{padding:.35rem .6rem;border:1px solid var(--linea);border-radius:8px;background:#fff}
-details.convertidor-plegado{padding:.7rem 1rem}
-details.convertidor-plegado>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;gap:.35rem .6rem;align-items:baseline}
+details.convertidor-plegado{padding:.6rem .8rem}
+details.convertidor-plegado>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:nowrap;gap:.65rem;align-items:center;text-align:left}
 details.convertidor-plegado>summary::-webkit-details-marker{display:none}
-details.convertidor-plegado>summary::after{content:"▸";margin-left:auto;color:var(--acento);font-weight:700}
+details.convertidor-plegado>summary::after{content:"▸";flex:0 0 auto;margin-left:0;color:var(--acento);font-weight:700;font-size:1.05rem}
+.icono-vaso-medidor{flex:0 0 auto;width:40px;height:40px;display:grid;place-items:center;background:#fff8ec;border:1px solid var(--linea);border-radius:12px;color:var(--acento)}
+.icono-vaso-medidor svg{width:25px;height:25px;display:block}
+.texto-convertidor{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:.08rem;line-height:1.25}
+.texto-convertidor .titulo-convertidor{display:flex;flex-wrap:wrap;gap:.15rem .5rem;align-items:baseline}
+.texto-convertidor .meta{font-size:.86em;line-height:1.3}
+@media(max-width:720px){details.convertidor-plegado{padding:.5rem .65rem}.icono-vaso-medidor{width:36px;height:36px;border-radius:11px}.icono-vaso-medidor svg{width:23px;height:23px}}
 details.convertidor-plegado[open]>summary::after{content:"▾"}
 details.convertidor-plegado>summary:focus-visible{outline:2px solid var(--acento);outline-offset:3px;border-radius:6px}
 .convertidor .fila-pieza{background:#fff8ec;border:1px solid var(--linea);border-radius:12px;padding:.6rem .7rem}
 .convertidor .fila-pieza label{font-weight:700}
+.convertidor .boton-revertir:disabled{opacity:.45;cursor:default}
 button.accion{background:var(--acento);color:#fff;border:0;border-radius:999px;padding:.5rem 1.2rem;cursor:pointer}
 a{color:var(--acento)} .volver{margin:1rem 0;display:inline-block;cursor:pointer}
 .volver:focus-visible,.card:focus-visible,.libro:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
@@ -264,7 +271,7 @@ grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"titulo ver fl
 column-gap:.6rem;row-gap:.15rem;align-items:baseline;padding:0}
 .ficha details.notas-desplegable>summary::-webkit-details-marker{display:none}
 .ficha details.notas-desplegable>summary::after{grid-area:flecha;content:"▸";color:var(--acento);
-font-weight:700;transition:transform .25s ease}
+font-weight:700;transition:transform .35s ease}
 .ficha details.notas-desplegable[open]>summary::after{transform:rotate(90deg)}
 .ficha details.notas-desplegable>summary:focus-visible{outline:2px solid var(--acento);
 outline-offset:3px;border-radius:6px}
@@ -608,9 +615,9 @@ main{padding-left:4.6rem}
 
 /* Desplegables y filtros: apertura/cierre suave y breve */
 .animando-desplegable{overflow:hidden!important;
-transition:height .25s ease,opacity .25s ease,transform .25s ease!important;
+transition:height .35s cubic-bezier(.22,.61,.36,1),margin-top .35s cubic-bezier(.22,.61,.36,1),opacity .35s ease,transform .35s ease!important;
 will-change:height,opacity}
-details.convertidor-plegado>summary::after{content:"▸";transition:transform .25s ease}
+details.convertidor-plegado>summary::after{content:"▸";transition:transform .35s ease}
 details.convertidor-plegado[open]>summary::after{content:"▸";transform:rotate(90deg)}
 @media(prefers-reduced-motion:reduce){
 .animando-desplegable,details.convertidor-plegado>summary::after{transition:none!important}
@@ -626,6 +633,16 @@ header{padding-bottom:.35rem}
 #queCocinoHoy{margin:.55rem auto 0;max-width:820px;display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center;align-items:center}
 #queCocinoHoy .chip{padding:.42rem 1rem;font-size:.92rem;white-space:nowrap}
 #queCocinoHoy .acceso-rapido{background:rgba(255,253,249,.85)}
+/* En la principal los accesos ya se ven junto a «¿Qué cocino hoy?»:
+   el panel de filtros de la cabecera no los repite (en el menú lateral
+   y al buscar/resultados sí salen, que es donde hacen falta). */
+body.en-principal #controlesFiltros #filtros .chip-fit,
+body.en-principal #controlesFiltros #filtros .chip-rapida,
+body.en-principal #controlesFiltros #filtros .chip-corta,
+body.en-principal #controlesFiltros #filtros .chip-sinhorno,
+body.en-principal #controlesFiltros #filtros .chip-singluten,
+body.en-principal #controlesFiltros #filtros .chip-airfryer,
+body.en-principal #controlesFiltros #filtros .chip-thermomix{display:none}
 #filtrosBusqueda{margin-top:.55rem;background:rgba(255,253,249,.78);border:1px solid var(--linea);
 border-radius:18px;padding:.55rem .65rem;box-shadow:0 6px 22px rgba(80,55,25,.07)}
 #filtrosBusqueda .filtros{margin:0;gap:.35rem;justify-content:center}
@@ -831,17 +848,19 @@ width:27px;height:27px;top:auto;bottom:.45rem;font-size:.78rem}
 .relacionadas .grid{margin:.6rem 0}
 .conjunto-nota{background:#f6efe3;border-radius:12px;padding:.7rem .9rem;margin:.5rem 0;line-height:1.55}
 .ver-todas{margin:.2rem 0 1rem}
-/* Aviso de problema/duda: solo un «?» discreto al final de la ficha */
+/* Aviso de problema/duda: «? Ayuda» discreto en la ficha, antes de
+   las recetas relacionadas */
 .aviso-receta{display:flex;flex-direction:column;align-items:flex-end;margin-top:1.1rem}
-.boton-interrogacion{width:38px;height:38px;border-radius:50%;border:1px solid var(--linea);
-background:var(--papel);color:var(--acento);cursor:pointer;font:inherit;font-size:1.15rem;
-font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;
-box-shadow:0 2px 10px rgba(70,59,49,.08)}
+.boton-interrogacion{min-height:38px;border-radius:999px;border:1px solid var(--linea);
+background:var(--papel);color:var(--acento);cursor:pointer;font:inherit;font-size:.95rem;
+font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;gap:.45rem;
+padding:.45rem .95rem;box-shadow:0 2px 10px rgba(70,59,49,.08)}
+.boton-interrogacion .signo-ayuda{font-size:1.15rem}
 .boton-interrogacion:hover,.boton-interrogacion[aria-expanded="true"]{border-color:var(--acento);background:#f6efe3}
 .boton-interrogacion:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
 .panel-aviso-receta{align-self:stretch;text-align:left;margin-top:.7rem;padding:.9rem 1rem;
-border:1px solid var(--linea);border-radius:14px;background:#f6efe3}
-.panel-aviso-receta .titulo-aviso-receta{margin:.1rem 0 .4rem;font-size:.95rem;font-weight:700}
+border:1px solid var(--linea);border-radius:14px;background:#f6efe3;font-size:.92rem}
+.panel-aviso-receta .titulo-aviso-receta{margin:.1rem 0 .4rem;font-size:.9rem;font-weight:700}
 .panel-aviso-receta label{display:block;margin:.6rem 0}
 .panel-aviso-receta input,.panel-aviso-receta select,.panel-aviso-receta textarea{width:100%;
 padding:.6rem .8rem;margin-top:.25rem;border:1px solid var(--linea);border-radius:10px;
@@ -854,8 +873,8 @@ background:var(--papel);color:var(--texto);font:inherit}
 /* Móvil: cabecera proporcionada (título, buscador y accesos; PC intacto) */
 @media(max-width:720px){
 header{padding:3.15rem .6rem .5rem}
-header h1{font-size:1.62rem;line-height:1.12}
-.titulo-sub{font-size:.95rem;letter-spacing:.38em;padding-left:.38em;margin:.12rem 0 .2rem}
+header h1{font-size:1.8rem;line-height:1.12}
+.titulo-sub{font-size:1.02rem;letter-spacing:.38em;padding-left:.38em;margin:.12rem 0 .2rem}
 .sub{font-size:.85rem;margin:.15rem 0 .1rem}
 .leyenda{font-size:.82rem;margin:0 0 .75rem}
 .buscador,.buscador-menu{gap:.35rem!important}
@@ -872,8 +891,8 @@ width:40px;height:40px;flex:0 0 40px;align-self:center}
 #queCocinoHoy .chip{min-height:36px;padding:.32rem .62rem;font-size:.83rem}
 }
 @media(max-width:420px){
-header h1{font-size:1.5rem}
-.titulo-sub{font-size:.88rem;letter-spacing:.34em;padding-left:.34em}
+header h1{font-size:1.68rem}
+.titulo-sub{font-size:.95rem;letter-spacing:.34em;padding-left:.34em}
 .buscador input::placeholder,.buscador-menu input::placeholder{font-size:.85rem}
 #queCocinoHoy .chip{font-size:.8rem;padding:.3rem .55rem}
 }
@@ -900,6 +919,105 @@ border-radius:999px;font:inherit;font-weight:700;cursor:pointer;padding:.5rem .8
 @media(prefers-reduced-motion:reduce){
 .bloque-procedimiento.proc-recien-expandido li.paso-extra{animation:none}
 }
+/* Móvil: cabecera de libro/categoría ordenada (ordenar a ancho completo,
+   Ver y paginación debajo sin cortarse; PC intacto) */
+@media(max-width:720px){
+#resultados h2+p.meta{padding-left:3rem;margin-bottom:.15rem!important}
+/* «N recetas» y vista Lista/2 en una fila; Ordenar debajo a ancho
+   completo, sin salirse por la derecha */
+#resultados .barra-resultados{display:grid;grid-template-columns:minmax(0,1fr) auto;
+align-items:center;gap:.45rem .6rem;margin:.2rem 0 .5rem;max-width:100%;
+box-sizing:border-box}
+#resultados .barra-resultados>.meta{padding-left:3rem;min-width:0}
+#resultados .barra-resultados .vista-toggle{justify-self:end}
+#ordenSlot{display:block;grid-column:1/-1;width:100%;min-width:0;max-width:100%}
+#resultados .ordenar-por{display:flex;width:100%;min-width:0;max-width:100%;
+box-sizing:border-box;gap:.5rem}
+#resultados .ordenar-por select{flex:1 1 auto;width:auto;min-width:0;max-width:100%;
+height:40px;text-overflow:ellipsis}
+#resultados .paginacion{display:flex;flex-wrap:wrap;justify-content:center;
+align-items:center;gap:.45rem .6rem;margin:.45rem 0 .65rem}
+#resultados .paginacion>label{display:inline-flex;align-items:center;
+gap:.4rem;flex:0 0 auto;color:var(--suave)}
+#resultados .paginacion select{height:38px;padding:.35rem 1.5rem .35rem .65rem}
+#resultados .pag-nav{flex-wrap:nowrap;justify-content:center;max-width:100%}
+#resultados .pag-num,#resultados .pag-flecha{min-width:2.35rem;height:2.35rem;
+padding:0 .35rem}
+}
+@media(max-width:380px){
+#resultados .ordenar-por{gap:.35rem;font-size:.88rem}
+#resultados .ordenar-por select{padding-left:.55rem}
+#resultados .pag-num,#resultados .pag-flecha{min-width:2.15rem;height:2.15rem}
+}
+/* Barra de resultados en PC: N recetas · vista · ordenar, sin desbordar */
+#resultados .barra-resultados{min-width:0;max-width:100%;box-sizing:border-box}
+#resultados .barra-resultados>.meta{flex:1 1 auto;min-width:0}
+#ordenSlot{min-width:0;max-width:100%}
+#resultados .ordenar-por{max-width:100%}
+#resultados .ordenar-por select{min-width:0;max-width:min(24rem,100%);text-overflow:ellipsis}
+@media(min-width:721px) and (max-width:900px){
+#resultados .barra-resultados{justify-content:center}
+#resultados .barra-resultados>.meta{flex:1 1 100%;text-align:center}
+}
+/* Vista de categorías/resultados: lista o 2 por fila tipo Zara (recordada) */
+.vista-toggle{display:inline-flex;border:1px solid var(--linea);border-radius:999px;
+overflow:hidden;background:var(--papel);flex:0 0 auto}
+.vista-toggle button{border:0;background:none;font:inherit;font-size:.86rem;
+color:var(--suave);cursor:pointer;padding:.42rem .75rem;line-height:1.2;white-space:nowrap}
+.vista-toggle button.on{background:var(--acento);color:#fff;font-weight:700}
+.vista-toggle button:focus-visible{outline:2px solid var(--acento);outline-offset:-2px}
+#resultados .grid-resultados.vista-dos{grid-template-columns:1fr 1fr;gap:.8rem}
+#resultados .grid-resultados.vista-dos .card{flex-direction:column;min-height:0}
+#resultados .grid-resultados.vista-dos .card img{width:100%;height:auto;
+aspect-ratio:16/9;flex:none}
+#resultados .grid-resultados.vista-dos .card .c{padding:.65rem .8rem 2.6rem;
+justify-content:flex-start}
+#resultados .grid-resultados.vista-dos .card h3{padding-right:0;margin-right:0;
+font-size:1rem}
+#resultados .grid-resultados.vista-dos .card .meta{margin-right:0}
+#resultados .grid-resultados.vista-dos .card .fav,
+#resultados .grid-resultados.vista-dos .card .hecha,
+#resultados .grid-resultados.vista-dos .card .porhacer{width:30px;height:30px;
+top:auto;bottom:.55rem;font-size:.85rem}
+#resultados .grid-resultados.vista-dos .card .fav{right:.55rem}
+#resultados .grid-resultados.vista-dos .card .hecha{right:2.6rem}
+#resultados .grid-resultados.vista-dos .card .porhacer{right:4.65rem}
+@media(max-width:720px){
+#resultados .barra-resultados{gap:.45rem .6rem}
+.vista-toggle button{padding:.4rem .6rem;font-size:.82rem}
+#resultados .grid-resultados.vista-dos{gap:.55rem}
+#resultados .grid-resultados.vista-dos .card img{aspect-ratio:4/3;min-height:0}
+#resultados .grid-resultados.vista-dos .card .c{padding:.55rem .6rem 2.45rem}
+#resultados .grid-resultados.vista-dos .card h3{font-size:.9rem;line-height:1.25}
+#resultados .grid-resultados.vista-dos .card .meta{font-size:.76rem}
+#resultados .grid-resultados.vista-dos .card .fav,
+#resultados .grid-resultados.vista-dos .card .hecha,
+#resultados .grid-resultados.vista-dos .card .porhacer{width:27px;height:27px;
+bottom:.45rem;font-size:.78rem}
+#resultados .grid-resultados.vista-dos .card .fav{right:.45rem}
+#resultados .grid-resultados.vista-dos .card .hecha{right:2.3rem}
+#resultados .grid-resultados.vista-dos .card .porhacer{right:4.15rem}
+}
+/* Ficha: cabecera menos saturada y convertidor pequeñito discreto.
+   El aviso de tiempos ya no va arriba: vive en el procedimiento. */
+.ficha .acciones-ficha{gap:.4rem;margin:.45rem 0}
+.ficha .acciones-ficha button{min-height:36px;padding:.35rem .75rem;font-size:.88rem}
+details.convertidor-plegado{background:rgba(246,239,227,.65);border:1px solid var(--linea);
+border-radius:999px;padding:.3rem .65rem;margin:.35rem 0;max-width:fit-content}
+details.convertidor-plegado[open]{border-radius:14px;max-width:none;padding:.55rem .7rem}
+details.convertidor-plegado>summary{gap:.45rem;font-size:.9rem}
+details.convertidor-plegado:not([open]) .texto-convertidor .meta{display:none}
+.icono-vaso-medidor{width:28px;height:28px;border-radius:9px}
+.icono-vaso-medidor svg{width:17px;height:17px}
+.aviso-tiempos-procedimiento{font-size:.84rem;padding:.3rem .7rem;margin:.25rem 0 .55rem}
+@media(max-width:720px){
+.ficha .acciones-ficha button{font-size:.84rem;padding:.32rem .6rem}
+details.convertidor-plegado{padding:.28rem .55rem}
+details.convertidor-plegado[open]{padding:.5rem .6rem}
+details.convertidor-plegado>summary{font-size:.88rem}
+.icono-vaso-medidor{width:26px;height:26px}
+.icono-vaso-medidor svg{width:16px;height:16px}
+}
 </style>
 </head>
 <body>
@@ -916,7 +1034,7 @@ border-radius:999px;font:inherit;font-weight:700;cursor:pointer;padding:.5rem .8
 <nav class="menu-lateral" id="menuLateral" aria-label="Navegación de recetas" aria-hidden="true">
 <h2 onclick="irInicio()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();irInicio()}" tabindex="0" role="button" style="cursor:pointer" title="Ir a la página principal" aria-label="Ir a la página principal">L’atelier de <b>Celia</b></h2>
   <p class="menu-sub">Encuentra tus recetas por origen, libro, categoría o colección.</p>
-  <div class="buscador-menu" style="display:flex;gap:.5rem"><span class="campo-busqueda"><input id="qMenu" type="search" placeholder="Busca por nombre, ingrediente o autor…"
+  <div class="buscador-menu" style="display:flex;gap:.5rem"><span class="campo-busqueda"><input id="qMenu" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Busca por nombre, ingrediente o autor…"
     oninput="buscarDesdeMenu(this.value)" style="flex:1"><button type="button" class="limpiar-busqueda" hidden title="Borrar búsqueda" aria-label="Borrar búsqueda" onclick="limpiarBuscador('qMenu')">✕</button></span>
     <button type="button" class="microfono" title="Buscar por voz" aria-label="Buscar por voz" onclick="buscarPorVoz('qMenu')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg></button><button type="button" class="boton-filtros" title="Filtros" aria-label="Filtros" aria-expanded="false" aria-controls="filtrosBusqueda" onclick="alternarFiltrosDesdeMenu()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button></div>
     <div id="filtrosMenuSlot"></div>
@@ -935,7 +1053,7 @@ border-radius:999px;font:inherit;font-weight:700;cursor:pointer;padding:.5rem .8
   <p class="titulo-sub">Recetas</p>
   <p class="sub" id="total"></p>
   <p class="leyenda"><span class="estrella-amarilla">★</span> mi favorita · <span class="estrella-azul">★</span> hay varias versiones</p>
-  <div class="buscador"><span class="campo-busqueda"><input id="q" type="search" placeholder="Busca por nombre, ingrediente o autor… (prueba «chantilly»)"><button type="button" class="limpiar-busqueda" hidden title="Borrar búsqueda" aria-label="Borrar búsqueda" onclick="limpiarBuscador('q')">✕</button></span>
+  <div class="buscador"><span class="campo-busqueda"><input id="q" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Busca por nombre, ingrediente o autor… (prueba «chantilly»)"><button type="button" class="limpiar-busqueda" hidden title="Borrar búsqueda" aria-label="Borrar búsqueda" onclick="limpiarBuscador('q')">✕</button></span>
   <button type="button" class="microfono" title="Buscar por voz" aria-label="Buscar por voz" onclick="buscarPorVoz('q')"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg></button><button type="button" class="boton-filtros" title="Filtros" aria-label="Filtros" aria-expanded="false" aria-controls="filtrosBusqueda" onclick="alternarFiltros()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button></div>
   <div id="controlesFiltros">
   <p id="queCocinoHoy"><button type="button" class="chip" id="botonQueCocino" onclick="verQueCocino()">🎲 ¿Qué cocino hoy?</button><button type="button" class="chip acceso-rapido chip-fit" data-acceso="fit" aria-pressed="false" title="Fit · bajas en calorías" onclick="accesoRapido('fit',this)">Fit</button><button type="button" class="chip acceso-rapido chip-rapida" data-acceso="rapida" aria-pressed="false" title="Rápida, 30 minutos o menos" onclick="accesoRapido('rapida',this)">≤30 min</button><button type="button" class="chip acceso-rapido chip-corta" data-acceso="corta" aria-pressed="false" onclick="accesoRapido('corta',this)">Corta</button><button type="button" class="chip acceso-rapido chip-sinhorno" data-acceso="sinhorno" aria-pressed="false" onclick="accesoRapido('sinhorno',this)">Sin horno</button><button type="button" class="chip acceso-rapido chip-singluten" data-acceso="singluten" aria-pressed="false" onclick="accesoRapido('singluten',this)">Sin gluten</button><button type="button" class="chip acceso-rapido chip-airfryer" data-acceso="airfryer" aria-pressed="false" onclick="accesoRapido('airfryer',this)">Airfryer</button><button type="button" class="chip acceso-rapido chip-thermomix" data-acceso="thermomix" aria-pressed="false" onclick="accesoRapido('thermomix',this)">Thermomix</button></p>
@@ -1119,7 +1237,7 @@ function movimientoReducido(){
 }
 function limpiarAnimacionDesplegable(el){
   el.classList.remove("animando-desplegable");
-  el.style.height=""; el.style.opacity=""; el.style.transform="";
+  el.style.height=""; el.style.opacity=""; el.style.transform=""; el.style.marginTop="";
 }
 function cancelarAnimacionDesplegable(el){
   const estado=animacionesDesplegable.get(el);
@@ -1127,7 +1245,7 @@ function cancelarAnimacionDesplegable(el){
     animacionesDesplegable.delete(el); }
   limpiarAnimacionDesplegable(el);
 }
-function animarAlturaDesplegable(el,mostrar,alturaInicial,alturaFinal,alTerminar,desvanecer){
+function animarAlturaDesplegable(el,mostrar,alturaInicial,alturaFinal,alTerminar,desvanecer,margenInicial,margenFinal,margenAbierto){
   const previa=animacionesDesplegable.get(el);
   if(previa&&previa.mostrar===mostrar){
     if(alTerminar) previa.alTerminar=alTerminar;
@@ -1143,15 +1261,17 @@ function animarAlturaDesplegable(el,mostrar,alturaInicial,alturaFinal,alTerminar
   }
   el.classList.add("animando-desplegable");
   el.style.height=alturaInicial+"px";
+  if(margenInicial!=null) el.style.marginTop=margenInicial+"px";
   if(desvanecer){
     el.style.opacity=opacidadInicial;
     el.style.transform=mostrar&&!previa?"translateY(-4px)":"translateY(0)";
   }
   void el.offsetHeight;
-  const estado={mostrar,alTerminar,raf:0,timeout:0};
+  const estado={mostrar,alTerminar,raf:0,timeout:0,margenAbierto};
   animacionesDesplegable.set(el,estado);
   estado.raf=requestAnimationFrame(()=>{
     el.style.height=alturaFinal+"px";
+    if(margenFinal!=null) el.style.marginTop=margenFinal+"px";
     if(desvanecer){
       el.style.opacity=mostrar?"1":"0";
       el.style.transform=mostrar?"translateY(0)":"translateY(-4px)";
@@ -1162,7 +1282,7 @@ function animarAlturaDesplegable(el,mostrar,alturaInicial,alturaFinal,alTerminar
     animacionesDesplegable.delete(el);
     limpiarAnimacionDesplegable(el);
     if(estado.alTerminar) estado.alTerminar();
-  },275);
+  },375);
 }
 function animarDesplegable(el,mostrar,alTerminar,animar=true){
   if(!el){ if(alTerminar) alTerminar(); return; }
@@ -1182,11 +1302,15 @@ function animarDesplegable(el,mostrar,alTerminar,animar=true){
     return;
   }
   const alturaInicial=el.hidden?0:el.getBoundingClientRect().height;
-  let alturaFinal=0;
+  let alturaFinal=0, margenInicial, margenFinal, margenAbierto;
   if(mostrar){
     el.hidden=false;
     el.style.height="auto";
     alturaFinal=el.getBoundingClientRect().height;
+    margenAbierto=previa&&previa.margenAbierto!=null?previa.margenAbierto
+      :(parseFloat(getComputedStyle(el).marginTop)||0);
+    margenInicial=previa?(parseFloat(getComputedStyle(el).marginTop)||0):0;
+    margenFinal=margenAbierto;
     if(!alturaFinal){
       cancelarAnimacionDesplegable(el);
       el.hidden=false;
@@ -1194,10 +1318,16 @@ function animarDesplegable(el,mostrar,alTerminar,animar=true){
       return;
     }
   }
+  if(!mostrar){
+    margenAbierto=previa&&previa.margenAbierto!=null?previa.margenAbierto
+      :(parseFloat(getComputedStyle(el).marginTop)||0);
+    margenInicial=parseFloat(getComputedStyle(el).marginTop)||0;
+    margenFinal=0;
+  }
   animarAlturaDesplegable(el,mostrar,alturaInicial,alturaFinal,()=>{
     if(!mostrar) el.hidden=true;
     if(alTerminar) alTerminar();
-  },true);
+  },true,margenInicial,margenFinal,margenAbierto);
 }
 function animarDetails(detalle){
   const summary=detalle.querySelector(":scope > summary");
@@ -1244,17 +1374,18 @@ function actualizarFiltros(animar){
   const animarAhora=animar===undefined?animarFiltrosAlActualizar:animar;
   animarFiltrosAlActualizar=false;
   const enPrincipal=!$("inicio").hidden;
-  /* Los chips de la principal siguen visibles en resultados de búsqueda
-     para poder combinarlos o apagarlos; «¿Qué cocino hoy?» solo en principal. */
-  const enResultados=()=>!$("resultados").hidden&&vistaActual&&/^Resultados/.test(vistaActual.titulo);
+  /* Accesos rápidos (Fit, ≤30 min, Airfryer…) y «¿Qué cocino hoy?» solo
+     en la principal: al buscar o en resultados ocupaban mucho y era
+     caótico; ahí esos chips están dentro del panel de filtros. */
+  document.body.classList.toggle("en-principal",enPrincipal);
   const controles=$("controlesFiltros"), filtros=$("filtrosBusqueda"), panel=$("panelFiltros");
-  const queCocino=$("queCocinoHoy"); if(queCocino) queCocino.hidden=!(enPrincipal||enResultados());
+  const queCocino=$("queCocinoHoy"); if(queCocino) queCocino.hidden=!enPrincipal;
   const botonQue=$("botonQueCocino"); if(botonQue) botonQue.hidden=!enPrincipal;
-  if(controles&&(enPrincipal||filtrosDesplegados||enResultados())) controles.hidden=false;
+  if(controles&&(enPrincipal||filtrosDesplegados)) controles.hidden=false;
   if(panel&&filtrosDesplegados) panel.hidden=false;
   const terminar=()=>{
     if(panel) panel.hidden=!filtrosDesplegados;
-    if(controles) controles.hidden=$("inicio").hidden&&!filtrosDesplegados&&!enResultados();
+    if(controles) controles.hidden=$("inicio").hidden&&!filtrosDesplegados;
   };
   if(filtros) animarDesplegable(filtros,filtrosDesplegados,terminar,animarAhora);
   else terminar();
@@ -1446,10 +1577,14 @@ function verRecientes(){
   <div class="fila-recientes">${n.slice(0,8).map(card).join("")}</div></div>`;
   window.scrollTo(0,0);
 }
-/* Fit, ≤30 min, Corta, Sin horno, Sin gluten, Airfryer y Thermomix viven
-   como accesos directos en la principal; en el panel quedan solo las
-   estrellas y los desplegables, sin duplicar chips. */
-const FILTROS = [["amarilla","★ Preferidas"],["azul","★ Versiones"]];
+/* Fit, ≤30 min, Corta, Sin horno, Sin gluten, Airfryer y Thermomix son
+   accesos directos en la principal y también chips del panel de filtros
+   (para usarlos al buscar/resultados, donde los accesos se ocultan);
+   en la principal el panel no los duplica, ver CSS body.en-principal. */
+const FILTROS = [["amarilla","★ Preferidas"],["azul","★ Versiones"],
+["fit","Fit","Fit · bajas en calorías"],["rapida","≤30 min","Rápida, 30 minutos o menos"],
+["corta","Corta"],["sinhorno","Sin horno"],["singluten","Sin gluten"],
+["airfryer","Airfryer"],["thermomix","Thermomix"]];
 function sincronizarChipsFiltro(){
   document.querySelectorAll("[data-f]").forEach(b=>{
     const on=filtrosOn.has(b.dataset.f);
@@ -1472,8 +1607,17 @@ $("q").addEventListener("focus",actualizarVeloBusqueda);
 $("q").addEventListener("click",actualizarVeloBusqueda);
 $("q").addEventListener("blur",()=>document.body.classList.remove("buscador-enfocado"));
 $("q").addEventListener("keydown",e=>{
-  if(e.key==="Escape"||e.key==="Enter"){ document.body.classList.remove("buscador-enfocado");
-    if(e.key==="Escape"){ e.preventDefault(); $("q").blur(); } }
+  if(e.key==="Escape"){ e.preventDefault();
+    document.body.classList.remove("buscador-enfocado"); $("q").blur(); }
+  /* Tecla Buscar/Enter del teclado móvil: enseña los resultados y
+     cierra el teclado, sin borrar lo escrito */
+  else if(e.key==="Enter"||e.key==="Search"){ e.preventDefault();
+    buscar(); document.body.classList.remove("buscador-enfocado"); $("q").blur(); }
+});
+/* Algunos teclados móviles mandan «search» en vez de Enter */
+$("q").addEventListener("search",()=>{
+  if($("q").value.trim()) buscar();
+  document.body.classList.remove("buscador-enfocado"); $("q").blur();
 });
 /* La cruz aparece solo cuando hay texto; borrar con atrás va letra a letra */
 document.addEventListener("input",e=>{
@@ -1654,6 +1798,23 @@ function ordenar(lista){
 let notaMinima=0;
 function cambiarNotaMinima(v){notaMinima=+v;if(vistaActual){mantenerFiltros=true;mostrar(vistaActual.ids,vistaActual.titulo,false,1);}}
 let porPagina=leerLS("recetasCeliaPorPagina",24); if(![12,24,48,96,0].includes(porPagina)) porPagina=24;
+/* Vista lista / 2 por fila en categorías y resultados, recordada */
+let vistaResultados=leerLS("recetasCeliaVistaResultados","lista");
+if(!["lista","dos"].includes(vistaResultados)) vistaResultados="lista";
+function botonesVista(){
+  const b=(v,txt,titulo)=>`<button type="button" data-vista="${v}" class="${vistaResultados===v?"on":""}" aria-pressed="${vistaResultados===v}" title="${titulo}" onclick="cambiarVistaResultados('${v}')">${txt}</button>`;
+  return `<span class="vista-toggle" role="group" aria-label="Vista de las recetas">${b("lista","☰ Lista","Ver en lista")}${b("dos","▦ 2 por fila","Ver dos por fila")}</span>`;
+}
+function cambiarVistaResultados(v){
+  if(!["lista","dos"].includes(v)) return;
+  vistaResultados=v; guardarLS("recetasCeliaVistaResultados",v);
+  document.querySelectorAll("#resultados .grid-resultados")
+    .forEach(g=>g.classList.toggle("vista-dos",v==="dos"));
+  document.querySelectorAll(".vista-toggle button").forEach(b=>{
+    const on=b.dataset.vista===v;
+    b.classList.toggle("on",on); b.setAttribute("aria-pressed",on);
+  });
+}
 function cambiarPorPagina(v){ porPagina=+v; guardarLS("recetasCeliaPorPagina",porPagina);
   if(vistaActual){ mantenerFiltros=true; mostrar(vistaActual.ids,vistaActual.titulo,false,1); } }
 function irPagina(n){ if(vistaActual){ mantenerFiltros=true; mostrar(vistaActual.ids,vistaActual.titulo,false,n); } }
@@ -1706,9 +1867,9 @@ function mostrar(ids,titulo,mantenerScroll,pagina,ruta){
   guardarOrden();
   $("resultados").innerHTML=`<a class="volver" role="button" tabindex="0" onclick="volver()">← Volver</a>
   <h2>${titulo}</h2>${(()=>{const l=LIBROS.find(x=>x.titulo===titulo);return l?`<p class="meta" style="margin:.1rem 0 .6rem;font-size:1.05rem">${l.autor}</p>`:"";})()}
-  <div class="barra-resultados"><p class="meta">${lista.length} recetas</p>${lista.length>1?'<span id="ordenSlot"></span>':""}</div>
+  <div class="barra-resultados"><p class="meta">${lista.length} recetas</p>${lista.length>1?botonesVista()+'<span id="ordenSlot"></span>':""}</div>
   ${lista.length?controlesPagina(pagina,paginas):""}
-  ${lista.length?`<div class="grid">${visibles.map(card).join("")}</div>`:`<p class="vacio">No hay recetas aquí todavía.</p>`}
+  ${lista.length?`<div class="grid grid-resultados${vistaResultados==="dos"?" vista-dos":""}">${visibles.map(card).join("")}</div>`:`<p class="vacio">No hay recetas aquí todavía.</p>`}
   ${paginas>1?controlesPagina(pagina,paginas):""}`;
   const huecoOrden=$("ordenSlot"); if(huecoOrden&&$("ordenarPor")) huecoOrden.appendChild($("ordenarPor"));
   actualizarFiltros();
@@ -1742,11 +1903,16 @@ function capturarVistaActual(){
       pagina:vistaActual.pagina||1,scroll:window.scrollY,vista:v||"",ruta:vistaActual.ruta,
       orden:$("orden")?$("orden").value:"libro"};
   }
-  return {tipo:"inicio",scroll:window.scrollY};
+  return {tipo:"inicio",scroll:window.scrollY,
+    abiertos:[...document.querySelectorAll("#inicio details")].filter(d=>d.open)
+      .map(d=>{const sm=d.querySelector(":scope > summary");
+        return sm?sm.textContent.replace(/[0-9]+/g,"").trim():"";}),
+    filas:capturarFilas()};
 }
 /* Historial del navegador: el gesto/botón atrás vuelve a la vista anterior
    dentro de la página y solo sale de la web desde la principal. */
 let nivelHistorial=0, navegandoHistorial=false, estadoHistorialActual={tipo:"inicio"};
+try{ history.scrollRestoration="manual"; }catch(e){}
 /* Enlaces profundos: copiar el enlace de arriba lleva al sitio donde estés.
    Principal sin hash; receta #receta/<id>; sección #seccion/<...>. */
 const RUTAS_ESPECIALES={menu:"menus-especiales",semanal:"menu-semanal",contacto:"contacto",
@@ -1894,9 +2060,27 @@ function registrarHistorial(estado,anterior){
     estadoHistorialActual=estado;
   }catch(e){}
 }
+let restauracionInicioPendiente=0;
+["touchstart","wheel","keydown"].forEach(ev=>
+  window.addEventListener(ev,()=>{ restauracionInicioPendiente++; },{passive:true}));
+function restaurarScrollInicio(destino){
+  const y=destino.scroll||0;
+  const aplicar=()=>{
+    if(destino.abiertos) document.querySelectorAll("#inicio details").forEach(d=>{
+      const sm=d.querySelector(":scope > summary");
+      const clave=sm?sm.textContent.replace(/[0-9]+/g,"").trim():"";
+      d.open=destino.abiertos.includes(clave); });
+    if(destino.filas) restaurarFilas(destino.filas);
+    window.scrollTo(0,y);
+  };
+  aplicar();
+  const id=++restauracionInicioPendiente;
+  requestAnimationFrame(()=>{ if(id===restauracionInicioPendiente) aplicar(); });
+  setTimeout(()=>{ if(id===restauracionInicioPendiente) aplicar(); },120);
+}
 function restaurarDestino(destino){
   apagarModoCocina();
-  if(!destino||destino.tipo==="inicio"){ volver(false,true); if(destino) window.scrollTo(0,destino.scroll||0); return; }
+  if(!destino||destino.tipo==="inicio"){ volver(false,true); if(destino) restaurarScrollInicio(destino); return; }
   if(destino.tipo==="ficha"){ ver(destino.id,true); return; }
   if(destino.tipo==="resultados"){
     if(destino.orden!==undefined) aplicarOrden(destino.orden);
@@ -1945,6 +2129,22 @@ try{ history.replaceState({tipo:"inicio",latelier:1,nivel:0},"",
 window.addEventListener("popstate",e=>{
   const estado=e.state;
   const textoBusqueda=$("q")?$("q").value:"";
+  /* Móvil: con el teclado abierto en el buscador principal, el primer
+     atrás/gesto atrás solo cierra el teclado: no sale de los resultados
+     ni borra la búsqueda. Se vuelve a poner la entrada de la vista en
+     la que estaba, así el segundo atrás ya navega como siempre. */
+  const qPrincipal=$("q");
+  if(qPrincipal&&document.activeElement===qPrincipal
+     &&window.matchMedia&&matchMedia("(pointer:coarse)").matches
+     &&estadoHistorialActual&&estadoHistorialActual.tipo
+     &&estadoHistorialActual.tipo!=="inicio"){
+    const vista=estadoHistorialActual, nivel=nivelHistorial;
+    qPrincipal.blur();
+    document.body.classList.remove("buscador-enfocado");
+    try{ history.pushState({...vista,latelier:1,nivel},"",hashDeEstado(vista)); }catch(err){}
+    nivelHistorial=nivel; estadoHistorialActual=vista;
+    return;
+  }
   navegandoHistorial=true;
   try{
     cerrarMenu();
@@ -2346,14 +2546,20 @@ function escalar(linea,f){
   return salida;
 }
 function aplicarFactor(f,origen){ if(!isFinite(f)||f<=0) return; factor=Math.min(20,Math.max(0.05,f)); origenFactor=origen||""; pintarIngredientes(); }
-function textoCantidadesModificadas(){
+function avisoTiemposConvertidor(){
+  return actual&&Math.abs(factor-1)>=0.005
+    ?"⚠ Los tiempos pueden variar según la cantidad: vigila la cocción.":"";
+}
+function textoCantidadesModificadas(incluirAvisoTiempos=true){
   if(!actual||Math.abs(factor-1)<0.005) return "";
   const racOrig=racionesEstimadas(actual), rac=Math.max(1,Math.round(racOrig*factor));
   let txt="Cantidades ×"+fmt(Math.round(factor*100)/100)+" modificadas";
   if(origenFactor) txt+=" · "+origenFactor;
   if(!/raciones/.test(origenFactor)) txt+=" · ≈ "+rac+(rac===1?" ración":" raciones");
   txt+=" (original ≈ "+racOrig+(racOrig===1?" ración":" raciones")+")";
-  txt+=" · ⚠ Los tiempos pueden variar según la cantidad: vigila la cocción.";
+  /* Arriba en la ficha solo se especifica la conversión; el aviso de
+     tiempos va abajo, en el procedimiento. Al compartir sí va entero. */
+  if(incluirAvisoTiempos) txt+=" · "+avisoTiemposConvertidor();
   return txt;
 }
 /* Procedimiento: solo cantidades con unidad explícita o sustantivo contable
@@ -2449,16 +2655,21 @@ function cantidadBase(linea){
   const reNum=new RegExp(RE_CANTIDAD.source,"gi"); let m;
   while((m=reNum.exec(linea))){
     if(esProtegido(linea,m.index,m.index+m[1].length,m[1])) continue;
-    const v=valorCantidad(m[1]);
+    let v=valorCantidad(m[1]);
     if(!isFinite(v)||v===0) continue;
     let unidad=(m[2]||"").trim().replace(/^de\s+/i,"");
-    if(!unidad){ // rango: 15-20 g → la unidad va tras el segundo número
-      const tras=linea.slice(m.index+m[0].length);
-      const rg=tras.match(new RegExp("^\\s*[-–—]\\s*"+RE_NUMERO+"\\s*(?:de\\s+)?("+UNIDADES+")\\b","i"));
-      if(rg) unidad=rg[1];
+    let fin=m.index+m[0].length;
+    if(!unidad){ // rango: 15-20 g / 2 o 3 cucharadas → punto medio y unidad tras el segundo número
+      const tras=linea.slice(fin);
+      const rg=tras.match(new RegExp("^\\s*(?:[-–—]|\\ba\\b|\\bo\\b)\\s*("+RE_NUMERO+")\\s*(?:de\\s+)?("+UNIDADES+")\\b","i"));
+      if(rg){ const v2=valorCantidad(rg[1]); if(isFinite(v2)&&v2>0) v=(v+v2)/2; unidad=rg[2]; fin+=rg[0].length; }
+      else{ // rango sin unidad de la lista: 2-3 cebollas, 1-2 limones
+        const rg2=tras.match(new RegExp("^\\s*[-–—]\\s*("+RE_NUMERO+")(?=\\s|$)","i"));
+        if(rg2){ const v2=valorCantidad(rg2[1]); if(isFinite(v2)&&v2>0) v=(v+v2)/2; fin+=rg2[0].length; }
+      }
     }
-    if(!unidad) unidad=unidadTras(linea,m.index+m[0].length);
-    candidatos.push({pos:m.index,valor:v,unidad});
+    if(!unidad) unidad=unidadTras(linea,fin);
+    candidatos.push({pos:m.index,fin,valor:v,unidad});
     break;
   }
   const rePal=new RegExp(RE_PALABRA.source,"gi");
@@ -2466,27 +2677,401 @@ function cantidadBase(linea){
     const antes=linea.slice(0,m.index), despues=linea.slice(m.index+m[0].length);
     if(!/(^|[:;,]\s*|\bo\s+|\by\s+|\bmás\s+|\bde\s+)$/i.test(antes)) continue;
     if(/^\s+(especias|colores)\b/i.test(despues)) continue;
-    
-    candidatos.push({pos:m.index,valor:PALABRAS_CANTIDAD[m[1].toLowerCase()],
-      unidad:unidadTras(linea,m.index+m[0].length)});
+    if(/^\s+(?:≈\s*)?\d/.test(despues)) continue; // «unos 200 g»: manda el número
+    let v=PALABRAS_CANTIDAD[m[1].toLowerCase()], fin=m.index+m[0].length;
+    const rg=despues.match(/^\s+(?:a|o)\s+(un cuarto|tres cuartos|media|medio|una|uno|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)\b/i);
+    if(rg&&PALABRAS_CANTIDAD[rg[1].toLowerCase()]!==undefined){
+      v=(v+PALABRAS_CANTIDAD[rg[1].toLowerCase()])/2; fin+=rg[0].length;
+    }
+    candidatos.push({pos:m.index,fin,valor:v,unidad:unidadTras(linea,fin)});
     break;
   }
   if(!candidatos.length) return null;
   candidatos.sort((a,b)=>a.pos-b.pos);
   const c=candidatos[0];
-  return {valor:c.valor,unidad:c.unidad};
+  return {valor:c.valor,unidad:c.unidad,pos:c.pos,fin:c.fin};
 }
-function modificablesDe(r){
-  // Una opción por ingrediente; las líneas compuestas se parten por comas.
-  const opciones=[];
-  for(const linea of r.ing){
-    if(/:\s*$/.test(linea.trim())) continue;
-    for(const trozo of linea.split(/,\s+|;\s+/)){
-      const c=cantidadBase(trozo);
-      if(c) opciones.push({etiqueta:trozo.trim(),valor:c.valor,unidad:c.unidad});
+/* Desplegable del convertidor: solo el nombre del producto, sin cantidad
+   ni unidad («leche de coco», no «800 ml de leche de coco»). Si el mismo
+   producto aparece en varios apartados (mantequilla 60 g + 40 g) sale una
+   sola opción sumada («mantequilla (total)», 100 g) y se recalcula toda la
+   receta según la cantidad total que se tenga de ese producto. */
+function partirTrozoIngrediente(linea){
+  // Parte por comas/punto y coma solo fuera de paréntesis: dentro suele ir
+  // la conversión o una nota, no otro ingrediente.
+  const trozos=[]; let profundidad=0, inicio=0;
+  for(let i=0;i<linea.length;i++){
+    const ch=linea[i];
+    if(ch==="(") profundidad++;
+    else if(ch===")") profundidad=Math.max(0,profundidad-1);
+    else if(profundidad===0&&(ch===","||ch===";")&&/\s/.test(linea[i+1]||"")){
+      trozos.push(linea.slice(inicio,i)); inicio=i+1;
     }
   }
+  trozos.push(linea.slice(inicio));
+  return trozos;
+}
+function limpiarSeccion(texto){
+  let s=String(texto||"").replace(/\([^)]*\)/g," ").replace(/:\s*$/,"")
+    .replace(/\s+/g," ").trim();
+  if(/^ejemplo\b/i.test(s)||/^opcional$/i.test(s)) return "";
+  if(s) s=s.charAt(0).toLowerCase()+s.slice(1);
+  return s.length<=45?s:"";
+}
+function limpiarNombreProducto(s){
+  let n=" "+String(s||"").replace(/\([^)]*\)/g," ").replace(/\([^)]*$/," ")
+    .replace(/(^|[^\d])[,;].*$/,"$1")+" ";
+  n=n.replace(/\s+\+\s+.*$/," ");
+  n=n.replace(/\s+(?:y|o)\s+(?:≈\s*)?\d.*$/," ");          // segundo ingrediente / alternativa con cantidad
+  n=n.replace(/\s+u\s+otr[oa]s?\b.*$/i," ");
+  n=n.replace(/:\s*(?:≈\s*)?\d.*$/," ");                    // desglose tras los dos puntos
+  n=n.replace(/\s+para\s+(?!(?:montar|todo uso|reposter[ií]a)\s*$).*$/i," ");
+  n=n.replace(/\s+y\s+un poco\b.*$/i," ");
+  n=n.replace(/\s+y\s+por\b.*$/i," ");
+  n=n.replace(/\s+que\s+.*$/i," ");
+  n=n.replace(/\s+\d+\s*(?:minutos?|horas?)\b.*$/i," ");
+  n=n.replace(/\s+de\s+(?:unos|unas|aprox\.?|≈)?\s*\d+(?:[.,]\d+)?\s*(?:kg|g|ml|l)\b.*$/i," "); // pollo entero de 1,5 kg
+  n=n.replace(/\s+por\s+(?:persona|personas|ración|racion|cabeza|tarro|pan|dumpling)\b.*$/i," ");
+  n=n.replace(/\s+(?:si|según|cuando)\s+.*$/i," ");
+  n=n.replace(/\s+o\s+[A-Za-zÁÉÍÓÚÑáéíóúñ].*$/," ");        // alternativa sin cantidad: cayena o chile
+  n=n.replace(/\b(?:al|del)\s+(\d+(?:\s*[-–]\s*\d+)?)\s*%/gi,"$1 %");
+  n=n.replace(/(\d+(?:\s*[-–]\s*\d+)?)\s*%\s*(?:MG|de materia grasa|materia grasa)?/gi,"$1 %");
+  n=n.replace(/\bde (?:buena |primera )?calidad\b/gi," ");
+  n=n.replace(/\s+tipo\s+(?:[A-ZÁÉÍÓÚÑ]|[«"]).*$/," ");
+  n=n.replace(/\bestilo griego\b/gi,"griego");
+  n=n.replace(/^\s*(?:(?:generosas?|colmad[oa]s?|rasas?|soperas?|dobles?|de postre|postre)\s+)+de\s+/i," ");
+  n=n.replace(/\breservad[oa]s?\b.*$/i," ");
+  n=n.replace(/\bnatural\s+(?=sin\b)/i," ");
+  n=n.replace(/\s+(?:de\s+)?tamaño\b.*$/i," ");
+  n=n.replace(/\s+calibre\b.*$/i," ");
+  // Frases que sí son el producto y no hay que desmontar
+  const protegidas=[["pan rallado","\u00011\u0001"],["coco rallado","\u00012\u0001"],
+    ["tomate triturado","\u00013\u0001"],["carne picada","\u00014\u0001"],
+    ["queso fresco","\u00015\u0001"],["levadura fresca","\u00016\u0001"],
+    ["pasta fresca","\u00017\u0001"],["crema fresca","\u00018\u0001"],
+    ["jamón cocido","\u00019\u0001"],["huevo cocido","\u000110\u0001"],
+    ["huevos cocidos","\u000111\u0001"],["almendra molida","\u000112\u0001"],
+    ["avellana molida","\u000113\u0001"],["café molido","\u000114\u0001"],
+    ["yogur natural","\u000115\u0001"],["tomate natural","\u000116\u0001"],
+    ["sal fina","\u000117\u0001"],["virgen extra","\u000118\u0001"]];
+  for(const [a,b] of protegidas) n=n.replace(new RegExp("\\b"+a+"\\b","gi"),b);
+  n=n.replace(/\b(fundid[oa]s?|derretid[oa]s?|bland[oa]s?|pomada|batid[oa]s?|montad[oa]s?|picad[oa]s?|trocead[oa]s?|rallad[oa]s?|pelad[oa]s?|lavad[oa]s?|cortad[oa]s?|laminad[oa]s?|exprimid[oa]s?|escurrid[oa]s?|remojad[oa]s?|hidratad[oa]s?|templad[oa]s?|tibi[oa]s?|calientes?|fr[ií][oa]s?|empapad[oa]s?|desmenuzad[oa]s?|triturad[oa]s?|molid[oa]s?|congelad[oa]s?|fermentad[oa]s?|cocinad[oa]s?|infusionad[oa]s?|limpi[oa]s?|espes[oa]s?|ya|grandes?|median[oa]s?|pequeñ[oa]s?|enter[oa]s?|madur[oa]s?|crud[oa]s?|fresc[oa]s?|en trozos|en dados|en rodajas|en juliana|en láminas|en laminas|en tiras|en cuartos|en mitades|sin piel|sin hueso|sin cáscara|con piel|a temperatura ambiente)\b/gi," ");
+  for(const [a,b] of protegidas) n=n.split(b).join(a);
+  n=n.replace(/\s+natural\s*$/i," ");
+  n=n.replace(/\s+(?:al gusto|aproximadamente|aprox\.?|opcional|reservad[oa]s?)\s*$/i," ");
+  if(!/virgen extra\s*$/i.test(n)) n=n.replace(/\s+extra\s*$/i," ");
+  n=n.replace(/\s+[SMLX]{1,3}(?:-[SMLX]{1,3})?\s*$/," ");   // huevos M, tamaño M-L ya fuera
+  n=n.replace(/[()]/g," ").replace(/\s+/g," ").trim().replace(/^de\s+/i,"")
+    .replace(/\s+(?:de|en|con|para)$/i,"").replace(/^[.,;:()]+|[.,;:()]+$/g,"").trim();
+  n=n.replace(/^(?:el|la|los|las|un|una|unos|unas)\s+/i,"");
+  if(!n||!/[A-Za-zÁÉÍÓÚÑáéíóúñ]/.test(n)) return "";
+  if(/^(?:para|por|con|en|de|a|al|del)\s/i.test(n)) return "";
+  if(/\b(?:cucharadas?|cucharaditas?|tazas?|vasos?|gramos?|mililitros?)\b/i.test(n)) return "";
+  if(/\d\s*(?:g|kg|mg|ml|cl|dl|l)\b/i.test(n)) return "";
+  if(["extra","opcional","gusto","mezcla","fresca","fresco","natural","entera","entero"].includes(norm(n))) return "";
+  if(n.length>60) n=n.slice(0,60).replace(/\s+\S*$/,"").trim();
+  // Nombre del producto en minúscula, salvo siglas (AOVE, T55…)
+  if(!/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ0-9]/.test(n)) n=n.charAt(0).toLowerCase()+n.slice(1);
+  return n;
+}
+const UNIDADES_CONOCIDAS=/^(?:kg|g|mg|gramos?|ml|cl|dl|l|litros?|mililitros?|oz|onzas?|libras?|lb|cucharadas?|cucharaditas?|cucharillas?|cdas?|cdtas?|tazas?|vasos?|vasitos?|tacitas?|copas?|cuencos?|dientes?|ramitas?|ramas?|ramilletes?|tallos?|hojas?|laminas?|rebanadas?|lonchas?|filetes?|trozos?|unidades?|piezas?|porciones?|huevos?|yemas?|claras?|pizcas?|pizquitas?|pellizcos?|chorros?|chorritos?|chorrazos?|punados?|punaditos?|gotas?|sobres?|latas?|botes?|paquetes?|cabezas?|manojos?|vainas?|tandas?|cubos?|cubitos?|pastillas?|bolsas?|tarros?|frascos?|botellas?|cucharones?|taquitos?|bolas?|poquitos?|pelines?|toques?|toquecitos?)$/;
+const CORTES_PRODUCTO=/^(?:pechugas?|muslos?|contramuslos?|alas?|alitas?|costillas?|chuletas?|piernas?|solomillos?|lomos?)$/;
+function nombreProductoDeTrozo(trozo,c){
+  const prefijo=trozo.slice(0,c.pos);
+  let resto=trozo.slice(c.fin).trim();
+  resto=resto.replace(/^\([^)]*\)\s*/,"").replace(/^\([^)]*\)\s*/,"").trim(); // (2 tazas) de nata
+  const unidadNorm=norm(c.unidad||"");
+  // Cantidad en palabra: la unidad aún va en el resto («una pizca de sal»)
+  if(UNIDADES_CONOCIDAS.test(unidadNorm)){
+    const reUnidad=new RegExp("^(?:de\\s+)?"+unidadNorm.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+
+      "(?:\\s+(?:soperas?|de postre|colmad[oa]s?|rasas?|generosas?|dobles?))?\\s+de\\s+","i");
+    // El resto conserva acentos; se compara sin ellos solo para la unidad
+    const restoNorm=norm(resto);
+    if(reUnidad.test(restoNorm)){
+      const m=restoNorm.match(reUnidad);
+      resto=resto.slice(m[0].length).trim();
+    }
+  }
+  const restoSinDe=resto.replace(/^de\s+/i,"").trim();
+  // Huevos, yemas y claras: el producto es eso, no lo que sigue
+  if(/^(?:huevos?|yemas?|claras?)$/.test(unidadNorm)){
+    const base=unidadNorm;
+    if(base!=="huevos"&&base!=="huevo"&&/^huevo\b/i.test(restoSinDe)) return base+" de huevo";
+    return base;
+  }
+  // Cortes: pechugas de pollo, costillas de cerdo…
+  if(CORTES_PRODUCTO.test(unidadNorm)&&/^de\s+/i.test(resto)){
+    const etiqueta=limpiarNombreProducto(c.unidad+" "+resto);
+    if(etiqueta) return etiqueta;
+  }
+  let producto=limpiarNombreProducto(restoSinDe);
+  // Zumo/ralladura/clara/yema de X: el producto es el zumo, la ralladura…
+  const prefijoParte=prefijo.match(/(zumo\s+y\s+ralladura|ralladura\s+y\s+zumo|zumo|jugo|ralladura|clara|yema)\s+de\s*$/i);
+  if(prefijoParte){
+    const base=(producto&&norm(producto)!==norm(c.unidad||""))?producto
+      :limpiarNombreProducto(singularizarPalabra(c.unidad||""));
+    if(base) return prefijoParte[1].toLowerCase()+" de "+base;
+  }
+  const prefijoParteVerde=prefijo.match(/(parte\s+[A-Za-zÁÉÍÓÚÑáéíóúñ]+)\s+de\s+(?:los|las|el|la)?\s*$/i);
+  if(prefijoParteVerde){
+    const base=producto||limpiarNombreProducto(c.unidad||"");
+    if(base) return prefijoParteVerde[1].toLowerCase()+" de "+base;
+  }
+  if(producto) return producto;
+  // Sin producto tras la cantidad: puede ser la propia unidad contable
+  // («1 cebolla grande», «2 limones») o ir delante («ajo en polvo: 2»,
+  // «codillo de cerdo de 1,2 kg», «todo el prefermento (450 g)»)
+  if(c.unidad&&!UNIDADES_CONOCIDAS.test(unidadNorm)&&
+     !/^(?:poco|toquecito|chorrito|chorro)$/.test(unidadNorm)){
+    const etiqueta=limpiarNombreProducto(c.unidad+" "+restoSinDe);
+    if(etiqueta) return etiqueta;
+  }
+  let delante=prefijo.replace(/\(\s*(?:≈|aprox\.?|unos|unas)?\s*$/i,"")
+    .replace(/:\s*$/,"").replace(/^\s*(?:≈|aproximadamente|unos|unas|o|y|más|mas)\s+/i,"")
+    .replace(/^\s*todo\s+(?:el|la)\s+/i,"").replace(/\s+de\s*$/i,"").trim();
+  if(/^(?:para|por)\s/i.test(delante)) return null;
+  const etiquetaDelante=limpiarNombreProducto(delante);
+  if(!etiquetaDelante) return null;
+  if(/:\s*$/.test(prefijo.trim())&&
+     ["salsa","masa","crema","relleno","base","cobertura","glaseado","pollo","tarta"].includes(norm(etiquetaDelante)))
+    return null;
+  return etiquetaDelante;
+}
+function claveProducto(etiqueta){
+  let n=norm(etiqueta).replace(/\s*\(total\)\s*$/,"")
+    .replace(/\s*\d+(?:[-–]\d+)?\s*%/g,"").replace(/\s+/g," ").trim();
+  const equivalencias={
+    "polvo de hornear":"levadura quimica","levadura de reposteria":"levadura quimica",
+    "royal":"levadura quimica","crema de leche":"nata","nata para montar":"nata",
+    "nata liquida":"nata","nata espesa":"nata","aceite de oliva virgen extra":"aceite de oliva",
+    "aove":"aceite de oliva","mantequilla sin sal":"mantequilla","azucar blanco":"azucar",
+    "azucar comun":"azucar","azucar normal":"azucar","harina de trigo":"harina",
+    "harina comun":"harina","harina normal":"harina","harina de todo uso":"harina",
+    "harina para todo uso":"harina","sal fina":"sal","sal comun":"sal","sal de mesa":"sal",
+    "cream cheese":"queso crema","levadura seca de panaderia":"levadura seca",
+    "levadura de panadero seca":"levadura seca","levadura deshidratada":"levadura seca",
+    "levadura seca instantanea":"levadura seca","levadura fresca de panaderia":"levadura fresca",
+    "canela molida":"canela","canela en polvo":"canela"};
+  if(equivalencias[n]) n=equivalencias[n];
+  return n.split(/\s+/).map(w=>norm(singularizarPalabra(w))).join(" ");
+}
+function unidadNormConvertidor(u){
+  let n=norm(u||"").replace(/\.$/,"").trim();
+  const mapa={gramos:"g",gramo:"g",mililitros:"ml",mililitro:"ml",litros:"l",litro:"l",
+    cdas:"cucharada",cda:"cucharada",cdtas:"cucharadita",cdta:"cucharadita",
+    uds:"unidad",ud:"unidad"};
+  if(mapa[n]) n=mapa[n];
+  n=n.replace(/\s+soperas?$/,"").replace(/\s+(?:colmad[oa]s?|rasas?|generosas?)$/,"");
+  if(/\s+de postre$/.test(n)) n=n.replace(/\s+de postre$/,"").replace(/^cucharada$/,"cucharadita");
+  return norm(singularizarPalabra(n));
+}
+function familiaUnidad(occ){
+  const u=unidadNormConvertidor(occ.unidad);
+  if(["g","kg","mg","oz","onza","lb","libra"].includes(u)) return "peso";
+  if(["ml","cl","dl","l"].includes(u)) return "volumen";
+  if(["cucharada","cucharadita","taza","vaso","pizca","pellizco","chorro","chorrito","punado"].includes(u)) return "cuchara";
+  return u||"sin-unidad";
+}
+function pesoPiezaProducto(occ){
+  const u=unidadNormConvertidor(occ.unidad), n=norm(occ.etiqueta);
+  if(u==="diente"&&/\bajo\b/.test(n)) return 5;
+  if(["cabeza","manojo","lata","sobre","paquete","bote","hoja","ramita","rama","vaina",
+      "rebanada","loncha","filete","tallo","lamina","bolsa","tarro","frasco","botella"].includes(u))
+    return null;
+  if(/^(?:huevos?)$/.test(n)) return 55;
+  if(/^yemas?( de huevo)?$/.test(n)) return 18;
+  if(/^claras?( de huevo)?$/.test(n)) return 33;
+  const par=(typeof PESO_PIEZA!=="undefined"?PESO_PIEZA:[]).find(([k])=>contieneCompra(n,k));
+  return par?par[1]:null;
+}
+function convertirCantidadA(occ,destino){
+  const u=unidadNormConvertidor(occ.unidad), d=unidadNormConvertidor(destino), v=occ.valor;
+  const n=norm(occ.etiqueta);
+  if(u===d) return {valor:v,aprox:false};
+  const enMl=()=>{ // equivalencia en ml de la cantidad, si se conoce
+    if(u==="ml") return {valor:v,aprox:false};
+    if(u==="cl") return {valor:v*10,aprox:false};
+    if(u==="dl") return {valor:v*100,aprox:false};
+    if(u==="l") return {valor:v*1000,aprox:false};
+    if(u==="cucharada") return {valor:v*15,aprox:true};
+    if(u==="cucharadita") return {valor:v*5,aprox:true};
+    if(u==="taza") return {valor:v*240,aprox:true};
+    if(u==="vaso") return {valor:v*200,aprox:true};
+    if(u==="chorro"||u==="chorrito") return {valor:v*15,aprox:true};
+    return null;
+  };
+  if(d==="g"){
+    if(u==="kg") return {valor:v*1000,aprox:false};
+    if(u==="mg") return {valor:v/1000,aprox:false};
+    if(u==="oz"||u==="onza") return {valor:v*28.35,aprox:true};
+    if(u==="lb"||u==="libra") return {valor:v*453.592,aprox:true};
+    if(u==="cucharada") return {valor:v*gramosCucharada(n),aprox:true};
+    if(u==="cucharadita") return {valor:v*gramosCucharada(n)/3,aprox:true};
+    if(u==="taza") return {valor:v*densidadTaza(n),aprox:true};
+    if(u==="vaso") return {valor:v*densidadTaza(n)*0.85,aprox:true};
+    if(u==="pizca"||u==="pellizco") return {valor:v*1,aprox:true};
+    if(u==="punado") return {valor:v*30,aprox:true};
+    const ml=enMl(); if(ml) return {valor:ml.valor,aprox:true};
+    const peso=pesoPiezaProducto(occ);
+    if(peso) return {valor:v*peso,aprox:true};
+    return null;
+  }
+  if(d==="ml"){
+    const ml=enMl(); if(ml) return ml;
+    if(u==="g") return {valor:v,aprox:true};
+    if(u==="kg") return {valor:v*1000,aprox:true};
+    return null;
+  }
+  return null;
+}
+function fusionarOcurrencias(lista){
+  const unidades=lista.map(o=>unidadNormConvertidor(o.unidad));
+  let destino;
+  if(unidades[0]&&unidades.every(u=>u===unidades[0])) destino=lista[0].unidad;
+  else if(lista.some(o=>familiaUnidad(o)==="volumen")&&
+          esLiquidoCompra(norm(lista[0].etiqueta))) destino="ml";
+  else if(lista.some(o=>familiaUnidad(o)==="peso")) destino="g";
+  else if(lista.some(o=>familiaUnidad(o)==="volumen")) destino="ml";
+  else if(lista.some(o=>familiaUnidad(o)==="cuchara"))
+    destino=esLiquidoCompra(norm(lista[0].etiqueta))?"ml":"g";
+  else destino=lista[0].unidad;
+  let total=0, aprox=false;
+  for(const occ of lista){
+    const conv=convertirCantidadA(occ,destino);
+    if(!conv||!isFinite(conv.valor)) return null;
+    total+=conv.valor; aprox=aprox||conv.aprox;
+  }
+  total=Math.round(total*100)/100;
+  const clave=claveProducto(lista[0].etiqueta);
+  const canonicas={nata:"nata","aceite de oliva":"aceite de oliva",
+    "levadura quimica":"levadura química","queso crema":"queso crema",
+    "levadura seca":"levadura seca",azucar:"azúcar",harina:"harina",sal:"sal",
+    mantequilla:"mantequilla",canela:"canela"};
+  const canonica=canonicas[clave];
+  const etiquetaBase=(canonica&&lista.some(o=>norm(o.etiqueta)!==norm(canonica)))
+    ?canonica:lista.map(o=>o.etiqueta).sort((a,b)=>a.length-b.length)[0];
+  const unidadDestino=(destino&&!["g","kg","mg","ml","cl","dl","l","oz","lb"]
+    .includes(unidadNormConvertidor(destino)))
+    ?ajustarNumeroPalabra(destino,/s$/i.test(destino)?2:1,total):destino;
+  return {etiqueta:etiquetaBase+" (total)",valor:total,unidad:unidadDestino,
+    original:lista.map(o=>o.original).join(" + "),seccion:"",veces:lista.length,
+    aprox,total:true};
+}
+function agruparModificables(ocurrencias){
+  const grupos=new Map(), orden=[];
+  ocurrencias.forEach((occ,i)=>{
+    const clave=occ.alternativa?"__alternativa_"+i+"__":claveProducto(occ.etiqueta);
+    if(!grupos.has(clave)){ grupos.set(clave,[]); orden.push(clave); }
+    grupos.get(clave).push(occ);
+  });
+  const opciones=[];
+  for(const clave of orden){
+    const lista=grupos.get(clave);
+    if(lista.length===1){ opciones.push({...lista[0],veces:1}); continue; }
+    const fusion=fusionarOcurrencias(lista);
+    if(fusion){ opciones.push(fusion); continue; }
+    // No todo se puede sumar (una lata y gramos, una cabeza y dientes…):
+    // se suma dentro de cada familia de unidad y el resto queda aparte
+    const porFamilia=new Map();
+    for(const occ of lista){
+      const fam=familiaUnidad(occ);
+      if(!porFamilia.has(fam)){ porFamilia.set(fam,[]); }
+      porFamilia.get(fam).push(occ);
+    }
+    for(const sub of porFamilia.values()){
+      if(sub.length===1) opciones.push({...sub[0],veces:1});
+      else{
+        const f=fusionarOcurrencias(sub);
+        if(f) opciones.push(f);
+        else sub.forEach(o=>opciones.push({...o,veces:1}));
+      }
+    }
+  }
+  // Si aún quedan dos opciones con el mismo nombre, se distingue por
+  // apartado o, si es el mismo, por la unidad en la que va
+  const repetidas=new Map();
+  opciones.forEach(o=>{
+    const k=norm(o.etiqueta);
+    if(!repetidas.has(k)) repetidas.set(k,[]);
+    repetidas.get(k).push(o);
+  });
+  for(const lista of repetidas.values()){
+    if(lista.length<2) continue;
+    const secciones=[...new Set(lista.map(o=>o.seccion).filter(Boolean))];
+    lista.forEach(o=>{
+      const detalle=(secciones.length>1&&o.seccion)?o.seccion:(o.unidad||o.seccion||"");
+      if(detalle) o.etiqueta=o.etiqueta+" ("+detalle+")";
+    });
+  }
   return opciones;
+}
+function modificablesDe(r){
+  // Una opción por producto; las líneas compuestas se parten por comas y
+  // el mismo producto repetido se suma en una sola opción total
+  const ocurrencias=[];
+  let seccion="";
+  for(const linea0 of r.ing){
+    const linea=String(linea0||"").trim();
+    if(!linea) continue;
+    if(/:\s*$/.test(linea)){ seccion=limpiarSeccion(linea); continue; }
+    let seccionLinea=seccion, anterior=null;
+    partirTrozoIngrediente(linea).forEach((trozo0,indice)=>{
+      let trozo=trozo0.trim();
+      if(!trozo) return;
+      if(/\bpor\s+(?:litro|unidad|pieza|porción|porcion)\b/i.test(trozo)||
+         /\bpor cada\s+(?:\d|litro|kg|g|ml)\b/i.test(trozo)){ anterior=null; return; }
+      const porUnidad=/\bpor\s+(?:persona|personas|ración|racion|cabeza|tarro|pan|dumpling)\b/i.test(trozo)||
+        /^por cada\s+(?:tarro|persona|ración|racion|cabeza|pan|dumpling)\b/i.test(trozo);
+      let seccionTrozo=seccionLinea;
+      const colon=trozo.indexOf(":");
+      if(colon>0&&colon<70){
+        const antes=trozo.slice(0,colon), despues=trozo.slice(colon+1).trim();
+        const cDespues=cantidadBase(despues), cAntes=cantidadBase(antes);
+        if(cDespues&&nombreProductoDeTrozo(despues,cDespues)&&
+           (!cAntes||/^ejemplo\b/i.test(antes.trim()))){
+          seccionTrozo=limpiarSeccion(antes)||seccionTrozo;
+          seccionLinea=seccionTrozo;
+          if(indice===0) seccion=seccionTrozo;
+          trozo=despues;
+        }
+      }
+      if(/^menos\b/i.test(trozo)){ anterior=null; return; } // resta, no es un ingrediente
+      const esMas=/^m[aá]s\b/i.test(trozo);
+      const esAlternativa=/^o\s+(?=\d|una?\b|media\b|medio\b)/i.test(trozo);
+      const c=cantidadBase(trozo);
+      if(!c){ anterior={sinCantidadTexto:trozo}; return; }
+      if(/^(?:personas?|raciones?)$/i.test(c.unidad||"")){ anterior=null; return; }
+      { // cantidad entre paréntesis tras una preparación: nota, no ingrediente
+        let profundidad=0;
+        for(let i=0;i<c.pos;i++){ if(trozo[i]==="(") profundidad++; else if(trozo[i]===")") profundidad--; }
+        if(profundidad>0){
+          const antesParen=trozo.slice(0,trozo.indexOf("(")).trim();
+          if(!antesParen||/^(?:tamizad|escurrid|trocead|picad|rallad|pelad|lavad|cortad|para\b|a temperatura|groseramente|finamente|muy\b)/i.test(antesParen)){
+            anterior=null; return;
+          }
+        }
+      }
+      let etiqueta=nombreProductoDeTrozo(trozo,c), unidad=c.unidad;
+      if(esMas&&anterior&&anterior.etiqueta&&
+         (!etiqueta||/^(?:extra|laminad|picad|para\b)/.test(norm(etiqueta)))){
+        etiqueta=anterior.etiqueta; // «110 g de mantequilla, más 17 g extra»
+        if(!unidad||/^(?:laminados?|picados?|extra)$/i.test(unidad)) unidad=anterior.unidad;
+      }
+      if(!etiqueta&&anterior&&anterior.sinCantidadTexto)
+        etiqueta=limpiarNombreProducto(anterior.sinCantidadTexto); // «dulce de leche, unos 200 g»
+      if(!etiqueta){ anterior=null; return; }
+      if(esAlternativa) etiqueta=etiqueta+" (alternativa)";
+      const occ={etiqueta,valor:c.valor,unidad,original:trozo0.trim(),
+        seccion:seccionTrozo,alternativa:esAlternativa,porUnidad};
+      ocurrencias.push(occ);
+      anterior=occ;
+    });
+  }
+  // Una cantidad por persona/tarro no es el total de la receta: solo se
+  // ofrece si todas las cantidades de la receta van por unidad
+  const utiles=ocurrencias.some(o=>!o.porUnidad)
+    ?ocurrencias.filter(o=>!o.porUnidad):ocurrencias;
+  return agruparModificables(utiles);
 }
 /* Pieza principal por peso: en recetas con una pieza entera con su peso
    («1 pollo entero de 1,5 kg», «1 pavo de 15 lb (6,8 kg)», «1 paletilla
@@ -2620,10 +3205,13 @@ function pintarIngredientes(){
   if(procEl&&actual) procEl.innerHTML=htmlPasosProcedimiento();
   $("factorTxt").textContent="× "+(Math.round(factor*100)/100).toString().replace(".",",");
   const avisoCant=$("avisoCantidades");
-  if(avisoCant){const txt=textoCantidadesModificadas();avisoCant.textContent=txt;avisoCant.hidden=!txt;}
+  if(avisoCant){const txt=textoCantidadesModificadas(false);avisoCant.textContent=txt;avisoCant.hidden=!txt;}
+  const avisoTiempos=$("avisoTiemposProcedimiento");
+  if(avisoTiempos){const txt=avisoTiemposConvertidor();avisoTiempos.textContent=txt;avisoTiempos.hidden=!txt;}
   const kc=$("kcalConvertidor");
   if(kc&&actual){const rac=Math.max(1,Math.round(racionesEstimadas(actual)*factor));
     kc.textContent=kcalRacion(actual)?("≈ "+rac+" raciones · ≈ "+kcalRacion(actual)+" kcal/ración · ≈ "+(kcalRacion(actual)*rac).toLocaleString("es")+" kcal en total"):"";}
+  document.querySelectorAll(".boton-revertir").forEach(b=>{b.disabled=Math.abs(factor-1)<0.005;});
 }
 
 
@@ -2999,14 +3587,15 @@ function htmlRelacionadas(r){
   </section>`;
 }
 const CLAVE_FORMULARIO="e84c6f1d-2fef-48c0-ae2f-2eb1cf0445e3";
-/* Aviso de problema/duda por receta, tras un «?» discreto al final de la
-   ficha: mismo formulario de contacto; título, id y autor van incluidos. */
+/* Aviso de problema/duda por receta, tras «? Ayuda» en la ficha (antes
+   de las relacionadas): mismo formulario de contacto; título, id y
+   autor van incluidos. */
 function htmlAvisoReceta(r){
   return `<div class="aviso-receta">
     <button class="boton-interrogacion" type="button" aria-expanded="false"
       aria-controls="panelAvisoReceta" aria-label="¿Un problema o una duda con esta receta?"
       title="¿Un problema o una duda con esta receta?"
-      onclick="alternarAvisoReceta(this)">?</button>
+      onclick="alternarAvisoReceta(this)"><span class="signo-ayuda" aria-hidden="true">?</span>Ayuda</button>
     <div class="panel-aviso-receta" id="panelAvisoReceta" hidden>
       <p class="titulo-aviso-receta">¿Un problema o una duda con esta receta?</p>
       <label>Tipo
@@ -3029,10 +3618,15 @@ function htmlAvisoReceta(r){
 }
 function alternarAvisoReceta(boton){
   const panel=document.getElementById("panelAvisoReceta"); if(!panel) return;
-  const abrir=panel.hidden;
-  panel.hidden=!abrir;
+  /* El estado manda por aria-expanded, no por hidden: durante el cierre
+     el panel sigue visible y un segundo toque debe reabrirlo. */
+  const abrir=boton.getAttribute("aria-expanded")!=="true";
   boton.setAttribute("aria-expanded",String(abrir));
-  if(abrir){ const tipo=document.getElementById("problemaTipo"); if(tipo) tipo.focus(); }
+  animarDesplegable(panel,abrir,()=>{
+    if(abrir&&boton.getAttribute("aria-expanded")==="true"){
+      const tipo=document.getElementById("problemaTipo"); if(tipo) tipo.focus();
+    }
+  });
 }
 async function enviarAvisoReceta(id){
   const r=R.find(x=>x.id===id); if(!r) return;
@@ -3094,25 +3688,28 @@ function ver(id,desdeVolver){
         style="width:4.5rem;padding:.45rem"></label>
       <button type="button" class="temporizador" onclick="temporizadorPropio(this)">Poner temporizador</button></span>
       <span class="aviso-compartir" id="avisoCompartir" role="status"></span> <span class="meta" id="avisoTemporizador" role="status"></span></p>
-    <details class="convertidor convertidor-plegado"><summary><b>Convertidor de cantidades</b> <span id="factorTxt">× 1</span> <span class="meta">(<span id="kcalConvertidor"></span>)</span></summary>
+    <details class="convertidor convertidor-plegado"><summary><span class="icono-vaso-medidor" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h11l-1.1 16a2 2 0 0 1-2 1.9H8.1a2 2 0 0 1-2-1.9L5 3.5Z" fill="#f7e6da" fill-opacity=".55"/><path d="M16 7.5h1.2a2.8 2.8 0 0 1 0 5.6h-1.6"/><path d="M6.2 10.5h8.9" stroke="#b07a5b"/><path d="M8.6 7.2h2.1M8.8 13.8h2.1M9 17h2.1" stroke="#b07a5b"/></svg></span><span class="texto-convertidor"><span class="titulo-convertidor"><b>Convertidor</b> <span id="factorTxt">× 1</span></span> <span class="meta">(<span id="kcalConvertidor"></span>)</span></span></summary>
       <div class="fila fila-convertidor"><button class="chip" onclick="aplicarFactor(0.5,'la mitad de la receta')">Mitad</button>
-      <button class="chip" onclick="aplicarFactor(1,'')">Original</button>
+      <button class="chip" onclick="revertirCantidades()">Original</button>
       <button class="chip" onclick="aplicarFactor(2,'el doble de la receta')">Doble</button>
-      <label>Quiero <input id="fx" type="number" step="1" min="1" value="${racionesEstimadas(actual)}" style="width:5rem"> raciones</label>
+      <label>Quiero <input id="fx" type="number" step="1" min="1" value="${racionesEstimadas(actual)}" style="width:5rem" onkeydown="if(event.key==='Enter'){event.preventDefault();this.closest('.fila').querySelector('.accion').click()}"> raciones</label>
       <button class="accion" onclick="const q=Math.max(1,Math.min(100,parseFloat(document.getElementById('fx').value)||${racionesEstimadas(actual)}));aplicarFactor(q/${racionesEstimadas(actual)},'para '+q+' raciones')">Aplicar</button></div>
       ${piezaActual?`<div class="fila fila-pieza"><label>Tengo ${piezaActual.articulo} ${piezaActual.nombre} de <input id="pesoPieza" type="number" step="0.1" min="0.1" max="30" placeholder="${fmt(piezaActual.kg)}" style="width:6rem" onkeydown="if(event.key==='Enter')desdePesoPieza()"> kg</label>
       <button class="accion" onclick="desdePesoPieza()">Recalcular todo</button>
+      <button type="button" class="chip boton-revertir" title="Volver a las cantidades originales" onclick="revertirCantidades()" disabled>Revertir</button>
       <span class="meta">La receta es para ${piezaActual.articulo} ${piezaActual.nombre} de ${fmt(piezaActual.kg)} kg: pon el peso del tuyo y se ajusta todo en proporción.</span></div>`:""}
-      ${modificables.length?`<div class="fila"><label>Tengo <input id="tengo" type="number" step="any" min="0" style="width:6rem">
-      <span id="unidadBase"></span> de</label>
-      <select id="ingBase" onchange="actualizarUnidad()">${modificables.map((o,x)=>`<option value="${x}">${o.etiqueta}</option>`).join("")}</select>
-      <button class="accion" onclick="desdeCantidad()">Recalcular todo</button></div>`:""}
+      ${modificables.length?`<div class="fila"><label>Tengo <input id="tengo" type="number" step="any" min="0" style="width:6rem" onkeydown="if(event.key==='Enter'){event.preventDefault();desdeCantidad()}">
+      <span id="unidadBase"></span></label>
+      <select id="ingBase" onchange="actualizarUnidad()">${modificables.map((o,x)=>`<option value="${x}">${escaparHtml(o.etiqueta)}</option>`).join("")}</select>
+      <button class="accion" onclick="desdeCantidad()">Recalcular todo</button>
+      <button type="button" class="chip boton-revertir" title="Volver a las cantidades originales" onclick="revertirCantidades()" disabled>Revertir</button></div>`:""}
     </details>
     ${procLargo?`<div class="saltos-receta"><button type="button" onclick="saltarAReceta('bloqueIngredientes')">↓ Ingredientes</button><button type="button" onclick="saltarAReceta('bloqueProcedimiento')">↓ Procedimiento</button></div>`:""}
     <div class="columnas">
       <div id="bloqueIngredientes"><h3>Ingredientes</h3><ul id="ing"></ul></div>
-      ${actual.proc.length?`<div id="bloqueProcedimiento" class="bloque-procedimiento${procLargo?" proc-largo":""}"><h3>Procedimiento</h3><ol id="proc">${htmlPasosProcedimiento()}</ol>${procLargo?`<button type="button" class="boton-ver-mas-proc" data-restantes="${pasosRestantes}" aria-expanded="false" aria-controls="proc" onclick="alternarProcedimientoLargo(this)">Ver los ${pasosRestantes} pasos restantes</button>`:""}</div>`:""}
+      ${actual.proc.length?`<div id="bloqueProcedimiento" class="bloque-procedimiento${procLargo?" proc-largo":""}"><h3>Procedimiento</h3><p class="aviso-cantidades aviso-tiempos-procedimiento" id="avisoTiemposProcedimiento" role="status" hidden></p><ol id="proc">${htmlPasosProcedimiento()}</ol>${procLargo?`<button type="button" class="boton-ver-mas-proc" data-restantes="${pasosRestantes}" aria-expanded="false" aria-controls="proc" onclick="alternarProcedimientoLargo(this)">Ver los ${pasosRestantes} pasos restantes</button>`:""}</div>`:""}
     </div>
+    ${actual.proc.length?"":`<p class="aviso-cantidades aviso-tiempos-procedimiento" id="avisoTiemposProcedimiento" role="status" hidden></p>`}
     ${htmlNotasTrucos(actual)}
     ${(actual.fuente||actual.enlace)?`<div class="fuente">${actual.fuente?"Fuente: "+actual.fuente:""}
     ${actual.enlace?`${actual.fuente?" · ":""}<a href="${actual.enlace}" target="_blank" rel="noopener">${actual.origen==="instagram"?"Ver vídeo":"Receta original"}</a>`:""}</div>`:""}
@@ -3121,8 +3718,8 @@ function ver(id,desdeVolver){
       <p class="meta" data-valoracion-nota="${actual.id}">${valoraciones[actual.id]?("Tu valoración: "+valoraciones[actual.id]+" de 5"):"Toca una estrella para valorar esta receta."}</p>
     </div>
     ${htmlTusNotas(actual)}
-    ${htmlRelacionadas(actual)}
     ${htmlAvisoReceta(actual)}
+    ${htmlRelacionadas(actual)}
   </div>`;
   pintarIngredientes(); actualizarUnidad(); window.scrollTo(0,0);
 }
@@ -3154,12 +3751,17 @@ function cargarImagenReceta(src){
     img.src=src;
   });
 }
-async function crearImagenReceta(){
+async function crearImagenesReceta(){
   const r=actual;
   /* Apaisada y compacta: cabecera con foto a la derecha y tres columnas
-     (ingredientes + procedimiento en dos columnas) en vez de una tira vertical. */
-  const ancho=1600, margen=64, anchoTexto=ancho-margen*2, hueco=36;
+     (ingredientes + procedimiento en dos columnas). Se dibuja al doble de
+     resolución (3200 px de ancho) para que el texto se lea nítido, y si la
+     receta es muy larga se parte en dos imágenes/páginas en vez de una
+     tira agobiante: página 1 con ingredientes y primera mitad del
+     procedimiento, página 2 con el resto a todo el ancho. */
+  const ancho=1600, margen=64, anchoTexto=ancho-margen*2, hueco=36, escala=2;
   const anchoIng=400, anchoPaso=(anchoTexto-anchoIng-hueco*2)/2;
+  const anchoPaso2=(anchoTexto-hueco)/2;
   const medida=document.createElement("canvas").getContext("2d");
   const fuenteTitulo='700 52px "Avenir Next","Segoe UI",system-ui,sans-serif';
   const fuenteMeta='400 29px "Avenir Next","Segoe UI",system-ui,sans-serif';
@@ -3170,87 +3772,142 @@ async function crearImagenReceta(){
   const anchoCabecera=anchoTexto-(img?anchoFoto+hueco:0);
   medida.font=fuenteTitulo;
   const titulo=envolverTexto(medida,r.t,anchoCabecera);
+  const tituloAncho=envolverTexto(medida,r.t,anchoTexto);
   const meta=[r.cat,r.ap,"Dificultad "+r.dif,r.tiempo||r.tiempoAprox].filter(Boolean).join(" · ");
   medida.font=fuenteMeta;
   const metaLineas=envolverTexto(medida,meta,anchoCabecera);
   const conversion=textoCantidadesModificadas();
   const conversionLineas=conversion?envolverTexto(medida,conversion,anchoCabecera):[];
+  const enlaceReceta="celiamartinp.github.io/latelierdecelia-mp/#receta/"+r.id;
+  const enlaceLineas=envolverTexto(medida,enlaceReceta,anchoTexto);
   medida.font=fuenteTexto;
   const ingredientes=ingredientesOrdenados(r).map(i=>envolverTexto(medida,"•  "+escalar(i,factor),anchoIng));
   const pasos=r.proc.map((paso,i)=>envolverTexto(medida,(i+1)+".  "+escalarProcedimiento(paso,factor),anchoPaso));
   const fuenteLineas=envolverTexto(medida,"Fuente: "+(r.fuente||"L’atelier de Celia")+(r.enlace?" · "+r.enlace:""),anchoTexto);
   const altoBloque=(bloques,extra)=>bloques.reduce((n,l)=>n+l.length*40+extra,0);
   const altoIng=54+altoBloque(ingredientes,9);
-  /* Procedimiento repartido en dos columnas seguidas, equilibradas por altura */
-  const totalPasos=altoBloque(pasos,13);
-  const colsPasos=[[],[]]; let acumulado=0;
-  for(const bloque of pasos){
-    const c=(acumulado<totalPasos/2||!colsPasos[0].length)?0:1;
-    colsPasos[c].push(bloque); acumulado+=bloque.length*40+13;
-  }
-  const altoPasos=54+Math.max(altoBloque(colsPasos[0],13),altoBloque(colsPasos[1],13));
   const altoCabecera=Math.max(46+titulo.length*62+16+metaLineas.length*39+
     (conversionLineas.length?10+conversionLineas.length*39:0),altoFoto);
-  let alto=margen+altoCabecera+34+Math.max(altoIng,altoPasos)+30;
-  alto+=fuenteLineas.length*39+44+3*39+margen;
-  const canvas=document.createElement("canvas");
-  canvas.width=ancho; canvas.height=Math.ceil(alto);
-  const ctx=canvas.getContext("2d");
-  ctx.fillStyle="#fffdf9"; ctx.fillRect(0,0,ancho,canvas.height);
-  ctx.fillStyle="#a06a7e"; ctx.fillRect(0,0,ancho,14);
-  let y=margen;
-  ctx.textBaseline="top";
-  ctx.fillStyle="#a06a7e"; ctx.font='700 25px "Avenir Next","Segoe UI",system-ui,sans-serif';
-  ctx.fillText("L’ATELIER DE CELIA · RECETAS",margen,y);
-  let yCab=y+46;
-  ctx.fillStyle="#463b31"; ctx.font=fuenteTitulo;
-  for(const linea of titulo){ctx.fillText(linea,margen,yCab);yCab+=62;}
-  yCab+=16; ctx.fillStyle="#93836f"; ctx.font=fuenteMeta;
-  for(const linea of metaLineas){ctx.fillText(linea,margen,yCab);yCab+=39;}
-  if(conversionLineas.length){yCab+=10;ctx.fillStyle="#a06a7e";
-    ctx.font='700 29px "Avenir Next","Segoe UI",system-ui,sans-serif';
-    for(const linea of conversionLineas){ctx.fillText(linea,margen,yCab);yCab+=39;}}
-  if(img){
-    const xFoto=margen+anchoCabecera+hueco;
-    const escala=Math.min(anchoFoto/img.naturalWidth,altoFoto/img.naturalHeight);
-    const w=img.naturalWidth*escala,h=img.naturalHeight*escala;
-    ctx.fillStyle="#fbf8f1"; ctx.fillRect(xFoto,y,anchoFoto,altoFoto);
-    ctx.drawImage(img,xFoto+(anchoFoto-w)/2,y+(altoFoto-h)/2,w,h);
-  }
-  y+=altoCabecera+34;
-  const pintarColumna=(cabecera,bloques,x,extra)=>{
-    let yy=y;
-    ctx.fillStyle="#a06a7e"; ctx.font=fuenteCabecera;
-    ctx.fillText(cabecera,x,yy); yy+=54;
-    ctx.fillStyle="#463b31"; ctx.font=fuenteTexto;
+  const altoPie=fuenteLineas.length*39+44+39+enlaceLineas.length*39+39;
+  /* Repartir bloques en dos columnas seguidas, equilibradas por altura */
+  const enDosColumnas=(bloques,extra)=>{
+    const total=altoBloque(bloques,extra), cols=[[],[]]; let acumulado=0;
     for(const bloque of bloques){
-      for(const linea of bloque){ctx.fillText(linea,x,yy);yy+=40;}
-      yy+=extra;
+      const c=(acumulado<total/2||!cols[0].length)?0:1;
+      cols[c].push(bloque); acumulado+=bloque.length*40+extra;
     }
-    return yy;
+    return cols;
   };
-  const yFin=Math.max(
-    pintarColumna("Ingredientes",ingredientes,margen,9),
-    pintarColumna("Procedimiento",colsPasos[0],margen+anchoIng+hueco,13),
-    pintarColumna("",colsPasos[1],margen+anchoIng+hueco*2+anchoPaso,13));
-  y=yFin+22; ctx.fillStyle="#93836f"; ctx.font=fuenteMeta;
-  for(const linea of fuenteLineas){ctx.fillText(linea,margen,y);y+=39;}
-  y+=16; ctx.fillStyle="#a06a7e"; ctx.font='700 28px "Avenir Next","Segoe UI",system-ui,sans-serif';
-  ctx.fillText("© Celia Martín Pérez · Todos los derechos reservados",margen,y); y+=39;
-  ctx.fillStyle="#93836f"; ctx.font=fuenteMeta;
-  ctx.fillText("celiamartinp.github.io/latelierdecelia-mp",margen,y); y+=39;
-  ctx.fillText("No copiar ni redistribuir sin permiso de Celia.",margen,y);
-  /* Marca de agua suave en diagonal por toda la imagen */
-  ctx.save();
-  ctx.translate(ancho/2,canvas.height/2); ctx.rotate(-Math.PI/7);
-  ctx.globalAlpha=0.13; ctx.fillStyle="#a06a7e";
-  ctx.font='700 46px "Avenir Next","Segoe UI",system-ui,sans-serif';
-  ctx.textAlign="center";
-  for(let wy=-canvas.height;wy<canvas.height;wy+=260)
-    for(let wx=-ancho;wx<=ancho;wx+=760)
-      ctx.fillText("© Celia Martín Pérez · L’atelier de Celia",wx,wy);
-  ctx.restore();
-  return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("No se pudo crear la imagen")),"image/png"));
+  const altoColumnas=cols=>54+Math.max(altoBloque(cols[0],13),altoBloque(cols[1],13));
+  const colsUna=enDosColumnas(pasos,13);
+  const altoUna=margen+altoCabecera+34+Math.max(altoIng,altoColumnas(colsUna))+30+altoPie+margen;
+  const dosPaginas=altoUna>2100&&pasos.length>1;
+  /* Corte que equilibra las dos páginas: si los ingredientes ya hacen
+     alta la primera, van menos pasos en ella y más en la segunda. */
+  const envolverDesde=c=>r.proc.slice(c).map((paso,i)=>
+    envolverTexto(medida,(c+i+1)+".  "+escalarProcedimiento(paso,factor),anchoPaso2));
+  let corte=pasos.length, pasos2=[];
+  if(dosPaginas){
+    let mejor=Infinity;
+    for(let c=1;c<pasos.length;c++){
+      const h1=Math.max(altoIng,altoColumnas(enDosColumnas(pasos.slice(0,c),13)));
+      const h2=altoColumnas(enDosColumnas(envolverDesde(c),13));
+      const coste=Math.max(h1,h2)+Math.abs(h1-h2)/10;
+      if(coste<mejor){mejor=coste;corte=c;}
+    }
+    pasos2=envolverDesde(corte);
+  }
+  const colsPagina1=enDosColumnas(pasos.slice(0,corte),13);
+  const colsPagina2=enDosColumnas(pasos2,13);
+  const altoCabecera2=46+tituloAncho.length*62+10+39;
+  const dibujarPagina=async(pagina)=>{
+    const esPrimera=pagina===1;
+    const altoCab=esPrimera?altoCabecera:altoCabecera2;
+    const altoContenido=esPrimera
+      ?Math.max(altoIng,altoColumnas(colsPagina1))
+      :altoColumnas(colsPagina2);
+    const alto=Math.ceil(margen+altoCab+34+altoContenido+30+altoPie+margen);
+    const canvas=document.createElement("canvas");
+    canvas.width=ancho*escala; canvas.height=alto*escala;
+    const ctx=canvas.getContext("2d");
+    ctx.scale(escala,escala);
+    ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality="high";
+    ctx.fillStyle="#fffdf9"; ctx.fillRect(0,0,ancho,alto);
+    ctx.fillStyle="#a06a7e"; ctx.fillRect(0,0,ancho,14);
+    let y=margen;
+    ctx.textBaseline="top";
+    ctx.fillStyle="#a06a7e"; ctx.font='700 25px "Avenir Next","Segoe UI",system-ui,sans-serif';
+    ctx.fillText("L’ATELIER DE CELIA · RECETAS",margen,y);
+    if(dosPaginas){
+      ctx.textAlign="right";
+      ctx.fillText("Página "+pagina+" de 2",ancho-margen,y);
+      ctx.textAlign="left";
+    }
+    let yCab=y+46;
+    ctx.fillStyle="#463b31"; ctx.font=fuenteTitulo;
+    for(const linea of (esPrimera?titulo:tituloAncho)){ctx.fillText(linea,margen,yCab);yCab+=62;}
+    if(esPrimera){
+      yCab+=16; ctx.fillStyle="#93836f"; ctx.font=fuenteMeta;
+      for(const linea of metaLineas){ctx.fillText(linea,margen,yCab);yCab+=39;}
+      if(conversionLineas.length){yCab+=10;ctx.fillStyle="#a06a7e";
+        ctx.font='700 29px "Avenir Next","Segoe UI",system-ui,sans-serif';
+        for(const linea of conversionLineas){ctx.fillText(linea,margen,yCab);yCab+=39;}}
+      if(img){
+        const xFoto=margen+anchoCabecera+hueco;
+        const escalaFoto=Math.min(anchoFoto/img.naturalWidth,altoFoto/img.naturalHeight);
+        const w=img.naturalWidth*escalaFoto,h=img.naturalHeight*escalaFoto;
+        ctx.fillStyle="#fbf8f1"; ctx.fillRect(xFoto,y,anchoFoto,altoFoto);
+        ctx.drawImage(img,xFoto+(anchoFoto-w)/2,y+(altoFoto-h)/2,w,h);
+      }
+    }else{
+      yCab+=10; ctx.fillStyle="#93836f"; ctx.font=fuenteMeta;
+      ctx.fillText("Procedimiento (continuación)",margen,yCab);
+    }
+    y+=altoCab+34;
+    const pintarColumna=(cabecera,bloques,x,extra)=>{
+      let yy=y;
+      ctx.fillStyle="#a06a7e"; ctx.font=fuenteCabecera;
+      ctx.fillText(cabecera,x,yy); yy+=54;
+      ctx.fillStyle="#463b31"; ctx.font=fuenteTexto;
+      for(const bloque of bloques){
+        for(const linea of bloque){ctx.fillText(linea,x,yy);yy+=40;}
+        yy+=extra;
+      }
+      return yy;
+    };
+    let yFin;
+    if(esPrimera){
+      yFin=Math.max(
+        pintarColumna("Ingredientes",ingredientes,margen,9),
+        pintarColumna("Procedimiento",colsPagina1[0],margen+anchoIng+hueco,13),
+        pintarColumna("",colsPagina1[1],margen+anchoIng+hueco*2+anchoPaso,13));
+    }else{
+      yFin=Math.max(
+        pintarColumna("Procedimiento",colsPagina2[0],margen,13),
+        pintarColumna("",colsPagina2[1],margen+anchoPaso2+hueco,13));
+    }
+    y=yFin+22; ctx.fillStyle="#93836f"; ctx.font=fuenteMeta;
+    for(const linea of fuenteLineas){ctx.fillText(linea,margen,y);y+=39;}
+    y+=16; ctx.fillStyle="#a06a7e"; ctx.font='700 28px "Avenir Next","Segoe UI",system-ui,sans-serif';
+    ctx.fillText("© Celia Martín Pérez · Todos los derechos reservados",margen,y); y+=39;
+    ctx.fillStyle="#93836f"; ctx.font=fuenteMeta;
+    for(const linea of enlaceLineas){ctx.fillText(linea,margen,y);y+=39;}
+    ctx.fillText("No copiar ni redistribuir sin permiso de Celia.",margen,y);
+    /* Marca de agua suave en diagonal por toda la imagen */
+    ctx.save();
+    ctx.translate(ancho/2,alto/2); ctx.rotate(-Math.PI/7);
+    ctx.globalAlpha=0.13; ctx.fillStyle="#a06a7e";
+    ctx.font='700 46px "Avenir Next","Segoe UI",system-ui,sans-serif';
+    ctx.textAlign="center";
+    for(let wy=-alto;wy<alto;wy+=260)
+      for(let wx=-ancho;wx<=ancho;wx+=760)
+        ctx.fillText("© Celia Martín Pérez · L’atelier de Celia",wx,wy);
+    ctx.restore();
+    return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("No se pudo crear la imagen")),"image/png"));
+  };
+  const blobs=[await dibujarPagina(1)];
+  if(dosPaginas) blobs.push(await dibujarPagina(2));
+  return blobs;
 }
 function descargarImagenReceta(blob,nombre){
   const url=URL.createObjectURL(blob);
@@ -3263,16 +3920,26 @@ async function compartirReceta(){
   const boton=$("botonCompartir"), aviso=$("avisoCompartir");
   boton.disabled=true; boton.textContent="Preparando imagen…"; aviso.textContent="";
   try{
-    const blob=await crearImagenReceta();
-    const nombre=(norm(actual.t).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"receta")+".png";
-    const archivo=new File([blob],nombre,{type:"image/png"});
-    if(navigator.canShare&&navigator.canShare({files:[archivo]})){
-      await navigator.share({files:[archivo],title:actual.t,
-        text:actual.t+" — L’atelier de Celia"+(textoCantidadesModificadas()?"\n"+textoCantidadesModificadas():"")+(actual.enlace?"\nVídeo/receta original: "+actual.enlace:"")+"\nhttps://celiamartinp.github.io/latelierdecelia-mp/"});
-      aviso.textContent="Receta compartida como imagen.";
-    }else{
-      descargarImagenReceta(blob,nombre);
-      aviso.textContent="Imagen de la receta descargada.";
+    const blobs=await crearImagenesReceta();
+    const base=(norm(actual.t).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"receta");
+    const archivos=blobs.map((blob,i)=>new File([blob],
+      base+(blobs.length>1?"-"+(i+1):"")+".png",{type:"image/png"}));
+    const enlace="https://celiamartinp.github.io/latelierdecelia-mp/#receta/"+actual.id;
+    let compartida=false;
+    if(navigator.canShare&&navigator.canShare({files:archivos})){
+      try{
+        await navigator.share({files:archivos,title:actual.t,
+          text:actual.t+" — L’atelier de Celia"+(textoCantidadesModificadas()?"\n"+textoCantidadesModificadas():"")+(actual.enlace?"\nVídeo/receta original: "+actual.enlace:"")+"\n"+enlace});
+        compartida=true;
+        aviso.textContent=archivos.length>1?"Receta compartida en 2 imágenes.":"Receta compartida como imagen.";
+      }catch(e){ if(e&&e.name==="AbortError") throw e; /* en PC puede fallar: se descarga */ }
+    }
+    if(!compartida){
+      for(let i=0;i<archivos.length;i++){
+        if(i) await new Promise(res=>setTimeout(res,400));
+        descargarImagenReceta(blobs[i],archivos[i].name);
+      }
+      aviso.textContent=archivos.length>1?"Imágenes de la receta descargadas (2 páginas).":"Imagen de la receta descargada.";
     }
   }catch(e){
     if(e&&e.name==="AbortError") aviso.textContent="";
@@ -3281,16 +3948,45 @@ async function compartirReceta(){
     if(boton&&document.contains(boton)){boton.disabled=false; boton.textContent="Compartir receta";}
   }
 }
+function unidadRedundante(o){
+  // «Tengo 2 huevos», no «2 huevos de huevos»: si la unidad ya es el
+  // producto, no se repite; si no, va delante («800 ml de leche de coco»)
+  if(!o||!o.unidad) return true;
+  const primera=o.etiqueta.replace(/\s*\(total\)$/,"").split(/\s+/)[0];
+  return unidadNormConvertidor(o.unidad)===norm(singularizarPalabra(primera));
+}
 function actualizarUnidad(){
   const sel=$("ingBase"); if(!sel) return;
   const o=modificablesActual[+sel.value];
-  $("unidadBase").textContent=o&&o.unidad?o.unidad:"";
+  $("unidadBase").textContent=o&&o.unidad&&!unidadRedundante(o)?o.unidad+" de":"";
   if(o) $("tengo").placeholder=fmt(o.valor);
 }
 function desdeCantidad(){
   const o=modificablesActual[+$("ingBase").value];
   const tengo=parseFloat(($("tengo").value||"").replace(",","."));
-  if(o&&tengo>0) aplicarFactor(tengo/o.valor,"recalculadas a partir de «"+o.etiqueta+"»");
+  if(!o||!(tengo>0)) return;
+  const producto=o.etiqueta.replace(/\s*\(total\)$/,"");
+  const productoSegunCantidad=cantidad=>{
+    const partes=producto.split(/\s+/);
+    partes[0]=ajustarNumeroPalabra(partes[0],/s$/i.test(partes[0])?2:1,cantidad);
+    return partes.join(" ");
+  };
+  const cantidadTxt=unidadRedundante(o)
+    ?fmt(tengo)+" "+productoSegunCantidad(tengo)
+    :fmt(tengo)+(o.unidad?" "+o.unidad:"")+" de "+producto;
+  const originalTxt=unidadRedundante(o)
+    ?fmt(o.valor)+" "+productoSegunCantidad(o.valor)
+    :fmt(o.valor)+(o.unidad?" "+o.unidad:"")+" de "+producto;
+  aplicarFactor(tengo/o.valor,o.total
+    ?"para "+cantidadTxt+" en total (la receta lleva "+(o.aprox?"≈ ":"")+originalTxt+" entre todos los apartados)"
+    :"para "+cantidadTxt+" (original "+originalTxt+")");
+}
+function revertirCantidades(){
+  // Vuelve a la receta original, también desde al lado de «Recalcular todo»
+  aplicarFactor(1,"");
+  const tengo=$("tengo"); if(tengo) tengo.value="";
+  const peso=$("pesoPieza"); if(peso) peso.value="";
+  const fx=$("fx"); if(fx&&actual) fx.value=racionesEstimadas(actual);
 }
 function desdePesoPieza(){
   if(!piezaActual) return;
@@ -4370,7 +5066,12 @@ function buscarDesdeMenu(v){
     verRes.hidden=!v.trim()&&!filtrosDesplegados;
 }
 $("qMenu").addEventListener("keydown",e=>{
-  if(e.key==="Enter"){ e.preventDefault(); cerrarMenu(); }
+  if(e.key==="Enter"||e.key==="Search"){ e.preventDefault();
+    buscarDesdeMenu($("qMenu").value); cerrarMenu(); $("qMenu").blur(); }
+});
+$("qMenu").addEventListener("search",()=>{
+  if($("qMenu").value.trim()) buscarDesdeMenu($("qMenu").value);
+  cerrarMenu(); $("qMenu").blur();
 });
 /* Idioma: se carga el traductor solo si Celia elige francés o inglés,
    para no cargar la página; traduce interfaz y recetas visibles. */
