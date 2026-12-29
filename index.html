@@ -1158,7 +1158,7 @@ chocolate:["cacao"],limón:["lima"],calabacín:["zucchini"],berenjena:[""],setas
 gambas:["langostinos","camarones"],cerdo:["puerco"],ternera:["res","vacuno"],pollo:[""],pistacho:[""],
 vainilla:[""],canela:[""],café:[""],matcha:["té verde"],caramelo:["dulce de leche"],merengue:[""],
 brioche:["pan de leche"],cookie:["galleta"],cookies:["galletas"],brownie:[""],mousse:["espuma"],
-flan:["pudín","pudin"],tarta:["pastel","cake","pie"],bizcocho:["cake","queque"],sopa:["crema","caldo"],
+flan:["pudín","pudin"],tarta:["pastel","cake","pie"],bizcocho:["cake","queque"],sopa:[],
 ensalada:[""],croqueta:[""],tortilla:[""],pizza:[""],hamburguesa:["burger"],salsa:["aderezo"],
 mayonesa:["mayo"],helado:["nieve"],pancakes:["tortitas","hotcakes"],tortitas:["pancakes"],
 crepes:["crepas","crêpes"],gofres:["waffles"],donuts:["dónuts","rosquillas"],croissant:["cruasán"],
@@ -1167,15 +1167,15 @@ madeleines:[],madeleine:[],madalenas:["magdalenas","madeleines"],madalena:["magd
 cupcakes:["magdalenas"],cheesecake:["tarta de queso"],
 "tarta de queso":["cheesecake"],salmón:[""],atún:[""],bacalao:[""],cordero:[""],panceta:["bacon","tocino"],
 bacon:["panceta","tocino"],jamón:[""],queso:[""],arroz:[""],pasta:[""],pan:[""],manzana:[""],pera:[""],
-plátano:["banana","banano"],mango:[""],coco:[""],almendra:[""],avellana:[""],nuez:["nueces","pecana"],
+plátano:["banana","banano"],mango:[""],coco:[""],almendra:[""],avellana:[""],nuez:["nueces"],
 /* Sinónimos en el otro sentido, francés/inglés básico y errores típicos */
 cruasan:["croissant"],croasan:["croissant"],waffles:["gofres"],waffle:["gofres"],gofre:["gofres"],
 frijoles:["judías"],alubias:["judías"],zucchini:["calabacín"],palta:["aguacate"],frutilla:["fresa"],
 banana:["plátano"],banano:["plátano"],"cream cheese":["queso crema"],langostinos:["gambas"],
 camarones:["gambas"],champiñones:["setas"],hongos:["setas"],papa:["patata"],lima:["limón"],
 cacao:["chocolate"],manteca:["mantequilla"],royal:["levadura"],fécula:["maicena"],tocino:["panceta","bacon"],
-pecana:["nuez","pecan","pécan"],pecan:["pecana","pécan"],"fruta de la pasión":["maracuyá","passion"],
-maracuyá:["fruta de la pasión"],passion:["fruta de la pasión"],anglaise:["inglesa"],inglesa:["anglaise"],
+pecana:["pecan","pécan"],pecan:["pecana","pécan"],"fruta de la pasión":["maracuyá","passion"],
+maracuyá:["fruta de la pasión","passion"],passion:["fruta de la pasión"],anglaise:["inglesa"],inglesa:["anglaise"],
 "dulce de leche":["caramelo"],"té verde":["matcha"],espuma:["mousse"],pudín:["flan"],
 queque:["bizcocho"],burger:["hamburguesa"],mayo:["mayonesa"],hotcakes:["pancakes","tortitas"],
 crepas:["crepes"],rosquillas:["donuts"],galleta:["cookie"],galletas:["cookies"],puerco:["cerdo"],
@@ -1192,7 +1192,7 @@ egg:["huevo"],eggs:["huevos"],milk:["leche"],chicken:["pollo"],cheese:["queso"],
 butter:["mantequilla"],flour:["harina"],cream:["nata"],apple:["manzana"],pear:["pera"],
 avocado:["aguacate"],potato:["patata"],carrot:["zanahoria"],mushroom:["setas","champiñones"],
 tuna:["atún"],rice:["arroz"],bread:["pan"],honey:["miel"],almond:["almendra"],hazelnut:["avellana"],
-walnut:["nuez"],peanut:["cacahuete"],jeffrey:["vendemiaire"],geoffrey:["vendemiaire"],quetin:["vendemiaire"],sal:[],crema:[]};
+walnut:["nuez"],peanut:["cacahuete"],jeffrey:["vendemiaire"],joffrey:["vendemiaire","geoffrey"],geoffrey:["vendemiaire"],quetin:["vendemiaire"],sal:[],crema:[]};
 const norm = s => (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
   .replace(/œ/g,"oe").replace(/æ/g,"ae").replace(/ß/g,"ss");
 
@@ -1220,6 +1220,23 @@ const PARES_FR_ES=[
 ["sucre glace","azucar glas"],["creme fraiche","crema agria"],["creme fraiche","nata agria"],
 ["fruit de la passion","fruta de la pasion"],["pomme de terre","patata"],["lait de coco","leche de coco"]
 ];
+/* Pares inglés/francés básicos que faltaban: salted caramel, coconut milk,
+   olive oil, huile d'olive, pâte feuilletée… */
+const PARES_EXTRA=[
+["salted","salado"],["salted","salada"],["salt","sal"],["pepper","pimienta"],
+["coconut","coco"],["olive","oliva"],["oil","aceite"],["huile","aceite"],
+["juice","zumo"],["extract","extracto"],["powdered sugar","azucar glas"],
+["baking powder","levadura quimica"],["baking powder","polvo de hornear"],
+["baking soda","bicarbonato"],["cornstarch","maicena"],["cornstarch","almidon de maiz"],["cornstarch","fecula"],["heavy cream","nata"],
+["whipped cream","chantilly"],["whipped cream","nata montada"],
+["sour cream","crema agria"],["sour cream","nata agria"],
+["pate feuilletee","hojaldre"],["poudre","polvo"],["molida","poudre"]
+];
+PARES_EXTRA.forEach(([a,b])=>{
+  const na=norm(a), nb=norm(b);
+  SINONIMOS[na]=[...new Set([...(SINONIMOS[na]||[]),nb])];
+  SINONIMOS[nb]=[...new Set([...(SINONIMOS[nb]||[]),na])];
+});
 PARES_FR_ES.forEach(([a,b])=>{
   const na=norm(a), nb=norm(b);
   SINONIMOS[na]=[...new Set([...(SINONIMOS[na]||[]),nb])];
@@ -1227,6 +1244,104 @@ PARES_FR_ES.forEach(([a,b])=>{
 });
 /* Las claves con acento (limón, judías…) deben casar con la búsqueda ya normalizada sin acentos */
 Object.keys(SINONIMOS).forEach(k=>{const nk=norm(k);if(nk!==k){SINONIMOS[nk]=[...new Set([...(SINONIMOS[nk]||[]),...SINONIMOS[k]])];delete SINONIMOS[k];}});
+/* Equivalentes de verdad en español/francés/inglés (y singular/plural):
+   cualquier miembro del grupo debe dar exactamente los mismos resultados,
+   como «waffle» = «gofre» = «gaufre». Se fusionan en ambos sentidos con
+   los sinónimos que ya tuviera cada miembro. No van aquí los términos más
+   amplios que otros (nata/chantilly, magdalenas/madeleines, tarta/pastel),
+   que siguen siendo búsquedas distintas a propósito. */
+const GRUPOS_EQUIVALENTES=[
+["gofre","gofres","waffle","waffles","gaufre","gaufres"],
+["crepe","crepes","crepa","crepas"],
+["donut","donuts","rosquilla","rosquillas"],
+["lasana","lasagne","lasagna"],
+["souffle","sufle"],
+["hamburguesa","hamburguesas","hamburger","hamburgers","burger","burgers"],
+["cookie","cookies","galleta","galletas","biscuit","biscuits"],
+["magdalena","magdalenas","madalena","madalenas"],
+["pancake","pancakes","tortita","tortitas","hotcake","hotcakes"],
+["croissant","croissants","cruasan","cruasanes","croasan"],
+["cheesecake","cheesecakes","tarta de queso","tartas de queso"],
+["tarta","tarte"],
+["chocolate","chocolat"],
+["mantequilla","manteca","beurre","butter"],
+["caramelo","caramel","dulce de leche"],
+["ternera","beef","boeuf","veau","res","vacuno"],
+["cerdo","pork","porc","puerco"],
+["pollo","chicken","poulet"],
+["cordero","lamb","agneau"],
+["pato","duck","canard"],
+["salmon","saumon"],
+["atun","tuna","thon"],
+["gambas","gamba","shrimp","camarones","camaron","langostinos","langostino","crevettes","crevette"],
+["mejillones","mejillon","mussels","moules"],
+["huevo","huevos","egg","eggs","oeuf","oeufs"],
+["leche","milk","lait"],
+["harina","flour","farine"],
+["azucar","sugar","sucre"],
+["sal","salt","sel"],
+["pimienta","pepper","poivre"],
+["queso","cheese","fromage"],
+["pan","bread","pain"],
+["ajo","garlic","ail"],
+["cebolla","onion","oignon"],
+["patata","patatas","potato","potatoes","papa","papas","pomme de terre"],
+["zanahoria","carrot","carotte"],
+["calabacin","zucchini","courgette"],
+["berenjena","eggplant","aubergine"],
+["champinon","champinones","champignon","champignons","mushroom","mushrooms","setas","seta","hongos","hongo"],
+["nuez","nueces","walnut","walnuts","noix"],
+["pecana","pecanas","pecan","pecans"],
+["almendra","almond","amande"],
+["avellana","hazelnut","noisette"],
+["pistacho","pistachio","pistache"],
+["cacahuete","peanut","arachide"],
+["fresa","fresas","strawberry","strawberries","fraise","frutilla"],
+["frambuesa","raspberry","framboise"],
+["arandano","arandanos","blueberry","blueberries","myrtille"],
+["manzana","apple","pomme"],
+["pera","pear","poire"],
+["platano","platanos","banana","banane","banano"],
+["pina","pinas","pineapple","ananas"],
+["limon","lemon","citron","lima","lime"],
+["naranja","orange"],
+["melocoton","peach","peche"],
+["albaricoque","apricot","abricot"],
+["cereza","cerise"],
+["vainilla","vanilla","vanille"],
+["canela","cinnamon","cannelle"],
+["cafe","coffee"],
+["miel","honey"],
+["coco","coconut"],
+["nata","cream"],
+["chantilly","whipped cream","nata montada"],
+["merengue","meringue"],
+["hojaldre","pate feuilletee","feuilletee","feuillete","puff pastry"],
+["mermelada","confiture","jam"],
+["helado","glace","ice cream","nieve"],
+["sorbete","sorbet"],
+["turron","nougat"],
+["sirope","sirop","almibar","syrup"],
+["fruta de la pasion","maracuya","passion","fruit de la passion","passion fruit"],
+["azucar glas","azucar glass","azucar impalpable","azucar lustre","sucre glace","icing sugar","powdered sugar","confectioners sugar"],
+["azucar moreno","azucar morena","brown sugar","cassonade","sucre roux","vergeoise"],
+["maicena","cornstarch","cornflour","almidon de maiz","fecula de maiz","fecula"],
+["bicarbonato","baking soda","bicarbonate de soude"],
+["levadura quimica","baking powder","polvo de hornear","levure chimique"],
+["levadura fresca","levadura seca","levadura de panadero","yeast","fresh yeast","dry yeast","levure boulangere"],
+["levadura","levure"],
+["queso crema","cream cheese"],
+["crema agria","nata agria","sour cream","creme fraiche"]
+];
+/* «helada» es adjetivo (agua helada), no el helado: clave propia sin
+   sinónimos para que no herede el grupo por una letra de diferencia */
+SINONIMOS.helada=[];
+GRUPOS_EQUIVALENTES.forEach(grupo=>{
+  const miembros=grupo.map(norm);
+  const union=new Set(miembros);
+  miembros.forEach(m=>(SINONIMOS[m]||[]).forEach(x=>{const nx=norm(x);if(nx)union.add(nx);}));
+  miembros.forEach(m=>{SINONIMOS[m]=[...union].filter(x=>x!==m);});
+});
 const $ = id => document.getElementById(id);
 let filtrosOn = new Set();
 let filtrosDesplegados=false, mantenerFiltros=false, animarFiltrosAlActualizar=false;
@@ -1910,7 +2025,12 @@ function capturarVistaActual(){
     filas:capturarFilas()};
 }
 /* Historial del navegador: el gesto/botón atrás vuelve a la vista anterior
-   dentro de la página y solo sale de la web desde la principal. */
+   dentro de la página y solo sale de la web desde la principal. La
+   profundidad se limita a 2 pasos (principal → categoría/búsqueda →
+   receta): a partir de ahí la vista nueva reemplaza la entrada actual en
+   vez de apilar otra, así mirar muchas recetas volviendo a la principal
+   no deja una pila larga que recorrer para salir/cerrar la pestaña. */
+const MAX_NIVEL_HISTORIAL=2;
 let nivelHistorial=0, navegandoHistorial=false, estadoHistorialActual={tipo:"inicio"};
 try{ history.scrollRestoration="manual"; }catch(e){}
 /* Enlaces profundos: copiar el enlace de arriba lleva al sitio donde estés.
@@ -2006,7 +2126,7 @@ function abrirDesdeHash(esEntradaNueva){
     estadoHistorialActual={tipo:"inicio"};
     return;
   }
-  if(esEntradaNueva) nivelHistorial++;
+  if(esEntradaNueva) nivelHistorial=Math.min(MAX_NIVEL_HISTORIAL,nivelHistorial+1);
   const estado=destino.tipo==="buscar"?{tipo:"resultados",ruta:destino.ruta}:destino;
   try{ history.replaceState({...estado,latelier:1,nivel:nivelHistorial},"",location.hash||hashDeEstado(estado)); }catch(e){}
   estadoHistorialActual=estado;
@@ -2054,8 +2174,14 @@ function registrarHistorial(estado,anterior){
     }else{
       if(anterior&&claveHistorial(anterior)===claveHistorial(estadoHistorialActual))
         history.replaceState({...anterior,latelier:1,nivel:nivelHistorial},"",hashDeEstado(anterior));
-      nivelHistorial++;
-      history.pushState({...estado,latelier:1,nivel:nivelHistorial},"",hashDeEstado(estado));
+      if(nivelHistorial>=MAX_NIVEL_HISTORIAL){
+        /* Ya hay 2 pasos guardados: la vista nueva ocupa el último en
+           vez de apilar otro, para que atrás salga pronto. */
+        history.replaceState({...estado,latelier:1,nivel:nivelHistorial},"",hashDeEstado(estado));
+      }else{
+        nivelHistorial++;
+        history.pushState({...estado,latelier:1,nivel:nivelHistorial},"",hashDeEstado(estado));
+      }
     }
     estadoHistorialActual=estado;
   }catch(e){}
@@ -2202,11 +2328,35 @@ const cacheAlternativas=new Map();
    que empieza por «in»); «caramel beurre sal» hereda salada/salado.
    Una letra cambiada/de más/de menos también casa («jeoffrey»→jeffrey→
    vendemiaire), solo desde 5 letras y con las dos primeras iguales. */
+/* Singular/plural de un término (última palabra si es una frase):
+   gofres→gofre, nueces→nuez, nuez→nueces, arroz→arroces, cookies→cookie */
+function variantesTermino(t){
+  if(!t) return [];
+  const partes=t.split(" "), u=partes[partes.length-1], vs=new Set();
+  const con=v=>partes.slice(0,-1).concat(v).join(" ");
+  if(u.length>4&&u.endsWith("ces")) vs.add(con(u.slice(0,-3)+"z"));
+  if(u.length>4&&u.endsWith("es")) vs.add(con(u.slice(0,-2)));
+  if(u.length>3&&u.endsWith("s")) vs.add(con(u.slice(0,-1)));
+  if(u.length>3&&u.endsWith("z")) vs.add(con(u.slice(0,-1)+"ces"));
+  if(u.length>3&&/[^aeiou]y$/.test(u)) vs.add(con(u.slice(0,-1)+"ies"));
+  vs.delete(t);
+  return [...vs];
+}
 function alternativasPalabra(w,parcial){
   const clave=w+(parcial?"|p":"");
   if(cacheAlternativas.has(clave)) return cacheAlternativas.get(clave);
   const esClave=Object.prototype.hasOwnProperty.call(SINONIMOS,w);
   const alts=new Set([w,...(SINONIMOS[w]||[])]);
+  /* Plural y género: «huevos» encuentra «1 huevo», «limones» el limón,
+     «caramelizado» la caramelizada y al revés, con sus sinónimos */
+  const variantes=[];
+  if(w.length>4&&w.endsWith("es")) variantes.push(w.slice(0,-2));
+  if(w.length>3&&w.endsWith("s")) variantes.push(w.slice(0,-1));
+  for(const [a,b] of [["ado","ada"],["ada","ado"],["ido","ida"],["ida","ido"],
+      ["oso","osa"],["osa","oso"],["ito","ita"],["ita","ito"]])
+    if(w.length>5&&w.endsWith(a)&&w!=="helado"&&w!=="helada")
+      variantes.push(w.slice(0,-a.length)+b);
+  variantes.forEach(v=>{ alts.add(v); (SINONIMOS[v]||[]).forEach(x=>alts.add(x)); });
   const heredar=k=>{
     /* Si k ya es sinónimo directo no se heredan los suyos (caramel no trae
        dulce de leche por heredar de caramelo) */
@@ -2216,7 +2366,7 @@ function alternativasPalabra(w,parcial){
   /* «pan» completo no hereda panceta aunque sea la última palabra */
   if((!esClave||parcial)&&w!=="pan"){
     const candidatas=Object.keys(SINONIMOS).filter(k=>!k.includes(" ")&&k!==w&&k.startsWith(w));
-    if(w.length>=4||(parcial&&w.length>=3)) candidatas.forEach(heredar);
+    if(w.length>=3) candidatas.forEach(heredar);
     else if(parcial&&w.length===2&&candidatas.length===1) candidatas.forEach(heredar);
   }
   if(w.length>=5&&!esClave){
@@ -2225,7 +2375,13 @@ function alternativasPalabra(w,parcial){
       if(distanciaUna(w,k)) heredar(k);
     }
   }
-  const lista=[...alts].filter(Boolean).map(norm);
+  /* Variantes de cada alternativa, no solo de lo buscado: el sinónimo
+     «gofres» debe encontrar también «gofre» en singular (y «nueces» la
+     «nuez», «crepas» la «crepe»…), o «waffle» daría menos que «gofre» */
+  /* Solo la variante, sin heredar sus sinónimos: si no, «muffin» heredaría
+     de «magdalena» hasta las madeleines y daría lo mismo que «magdalenas» */
+  [...alts].forEach(t=>variantesTermino(norm(t)).forEach(v=>alts.add(v)));
+  const lista=[...new Set([...alts].filter(Boolean).map(norm))];
   cacheAlternativas.set(clave,lista);
   return lista;
 }
@@ -2244,14 +2400,21 @@ function coincidePalabra(texto,w,textoTituloAutor,parcial){
   return false;
 }
 const PALABRAS_VACIAS=new Set(["de","la","el","los","las","con","sin","en","y","o","a","al","del",
-  "le","les","des","du","au","aux","et"]);
+  "le","les","des","du","au","aux","et","chez","sur","with","and","the","of","for"]);
 function palabrasBusqueda(q){
-  return q.split(/\s+/).filter(w=>w.length>1&&!PALABRAS_VACIAS.has(w));
+  /* Handles y guiones: «@chiara_serpaggi», «paris-brest» y «d'eyade» por palabras */
+  return q.split(/[^a-zñ0-9]+/).filter(w=>w.length>1&&!PALABRAS_VACIAS.has(w));
 }
 function coincideBusqueda(texto,q,textoTituloAutor){
   if(!q) return true;
-  if(q.includes(" ")&&SINONIMOS[q]!==undefined)
-    return [q,...SINONIMOS[q]].filter(Boolean).map(norm).some(t=>contieneTermino(texto,t,false));
+  /* Airfryer también a medias: «airf», «air fr», «freidora de a» */
+  if(/^(air ?f(r(y(e(r)?)?)?)?|airfryer|freidora( de( a(i(r(e)?)?)?)?)?)$/.test(q))
+    return texto.includes("airfryer air fryer");
+  if(q.includes(" ")&&SINONIMOS[q]!==undefined){
+    const terminos=new Set([q,...SINONIMOS[q]].filter(Boolean).map(norm));
+    [...terminos].forEach(t=>variantesTermino(t).forEach(v=>terminos.add(v)));
+    return [...terminos].some(t=>contieneTermino(texto,t,false));
+  }
   const palabras=palabrasBusqueda(q);
   if(!palabras.length) return coincidePalabra(texto,q,textoTituloAutor,false);
   /* La última palabra puede estar a medias: se trata como prefijo */
@@ -2260,7 +2423,10 @@ function coincideBusqueda(texto,q,textoTituloAutor){
 }
 /* Textos de búsqueda precalculados: teclear no debe recalcular las 991 fichas */
 const CACHE_BUSQUEDA=new Map(R.map(r=>[r.id,{
-  texto:norm(r.t+" "+(r.fuente||"")+" "+r.cat+" "+(r.ap||"")+" "+r.ing.join(" ")
+  /* La categoría ayuda («postres», «bebidas») pero sus tokens adjetivales o
+     genéricos inflaban: «salada» traía todo lo salado y «pasta» todo el
+     apartado de arroces; el apartado concreto (ap) sí se queda */
+  texto:norm(r.t+" "+(r.fuente||"")+" "+norm(r.cat).replace(/\b(salados|saladas|ensaladas|pasta|arroz|masas|platos)\b/g,"")+" "+(r.ap||"")+" "+r.ing.join(" ")
     +(r.airfryer?" airfryer air fryer freidora de aire":"")),
   tituloAutor:norm(r.t+" "+(r.fuente||"")),
   titulo:norm(r.t), autor:norm(r.fuente||"")
@@ -2275,6 +2441,10 @@ function relevanciaBusqueda(r,q){
   if(q.includes(" ")){
     if(c.titulo.startsWith(q)) puntos-=2;
     else if(c.titulo.includes(q)) puntos-=1;
+    /* «tarta queso»: la tarta de queso antes que la de jamón y queso */
+    const sec=terminos.join(" ");
+    if(tokTitulo.filter(t=>!PALABRAS_VACIAS.has(t)).join(" ").includes(sec)) puntos-=2;
+    else if(terminos.every(w=>tokTitulo.some(t=>t===w||t===w+"s"||t===w+"es"))) puntos-=1;
   }
   terminos.forEach((w,i)=>{
     const parcial=terminos.length>1&&i===terminos.length-1;
@@ -2317,7 +2487,7 @@ function buscar(mantenerBloqueFiltros){
   document.body.classList.remove("buscador-enfocado");
   animarFiltrosAlActualizar=!filtrosDesplegados;
   filtrosDesplegados=true;
-  const esAirfryer=["airfryer","air fryer","freidora de aire","freidora"].includes(q);
+  const esAirfryer=/^(air ?f(r(y(e(r)?)?)?)?|airfryer|freidora( de( a(i(r(e)?)?)?)?)?)$/.test(q);
   let lista=R.filter(r=>{
     const cache=CACHE_BUSQUEDA.get(r.id);
     if(esAirfryer){ if(!r.airfryer) return false; }
@@ -3711,7 +3881,7 @@ function ver(id,desdeVolver){
     </div>
     ${actual.proc.length?"":`<p class="aviso-cantidades aviso-tiempos-procedimiento" id="avisoTiemposProcedimiento" role="status" hidden></p>`}
     ${htmlNotasTrucos(actual)}
-    ${(actual.fuente||actual.enlace)?`<div class="fuente">${actual.fuente?"Fuente: "+actual.fuente:""}
+    ${(actual.fuente||actual.enlace)?`<div class="fuente">${actual.fuente?"Fuente: "+actual.fuente:""}${actual.paginaLibro?" · En el libro original está en la página "+actual.paginaLibro:""}
     ${actual.enlace?`${actual.fuente?" · ":""}<a href="${actual.enlace}" target="_blank" rel="noopener">${actual.origen==="instagram"?"Ver vídeo":"Receta original"}</a>`:""}</div>`:""}
     <div class="valoracion"><h3>Tu valoración</h3>
       <div class="estrellas" data-valoracion="${actual.id}">${[1,2,3,4,5].map(n=>`<button type="button" class="${n<=(valoraciones[actual.id]||0)?"on":""}" aria-label="Valorar con ${n} de 5" onclick="valorar('${actual.id}',${n})">★</button>`).join("")}</div>
@@ -3783,7 +3953,7 @@ async function crearImagenesReceta(){
   medida.font=fuenteTexto;
   const ingredientes=ingredientesOrdenados(r).map(i=>envolverTexto(medida,"•  "+escalar(i,factor),anchoIng));
   const pasos=r.proc.map((paso,i)=>envolverTexto(medida,(i+1)+".  "+escalarProcedimiento(paso,factor),anchoPaso));
-  const fuenteLineas=envolverTexto(medida,"Fuente: "+(r.fuente||"L’atelier de Celia")+(r.enlace?" · "+r.enlace:""),anchoTexto);
+  const fuenteLineas=envolverTexto(medida,"Fuente: "+(r.fuente||"L’atelier de Celia")+(r.paginaLibro?" · En el libro original está en la página "+r.paginaLibro:"")+(r.enlace?" · "+r.enlace:""),anchoTexto);
   const altoBloque=(bloques,extra)=>bloques.reduce((n,l)=>n+l.length*40+extra,0);
   const altoIng=54+altoBloque(ingredientes,9);
   const altoCabecera=Math.max(46+titulo.length*62+16+metaLineas.length*39+
