@@ -1524,10 +1524,155 @@ function moverFiltros(alMenu){
   etiquetasFiltrosSegunPantalla();
 }
 function alternarFiltros(){ moverFiltros(false); filtrosDesplegados=!filtrosDesplegados; actualizarFiltros(true); }
+/* VELO_BUSQUEDA_INICIO */
+/* Móvil, buscador principal vacío: una entrada centinela en el historial
+   para que atrás vaya por etapas y no salga de la página de golpe:
+   atrás 1 quita el teclado (el velo se queda), atrás 2 quita el velo
+   sin salir, atrás 3 ya sale/navega como siempre. Etapa 2 = velo +
+   teclado, etapa 1 = solo velo, etapa 0 = sin velo. */
+let etapaVeloBusqueda=0, baseVeloBusqueda=null, nivelBaseVeloBusqueda=0,
+    idVeloBusqueda=0, consumiendoVeloBusqueda=0,
+    alturaMinimaViewportBusqueda=null, anchoViewportBusqueda=null;
+function esBuscadorMovil(){
+  return !!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);
+}
+function estadoCentinelaVelo(){
+  return {tipo:"buscador-velo",latelier:1,nivel:nivelBaseVeloBusqueda,
+    veloId:idVeloBusqueda,base:baseVeloBusqueda};
+}
 function actualizarVeloBusqueda(){
   const q=$("q");
-  document.body.classList.toggle("buscador-enfocado",!!q&&document.activeElement===q&&!q.value.trim());
+  document.body.classList.toggle("buscador-enfocado",
+    !!q&&!q.value.trim()&&(etapaVeloBusqueda>0||document.activeElement===q));
 }
+function anotarViewportBusqueda(){
+  const vv=window.visualViewport;
+  alturaMinimaViewportBusqueda=vv?vv.height:window.innerHeight;
+  anchoViewportBusqueda=vv?vv.width:window.innerWidth;
+}
+function activarVeloBusqueda(reemplazarActual){
+  const q=$("q");
+  if(!q||q.value.trim()||!esBuscadorMovil()){ actualizarVeloBusqueda(); return; }
+  if(etapaVeloBusqueda===1){
+    /* Toca otra vez el buscador: vuelve el teclado, misma entrada */
+    etapaVeloBusqueda=2; anotarViewportBusqueda(); actualizarVeloBusqueda(); return;
+  }
+  if(etapaVeloBusqueda===2){ actualizarVeloBusqueda(); return; }
+  baseVeloBusqueda={...(estadoHistorialActual||{tipo:"inicio"})};
+  nivelBaseVeloBusqueda=nivelHistorial||0;
+  idVeloBusqueda++; etapaVeloBusqueda=2; anotarViewportBusqueda();
+  try{
+    if(reemplazarActual)
+      history.replaceState(estadoCentinelaVelo(),"",hashDeEstado(baseVeloBusqueda));
+    else
+      history.pushState(estadoCentinelaVelo(),"",hashDeEstado(baseVeloBusqueda));
+  }catch(e){ etapaVeloBusqueda=0; }
+  actualizarVeloBusqueda();
+}
+/* Cierre a mano (toque en el velo, Escape, filtros/menú/micrófono):
+   se consume la entrada centinela volviendo a la vista base sin
+   re-renderizarla. Con «reemplazar» (tecla Buscar con el buscador
+   vacío, ya en la principal) la centinela se convierte en la base. */
+function cerrarVeloBusquedaManual(modo){
+  if(!etapaVeloBusqueda){
+    document.body.classList.remove("buscador-enfocado"); return;
+  }
+  etapaVeloBusqueda=0; alturaMinimaViewportBusqueda=null;
+  document.body.classList.remove("buscador-enfocado");
+  try{
+    if(modo==="reemplazar"){
+      history.replaceState({...(baseVeloBusqueda||{tipo:"inicio"}),latelier:1,
+        nivel:nivelBaseVeloBusqueda},"",hashDeEstado(baseVeloBusqueda||{tipo:"inicio"}));
+      estadoHistorialActual=baseVeloBusqueda||{tipo:"inicio"};
+      nivelHistorial=nivelBaseVeloBusqueda;
+    }else{
+      consumiendoVeloBusqueda++;
+      history.back();
+    }
+  }catch(e){ if(modo!=="reemplazar") consumiendoVeloBusqueda--; }
+}
+/* Desenfocar sin cerrar a mano (atrás del sistema que solo cierra el
+   teclado, o botón de ocultar teclado): se va el teclado y el velo
+   se queda hasta el siguiente atrás. */
+function desenfocarBuscadorPrincipal(){
+  if(etapaVeloBusqueda===2){
+    etapaVeloBusqueda=1; alturaMinimaViewportBusqueda=null;
+  }
+  actualizarVeloBusqueda();
+}
+/* Si el atrás del sistema cierra el teclado sin desenfocar, el
+   viewport visual crece de golpe: eso también es la etapa 1. */
+function vigilarTecladoBusqueda(){
+  const q=$("q");
+  if(!esBuscadorMovil()||etapaVeloBusqueda!==2||!q||document.activeElement!==q) return;
+  const vv=window.visualViewport;
+  const alto=vv?vv.height:window.innerHeight;
+  const ancho=vv?vv.width:window.innerWidth;
+  if(anchoViewportBusqueda&&Math.abs(ancho-anchoViewportBusqueda)>50){
+    anchoViewportBusqueda=ancho; alturaMinimaViewportBusqueda=alto; return;
+  }
+  anchoViewportBusqueda=ancho;
+  if(alturaMinimaViewportBusqueda===null||alto<alturaMinimaViewportBusqueda)
+    alturaMinimaViewportBusqueda=alto;
+  else if(alto-alturaMinimaViewportBusqueda>120){
+    etapaVeloBusqueda=1; alturaMinimaViewportBusqueda=null;
+    q.blur(); actualizarVeloBusqueda();
+  }
+}
+if(window.visualViewport)
+  window.visualViewport.addEventListener("resize",vigilarTecladoBusqueda);
+window.addEventListener("resize",vigilarTecladoBusqueda);
+/* Filtros, menú y micrófono quedan sobre el velo: tocarlos lo cierra
+   del todo (si no, el panel de filtros quedaría tapado por el velo) */
+document.addEventListener("pointerdown",e=>{
+  if(etapaVeloBusqueda>0&&e.target.closest&&
+     e.target.closest("#botonMenu,.buscador .microfono,.buscador .boton-filtros"))
+    cerrarVeloBusquedaManual();
+},true);
+/* Atrás/adelante con el velo puesto. Devuelve true si ya está hecho
+   y no hay que restaurar ninguna vista. */
+function gestionarAtrasVeloBusqueda(estado){
+  if(consumiendoVeloBusqueda>0){
+    /* Vuelta a la vista base tras cerrar el velo a mano: la vista ya
+       es esa, no se re-renderiza nada */
+    consumiendoVeloBusqueda--;
+    estadoHistorialActual=baseVeloBusqueda||estadoHistorialActual;
+    nivelHistorial=nivelBaseVeloBusqueda;
+    return true;
+  }
+  if(estado&&estado.tipo==="buscador-velo"){
+    /* Adelante hasta la centinela: velo sin teclado */
+    baseVeloBusqueda=estado.base||{tipo:"inicio"};
+    nivelBaseVeloBusqueda=estado.nivel||0;
+    idVeloBusqueda=estado.veloId||idVeloBusqueda;
+    etapaVeloBusqueda=1; alturaMinimaViewportBusqueda=null;
+    estadoHistorialActual=baseVeloBusqueda;
+    nivelHistorial=nivelBaseVeloBusqueda;
+    const q=$("q"); if(q&&document.activeElement===q) q.blur();
+    actualizarVeloBusqueda();
+    return true;
+  }
+  if(!etapaVeloBusqueda) return false;
+  const q=$("q");
+  if(etapaVeloBusqueda===2&&q&&document.activeElement===q){
+    /* El navegador ha navegado en vez de cerrar el teclado:
+       este atrás solo quita el teclado, el velo se queda y se
+       repone la centinela para que el siguiente quite el velo */
+    etapaVeloBusqueda=1; alturaMinimaViewportBusqueda=null;
+    q.blur(); actualizarVeloBusqueda();
+    try{ history.pushState(estadoCentinelaVelo(),"",hashDeEstado(baseVeloBusqueda)); }
+    catch(e){}
+    return true;
+  }
+  /* Teclado ya cerrado: este atrás solo quita el velo, sin salir
+     de la página ni cambiar de vista; el siguiente ya navega */
+  etapaVeloBusqueda=0; alturaMinimaViewportBusqueda=null;
+  document.body.classList.remove("buscador-enfocado");
+  estadoHistorialActual=baseVeloBusqueda||estadoHistorialActual;
+  nivelHistorial=nivelBaseVeloBusqueda;
+  return true;
+}
+/* VELO_BUSQUEDA_FIN */
 function alternarFiltrosDesdeMenu(){
   /* Ahí mismo, en el lateral: ni cerrar el menú ni saltar a la principal */
   moverFiltros(true);
@@ -1718,21 +1863,21 @@ document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{
   sincronizarChipsFiltro();
   animarChip(b); buscar(true);});
 $("q").oninput = buscar; $("dificultad").onchange = ()=>buscar(true);
-$("q").addEventListener("focus",actualizarVeloBusqueda);
-$("q").addEventListener("click",actualizarVeloBusqueda);
-$("q").addEventListener("blur",()=>document.body.classList.remove("buscador-enfocado"));
+$("q").addEventListener("focus",()=>activarVeloBusqueda());
+$("q").addEventListener("click",()=>activarVeloBusqueda());
+$("q").addEventListener("blur",desenfocarBuscadorPrincipal);
 $("q").addEventListener("keydown",e=>{
   if(e.key==="Escape"){ e.preventDefault();
-    document.body.classList.remove("buscador-enfocado"); $("q").blur(); }
+    cerrarVeloBusquedaManual(); $("q").blur(); }
   /* Tecla Buscar/Enter del teclado móvil: enseña los resultados y
-     cierra el teclado, sin borrar lo escrito */
+     cierra el teclado y el velo, sin borrar lo escrito */
   else if(e.key==="Enter"||e.key==="Search"){ e.preventDefault();
-    buscar(); document.body.classList.remove("buscador-enfocado"); $("q").blur(); }
+    buscar(); cerrarVeloBusquedaManual("reemplazar"); $("q").blur(); }
 });
 /* Algunos teclados móviles mandan «search» en vez de Enter */
 $("q").addEventListener("search",()=>{
   if($("q").value.trim()) buscar();
-  document.body.classList.remove("buscador-enfocado"); $("q").blur();
+  cerrarVeloBusquedaManual("reemplazar"); $("q").blur();
 });
 /* Primer toque fuera del buscador: solo quita el velo y el teclado,
    sin activar la categoría que haya debajo; el segundo ya navega */
@@ -1753,7 +1898,7 @@ $("veloBusqueda").addEventListener("pointerup",e=>{
   e.preventDefault();
   veloBusquedaCierrePendiente=true;
   setTimeout(()=>{ veloBusquedaCierrePendiente=false; },600);
-  document.body.classList.remove("buscador-enfocado");
+  cerrarVeloBusquedaManual();
   $("q").blur();
 });
 $("veloBusqueda").addEventListener("pointercancel",()=>{ veloBusquedaInicio=null; });
@@ -2025,7 +2170,7 @@ function limpiarEstadoBusqueda(){
   ["fCategoria","fOrigen","fTiempo","fKcal","fNota","dificultad"].forEach(id=>{if($(id))$(id).value="";});
   filtrosOn.clear();
   sincronizarChipsFiltro();
-  document.body.classList.remove("buscador-enfocado");
+  if(!etapaVeloBusqueda) document.body.classList.remove("buscador-enfocado");
   sincronizarCrucesBusqueda();
 }
 let volverFichaA=null;
@@ -2142,6 +2287,9 @@ function destinoDesdeHash(){
   return null;
 }
 function abrirDesdeHash(esEntradaNueva){
+  /* La entrada centinela del velo se convierte en este destino */
+  etapaVeloBusqueda=0; alturaMinimaViewportBusqueda=null;
+  document.body.classList.remove("buscador-enfocado");
   const destino=destinoDesdeHash();
   if(!destino){ /* hash desconocido: principal, sin hash */
     try{ history.replaceState({tipo:"inicio",latelier:1,nivel:nivelHistorial},"",
@@ -2192,6 +2340,23 @@ function claveHistorial(e){
 function registrarHistorial(estado,anterior){
   if(navegandoHistorial||!estado) return;
   try{
+    if(etapaVeloBusqueda>0){
+      /* La centinela del velo es la entrada actual: si la vista nueva
+         es otra (p. ej. al teclear la búsqueda), la ocupa ella y el
+         velo se va; atrás vuelve a la vista base de debajo. Si es la
+         misma vista, solo se actualiza la base y el velo se queda. */
+      if(claveHistorial(estado)===claveHistorial(baseVeloBusqueda)){
+        baseVeloBusqueda=estado; estadoHistorialActual=estado;
+        history.replaceState(estadoCentinelaVelo(),"",hashDeEstado(estado));
+      }else{
+        etapaVeloBusqueda=0; alturaMinimaViewportBusqueda=null;
+        document.body.classList.remove("buscador-enfocado");
+        nivelHistorial=Math.min(MAX_NIVEL_HISTORIAL,nivelBaseVeloBusqueda+1);
+        history.replaceState({...estado,latelier:1,nivel:nivelHistorial},"",hashDeEstado(estado));
+        estadoHistorialActual=estado;
+      }
+      return;
+    }
     if(claveHistorial(estado)===claveHistorial(estadoHistorialActual)){
       history.replaceState({...estado,latelier:1,nivel:nivelHistorial},"",hashDeEstado(estado));
     }else{
@@ -2268,8 +2433,16 @@ function volver(mantenerBloqueFiltros,directo){
   if(mantenerBloqueFiltros===true){ filtrosDesplegados=true; actualizarFiltros(false); }
   else plegarFiltros();
   if(directo&&!navegandoHistorial){
-    try{ history.replaceState({tipo:"inicio",latelier:1,nivel:nivelHistorial},"",
-      location.pathname+location.search); }catch(e){}
+    if(etapaVeloBusqueda>0){
+      /* Con el velo puesto, la centinela se queda y su base pasa a
+         ser la principal: atrás sigue yendo por etapas */
+      baseVeloBusqueda={tipo:"inicio"}; nivelBaseVeloBusqueda=0; nivelHistorial=0;
+      try{ history.replaceState(estadoCentinelaVelo(),"",
+        location.pathname+location.search); }catch(e){}
+    }else{
+      try{ history.replaceState({tipo:"inicio",latelier:1,nivel:nivelHistorial},"",
+        location.pathname+location.search); }catch(e){}
+    }
     estadoHistorialActual={tipo:"inicio"};
   }
 }
@@ -2278,7 +2451,10 @@ try{ history.replaceState({tipo:"inicio",latelier:1,nivel:0},"",
 window.addEventListener("popstate",e=>{
   const estado=e.state;
   const textoBusqueda=$("q")?$("q").value:"";
-  /* Móvil: con el teclado abierto en el buscador principal, el primer
+  /* Móvil, buscador principal vacío con velo: atrás 1 quita el
+     teclado, atrás 2 quita el velo sin salir, atrás 3 ya navega */
+  if(gestionarAtrasVeloBusqueda(estado)) return;
+  /* Móvil: con el teclado abierto buscando (con texto), el primer
      atrás/gesto atrás solo cierra el teclado: no sale de los resultados
      ni borra la búsqueda. Se vuelve a poner la entrada de la vista en
      la que estaba, así el segundo atrás ya navega como siempre. */
@@ -2505,7 +2681,16 @@ function buscar(mantenerBloqueFiltros){
       actualizarFiltros(false); actualizarVeloBusqueda(); return;
     }
     if(document.body.classList.contains("menu-abierto")){ actualizarVeloBusqueda(); return; }
-    volver(mantenerBloqueFiltros===true,mantenerBloqueFiltros!==true); actualizarVeloBusqueda(); return;
+    const nivelAntesDeVolver=nivelHistorial;
+    volver(mantenerBloqueFiltros===true,mantenerBloqueFiltros!==true);
+    /* Al borrar la búsqueda letra a letra se vuelve a la principal
+       con el buscador enfocado y vacío: el velo vuelve con su
+       centinela, ocupando la entrada de resultados si la había
+       para no dejar una principal duplicada en el historial */
+    if(!etapaVeloBusqueda&&esBuscadorMovil()&&document.activeElement===$("q"))
+      activarVeloBusqueda(nivelAntesDeVolver>0);
+    else actualizarVeloBusqueda();
+    return;
   }
   document.body.classList.remove("buscador-enfocado");
   animarFiltrosAlActualizar=!filtrosDesplegados;
