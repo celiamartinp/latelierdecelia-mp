@@ -126,6 +126,8 @@ details.convertidor-plegado>summary::-webkit-details-marker{display:none}
 details.convertidor-plegado>summary::after{content:"▸";margin-left:auto;color:var(--acento);font-weight:700}
 details.convertidor-plegado[open]>summary::after{content:"▾"}
 details.convertidor-plegado>summary:focus-visible{outline:2px solid var(--acento);outline-offset:3px;border-radius:6px}
+.convertidor .fila-pieza{background:#fff8ec;border:1px solid var(--linea);border-radius:12px;padding:.6rem .7rem}
+.convertidor .fila-pieza label{font-weight:700}
 button.accion{background:var(--acento);color:#fff;border:0;border-radius:999px;padding:.5rem 1.2rem;cursor:pointer}
 a{color:var(--acento)} .volver{margin:1rem 0;display:inline-block;cursor:pointer}
 .volver:focus-visible,.card:focus-visible,.libro:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
@@ -2152,7 +2154,7 @@ function accesoRapido(filtro,boton){
   if(sinNada) volver(false,true); else buscar(true);
   filtrosDesplegados=false; actualizarFiltros(false);
 }
-let actual=null, factor=1, modificablesActual=[], origenFactor="";
+let actual=null, factor=1, modificablesActual=[], origenFactor="", piezaActual=null;
 const FRACCIONES = {"¼":0.25,"½":0.5,"¾":0.75,"⅓":1/3,"⅔":2/3,"⅛":0.125,"⅜":0.375,"⅝":0.625,"⅞":0.875,"⅕":0.2,"⅖":0.4,"⅗":0.6,"⅘":0.8,"⅙":1/6,"⅚":5/6};
 const PALABRAS_CANTIDAD = {"un cuarto":0.25,"tres cuartos":0.75,"un par":2,"una par":2,
   "media":0.5,"medio":0.5,"un":1,"una":1,"uno":1,"unas":1,"unos":1,"dos":2,"tres":3,"cuatro":4,
@@ -2313,6 +2315,9 @@ const RE_ESCALAR_PALABRA=new RegExp("\\b(un cuarto|tres cuartos|un par|una par|m
   "(\\s+(?:de\\s+)?(?:"+UNIDADES+")\\b)?"+FRASE_TRAS,"gi");
 function escalar(linea,f){
   if(f===1 || /:\s*$/.test(linea.trim())) return linea;
+  /* Pieza principal por peso: sigue siendo 1 pieza, solo cambia su peso
+     («1 pollo de 1,5 kg» ×1,33 → «1 pollo de 2 kg», no 1,33 pollos). */
+  if(piezaActual&&linea===piezaActual.linea) return escalarLineaPieza(linea,f);
   let salida=linea.replace(RE_ESCALAR_NUM,(m,n,u,frase,offset,cadena)=>{
     if(esProtegido(cadena,offset,offset+n.length,n)) return m;
     const v=valorCantidad(n);
@@ -2482,6 +2487,84 @@ function modificablesDe(r){
     }
   }
   return opciones;
+}
+/* Pieza principal por peso: en recetas con una pieza entera con su peso
+   («1 pollo entero de 1,5 kg», «1 pavo de 15 lb (6,8 kg)», «1 paletilla
+   de 1,3 kg»…) el convertidor ofrece directamente «Tengo un pollo de
+   X kg», sin tener que buscarla en el desplegable de ingredientes.
+   Detección conservadora para no inventar: pieza en singular al principio
+   de la línea (o peso primero solo en cortes que son una pieza: paletilla,
+   pierna… o si dice entero/en una pieza), con un peso claro de 0,35 a
+   30 kg. Troceado, picado, en dados o peso como alternativa («o 700 g de
+   muslos») no cuenta. Sin peso en la receta no se ofrece: no se inventa. */
+const PIEZAS_PRINCIPALES={"pollo":"un","pavo":"un","pato":"un","capón":"un",
+  "gallina":"una","pularda":"una","conejo":"un","pulpo":"un","cordero":"un",
+  "cochinillo":"un","paletilla":"una","pierna":"una","pata":"una",
+  "espaldilla":"una","lomo":"un","solomillo":"un","carré":"un","redondo":"un",
+  "rosbif":"un","costillar":"un","jamón":"un","panceta":"una","lubina":"una",
+  "dorada":"una","merluza":"una","rodaballo":"un","besugo":"un","rape":"un",
+  "salmón":"un"};
+function pesoPiezaKg(linea){
+  const pesos=[]; let m;
+  const re=/(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)(?:\s*[-–—]\s*(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?))?\s*(kg|gramos?|g|lb|libras?)\b/gi;
+  while((m=re.exec(linea))){
+    const v1=valorCantidad(m[1]), v2=m[2]?valorCantidad(m[2]):null;
+    if(!isFinite(v1)||(v2!==null&&!isFinite(v2))) continue;
+    const v=v2!==null?(v1+v2)/2:v1, u=m[3].toLowerCase();
+    const kg=u==="kg"?v:(u==="g"||u.startsWith("gramo"))?v/1000:v*0.453592;
+    if(kg>=0.35&&kg<=30) pesos.push({kg,unidad:u});
+  }
+  if(!pesos.length) return null;
+  /* Si la línea da la conversión en kg («15 lb (6,8 kg)») manda esa;
+     si no, el primer peso, que es el de la pieza. */
+  const enKg=pesos.find(p=>p.unidad==="kg");
+  return (enKg||pesos[0]).kg;
+}
+function detectarPiezaPrincipal(r){
+  if(!r||!r.ing) return null;
+  const nombres=Object.keys(PIEZAS_PRINCIPALES).join("|");
+  const candidatos=[];
+  (r.ing||[]).forEach((linea,indice)=>{
+    const txt=String(linea||"").trim();
+    if(!txt||/:\s*$/.test(txt)) return;
+    const baja=norm(txt);
+    if(/\b(trocead|picad|filetead)\w*|\ben (dados|trozos|filetes|lonchas)\b/.test(baja)) return;
+    let nombre=null, prioridad=0, m;
+    if((m=txt.match(new RegExp("^(?:≈\\s*)?(?:1|un|una)\\s+(?:pieza\\s+de\\s+)?("+nombres+")(?![A-Za-zÁÉÍÓÚÑáéíóúñ])","i")))){
+      nombre=m[1].toLowerCase(); prioridad=3;
+    }else if((m=txt.match(new RegExp("^("+nombres+")(?![A-Za-zÁÉÍÓÚÑáéíóúñ])","i")))){
+      nombre=m[1].toLowerCase(); prioridad=2;
+    }else if((m=txt.match(new RegExp("^(?:≈\\s*)?[\\d.,]+(?:\\s*[-–—]\\s*[\\d.,]+)?\\s*(?:kg|g|gramos?)\\s+de\\s+(?:una?\\s+)?("+nombres+")(?![A-Za-zÁÉÍÓÚÑáéíóúñ])","i")))){
+      nombre=m[1].toLowerCase();
+      /* Peso primero solo si es claramente una pieza, no carne a granel
+         («500 g de solomillo» o «950 g de pollo» ya se entienden en el
+         desplegable genérico). */
+      if(!["paletilla","pierna","pata","espaldilla","costillar","carré","redondo","rosbif"].includes(nombre)
+        &&!/\benter[oa]\b|\ben una pieza\b/.test(baja)) return;
+      prioridad=1;
+    }else return;
+    /* Cortes que solo son «una pieza» si van en singular o lo dicen. */
+    if(["lomo","solomillo","salmón","panceta"].includes(nombre)&&prioridad<3
+      &&!/\benter[oa]\b|\ben una pieza\b/.test(baja)) return;
+    const kg=pesoPiezaKg(txt);
+    if(!kg) return;
+    /* Peso tras «o» es la alternativa, no el de la pieza
+       («1 pollo troceado o 700 g de muslos»). */
+    const posAlternativa=txt.search(/\bo\s+(?:≈\s*)?[\d.,]+\s*(?:kg|g|lb)\b/i);
+    const posPeso=txt.search(/[\d.,]+\s*(?:kg|g|lb)\b/i);
+    if(posAlternativa>=0&&posAlternativa<posPeso) return;
+    candidatos.push({nombre,articulo:PIEZAS_PRINCIPALES[nombre],kg,linea,indice,prioridad});
+  });
+  candidatos.sort((a,b)=>b.prioridad-a.prioridad||b.kg-a.kg||a.indice-b.indice);
+  return candidatos[0]||null;
+}
+function escalarLineaPieza(linea,f){
+  return linea.replace(/(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)(?:\s*([-–—])\s*(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?))?\s*(kg|gramos?|g|lb|libras?)\b/gi,
+    (m,n1,sep,n2,u)=>{
+      const v1=valorCantidad(n1), v2=n2?valorCantidad(n2):null;
+      if(!isFinite(v1)||(v2!==null&&!isFinite(v2))) return m;
+      return (v2!==null?fmt(v1*f)+sep+fmt(v2*f):fmt(v1*f))+" "+u;
+    });
 }
 function ingredientesOrdenados(r){
   const proc=norm((r.proc||[]).join(" "));
@@ -2987,6 +3070,7 @@ function ver(id,desdeVolver){
   plegarFiltros();
   registrarVista(id);
   modificablesActual=modificablesDe(actual); const modificables=modificablesActual;
+  piezaActual=detectarPiezaPrincipal(actual);
   const procLargo=esProcedimientoLargo(actual);
   const pasosRestantes=procLargo?actual.proc.length-pasosVisiblesProcedimiento(actual):0;
   $("inicio").hidden=true;$("resultados").hidden=true;$("ficha").hidden=false;
@@ -3016,6 +3100,9 @@ function ver(id,desdeVolver){
       <button class="chip" onclick="aplicarFactor(2,'el doble de la receta')">Doble</button>
       <label>Quiero <input id="fx" type="number" step="1" min="1" value="${racionesEstimadas(actual)}" style="width:5rem"> raciones</label>
       <button class="accion" onclick="const q=Math.max(1,Math.min(100,parseFloat(document.getElementById('fx').value)||${racionesEstimadas(actual)}));aplicarFactor(q/${racionesEstimadas(actual)},'para '+q+' raciones')">Aplicar</button></div>
+      ${piezaActual?`<div class="fila fila-pieza"><label>Tengo ${piezaActual.articulo} ${piezaActual.nombre} de <input id="pesoPieza" type="number" step="0.1" min="0.1" max="30" placeholder="${fmt(piezaActual.kg)}" style="width:6rem" onkeydown="if(event.key==='Enter')desdePesoPieza()"> kg</label>
+      <button class="accion" onclick="desdePesoPieza()">Recalcular todo</button>
+      <span class="meta">La receta es para ${piezaActual.articulo} ${piezaActual.nombre} de ${fmt(piezaActual.kg)} kg: pon el peso del tuyo y se ajusta todo en proporción.</span></div>`:""}
       ${modificables.length?`<div class="fila"><label>Tengo <input id="tengo" type="number" step="any" min="0" style="width:6rem">
       <span id="unidadBase"></span> de</label>
       <select id="ingBase" onchange="actualizarUnidad()">${modificables.map((o,x)=>`<option value="${x}">${o.etiqueta}</option>`).join("")}</select>
@@ -3204,6 +3291,12 @@ function desdeCantidad(){
   const o=modificablesActual[+$("ingBase").value];
   const tengo=parseFloat(($("tengo").value||"").replace(",","."));
   if(o&&tengo>0) aplicarFactor(tengo/o.valor,"recalculadas a partir de «"+o.etiqueta+"»");
+}
+function desdePesoPieza(){
+  if(!piezaActual) return;
+  const kg=parseFloat(($("pesoPieza").value||"").replace(",","."));
+  if(kg>0) aplicarFactor(kg/piezaActual.kg,
+    "para "+piezaActual.articulo+" "+piezaActual.nombre+" de "+fmt(kg)+" kg (original "+fmt(piezaActual.kg)+" kg)");
 }
 
 const PLATOS_MENU=[["entrante","Entrante",["Entrantes y ensaladas"]],
