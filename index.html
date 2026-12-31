@@ -117,7 +117,7 @@ mask-image:radial-gradient(ellipse 88% 88% at 50% 50%,#000 68%,transparent 99%)}
 .columnas{display:grid;grid-template-columns:1fr 1.4fr;gap:2rem}
 @media(max-width:900px){.grid{grid-template-columns:1fr}}
 @media(max-width:720px){.columnas{grid-template-columns:1fr}}
-li{margin:.35rem 0} li.hecho{opacity:.45;text-decoration:line-through}
+li{margin:.35rem 0} .ficha.modo-cocina li.hecho{opacity:.45;text-decoration:line-through}
 .convertidor{background:#f6efe3;border-radius:14px;padding:1rem;margin:1.2rem 0}
 .convertidor input,.convertidor select{padding:.35rem .6rem;border:1px solid var(--linea);border-radius:8px;background:#fff}
 details.convertidor-plegado{padding:.6rem .8rem}
@@ -3554,9 +3554,16 @@ function pasosVisiblesProcedimiento(r){
   while(n<r.proc.length&&n<8&&(n<5||chars<1100)){ chars+=r.proc[n].length; n++; }
   return Math.min(n,Math.max(3,r.proc.length-2));
 }
+/* Tachar ingredientes y pasos solo en modo cocina; en la ficha normal
+   tocarlos no hace nada. Los botones internos (temporizadores) tampoco tachan. */
+function alternarTachadoCocina(el,evento){
+  if(!el||!el.closest(".ficha.modo-cocina")) return;
+  if(evento&&evento.target&&evento.target.closest("button,a,input,select,textarea")) return;
+  el.classList.toggle("hecho");
+}
 function htmlPasosProcedimiento(){
   const visibles=pasosVisiblesProcedimiento(actual);
-  return actual.proc.map((p,i)=>`<li${i>=visibles?' class="paso-extra"':""} onclick="this.classList.toggle('hecho')">${conTemporizadores(escalarProcedimiento(p,factor))}</li>`).join("");
+  return actual.proc.map((p,i)=>`<li${i>=visibles?' class="paso-extra"':""} onclick="alternarTachadoCocina(this,event)">${conTemporizadores(escalarProcedimiento(p,factor))}</li>`).join("");
 }
 function alternarProcedimientoLargo(boton){
   const bloque=$("bloqueProcedimiento"); if(!bloque||!boton) return;
@@ -3578,7 +3585,7 @@ function saltarAReceta(id){
 function pintarIngredientes(){
   $("ing").innerHTML=ingredientesOrdenados(actual).map(i=>i.trim().endsWith(":")
     ?`<li class="ing-seccion">${i}</li>`
-    :`<li onclick="this.classList.toggle('hecho')">${escalar(i,factor)}</li>`).join("");
+    :`<li onclick="alternarTachadoCocina(this,event)">${escalar(i,factor)}</li>`).join("");
   const procEl=$("proc");
   if(procEl&&actual) procEl.innerHTML=htmlPasosProcedimiento();
   $("factorTxt").textContent="× "+(Math.round(factor*100)/100).toString().replace(".",",");
